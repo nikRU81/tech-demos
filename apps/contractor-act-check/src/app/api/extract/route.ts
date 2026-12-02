@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getBundledExtraction } from "@/data/extractions";
-import { extractActFromImage, isGeminiConfigured } from "@/lib/gemini";
+import { extractActFromImage, isKimiConfigured } from "@/lib/kimi";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Неизвестный акт" }, { status: 404 });
   }
 
-  if (!isGeminiConfigured()) {
+  if (!isKimiConfigured()) {
     return NextResponse.json({
       extraction: bundled,
       demoMode: true,
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       extraction,
       demoMode: false,
-      source: "gemini",
+      source: "kimi",
     });
   } catch (error) {
     const message =

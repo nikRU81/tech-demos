@@ -22,7 +22,7 @@ import type { ExtractedAct, LineStatus } from "@/features/reconcile/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  geminiConfigured: boolean;
+  kimiConfigured: boolean;
 };
 
 function statusVariant(status: LineStatus): "default" | "destructive" | "secondary" {
@@ -34,10 +34,10 @@ function formatRub(value: number): string {
   return `${value.toLocaleString("ru-RU", { maximumFractionDigits: 2 })} ₽`;
 }
 
-export function ActCheckDashboard({ geminiConfigured }: Props) {
+export function ActCheckDashboard({ kimiConfigured }: Props) {
   const [selectedActId, setSelectedActId] = useState(BUNDLED_ACTS[1]!.id);
   const [extraction, setExtraction] = useState<ExtractedAct | null>(null);
-  const [demoMode, setDemoMode] = useState(!geminiConfigured);
+  const [demoMode, setDemoMode] = useState(!kimiConfigured);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,12 +88,13 @@ export function ActCheckDashboard({ geminiConfigured }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      {(demoMode || !geminiConfigured) && (
+      {(demoMode || !kimiConfigured) && (
         <Alert>
           <AlertTitle>Демо-режим, без ключа</AlertTitle>
           <AlertDescription>
             Используется заранее извлечённый JSON для bundled-актов. Добавьте{" "}
-            <code className="font-mono">GEMINI_API_KEY</code> для live-извлечения через Gemini.
+            <code className="font-mono">MOONSHOT_API_KEY</code> для live-извлечения через Kimi
+            Vision.
           </AlertDescription>
         </Alert>
       )}
