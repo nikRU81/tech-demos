@@ -22,7 +22,7 @@ import type { ExtractedAct, LineStatus } from "@/features/reconcile/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  geminiConfigured: boolean;
+  kimiConfigured: boolean;
 };
 
 function statusVariant(status: LineStatus): "default" | "destructive" | "secondary" {
@@ -34,7 +34,7 @@ function formatRub(value: number): string {
   return `${value.toLocaleString("ru-RU", { maximumFractionDigits: 2 })} ₽`;
 }
 
-export function ActCheckDashboard({ geminiConfigured }: Props) {
+export function ActCheckDashboard({ kimiConfigured }: Props) {
   const [selectedActId, setSelectedActId] = useState(BUNDLED_ACTS[1]!.id);
   const [result, setResult] = useState<{
     actId: string;
@@ -46,7 +46,7 @@ export function ActCheckDashboard({ geminiConfigured }: Props) {
   const selectedAct = BUNDLED_ACTS.find((act) => act.id === selectedActId)!;
   const loading = result?.actId !== selectedActId;
   const extraction = loading ? null : (result?.extraction ?? null);
-  const demoMode = result?.demoMode ?? !geminiConfigured;
+  const demoMode = result?.demoMode ?? !kimiConfigured;
   const error = loading ? null : (result?.error ?? null);
 
   useEffect(() => {
@@ -80,14 +80,14 @@ export function ActCheckDashboard({ geminiConfigured }: Props) {
         setResult({
           actId: selectedActId,
           extraction: null,
-          demoMode: !geminiConfigured,
+          demoMode: !kimiConfigured,
           error: err instanceof Error ? err.message : "Ошибка сети",
         });
       });
     return () => {
       cancelled = true;
     };
-  }, [selectedActId, geminiConfigured]);
+  }, [selectedActId, kimiConfigured]);
 
   const reconciliation = useMemo(() => {
     if (!extraction) return null;
@@ -96,12 +96,12 @@ export function ActCheckDashboard({ geminiConfigured }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      {(demoMode || !geminiConfigured) && (
+      {(demoMode || !kimiConfigured) && (
         <Alert>
           <AlertTitle>Демо-режим, без ключа</AlertTitle>
           <AlertDescription>
             Используется заранее извлечённый JSON для bundled-актов. Добавьте{" "}
-            <code className="font-mono">GEMINI_API_KEY</code> для live-извлечения через Gemini.
+            <code className="font-mono">MOONSHOT_API_KEY</code> для live-извлечения через Kimi Vision.
           </AlertDescription>
         </Alert>
       )}

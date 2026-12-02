@@ -20,7 +20,7 @@ function isActLine(value: unknown): value is ActLine {
 
 export function parseExtractedAct(value: unknown): ExtractedAct {
   if (typeof value !== "object" || value === null) {
-    throw new Error("Ответ Gemini не похож на акт: ожидался объект");
+    throw new Error("Ответ модели не похож на акт: ожидался объект");
   }
   const act = value as Record<string, unknown>;
   if (
@@ -32,7 +32,7 @@ export function parseExtractedAct(value: unknown): ExtractedAct {
     act.lines.length === 0 ||
     !act.lines.every(isActLine)
   ) {
-    throw new Error("Ответ Gemini не соответствует схеме акта");
+    throw new Error("Ответ модели не соответствует схеме акта");
   }
   return act as unknown as ExtractedAct;
 }
