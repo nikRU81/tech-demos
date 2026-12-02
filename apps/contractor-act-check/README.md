@@ -5,7 +5,7 @@
 ## Стек
 
 - Bun, Next.js App Router, shadcn/ui
-- Извлечение строк акта: [@google/genai](https://www.npmjs.com/package/@google/genai) на сервере; вдохновение и agent-tool — [gemini-api-cli](https://github.com/google-gemini/gemini-api-cli) (см. `scripts/extract-with-cli.sh`)
+- Извлечение строк акта: [Kimi Vision](https://platform.kimi.ai/docs/guide/use-kimi-vision-model) через Moonshot OpenAI-compatible API (`openai` SDK, модель `kimi-k3.1-pro` по умолчанию). Пример curl: `scripts/extract-with-cli.sh`
 - Сверка позиций: чистый TypeScript в `src/features/reconcile/`
 
 ## Запуск
@@ -25,9 +25,14 @@ bun test
 
 ## Переменные окружения
 
-Скопируйте `.env.example` в `.env.local`. Без `GEMINI_API_KEY` приложение работает в **демо-режиме** (заранее извлечённый JSON для трёх bundled-актов, баннер «демо-режим, без ключа»).
+Скопируйте `.env.example` в `.env.local`. Без `MOONSHOT_API_KEY` приложение работает в **демо-режиме** (заранее извлечённый JSON для трёх bundled-актов, баннер «демо-режим, без ключа»).
 
-Модель по умолчанию — `gemini-4-hydrogen` (мультимодальная: текст, изображения, PDF). Переопределяется необязательной переменной `GEMINI_MODEL`. Если Gemini недоступен или вернул ответ не по схеме, показывается заранее извлечённый JSON и предупреждение.
+Опционально:
+
+- `MOONSHOT_BASE_URL` — по умолчанию `https://api.moonshot.ai/v1` (для CN-региона можно указать `https://api.moonshot.cn/v1`)
+- `KIMI_MODEL` — по умолчанию `kimi-k3.1-pro`
+
+Если Kimi недоступен или вернул ответ не по схеме, показывается заранее извлечённый JSON и предупреждение.
 
 ## Что на экране
 

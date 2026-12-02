@@ -1,10 +1,10 @@
 import { ActCheckDashboard } from "@/features/dashboard/act-check-dashboard";
-import { isGeminiConfigured } from "@/lib/gemini";
+import { isKimiConfigured } from "@/lib/kimi";
 
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const geminiConfigured = isGeminiConfigured();
+  const kimiConfigured = isKimiConfigured();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 p-6 md:p-10">
@@ -14,20 +14,20 @@ export default function Home() {
         </h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
           Менеджер за минуту сравнивает скан акта с договорной ведомостью, видит завышения по
-          объёму и цене в рублях и получает вердикт. Извлечение строк акта powered by{" "}
+          объёму и цене в рублях и получает вердикт. Извлечение строк акта через{" "}
           <a
-            href="https://github.com/google-gemini/gemini-api-cli"
+            href="https://platform.kimi.ai/docs/guide/use-kimi-vision-model"
             className="underline underline-offset-2"
             target="_blank"
             rel="noreferrer"
           >
-            Google Gemini
+            Kimi Vision
           </a>{" "}
-          (multimodal) или демо-JSON без ключа.
+          (Moonshot API) или демо-JSON без ключа.
         </p>
       </header>
 
-      <ActCheckDashboard geminiConfigured={geminiConfigured} />
+      <ActCheckDashboard kimiConfigured={kimiConfigured} />
     </main>
   );
 }
