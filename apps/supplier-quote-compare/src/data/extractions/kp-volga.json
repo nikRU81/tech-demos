@@ -1,0 +1,81 @@
+{
+  "quoteId": "kp-volga",
+  "supplierName": "ООО «ВолгаМонтажСервис»",
+  "quoteNumber": "ВМС-902/26",
+  "quoteDate": "2026-02-19",
+  "validUntil": "2026-03-25",
+  "lines": [
+    {
+      "lineNo": 1,
+      "itemName": "Труба стальная Ø530×8, L=12 м",
+      "unit": "шт",
+      "volume": 4,
+      "unitPriceRub": 185000,
+      "amountRub": 740000
+    },
+    {
+      "lineNo": 2,
+      "itemName": "Отвод стальной 90° Ø530",
+      "unit": "шт",
+      "volume": 6,
+      "unitPriceRub": 42000,
+      "amountRub": 252000
+    },
+    {
+      "lineNo": 3,
+      "itemName": "Фланец стальной DN500 PN16",
+      "unit": "шт",
+      "volume": 8,
+      "unitPriceRub": 28500,
+      "amountRub": 228000
+    },
+    {
+      "lineNo": 4,
+      "itemName": "Крепёж анкерный М20",
+      "unit": "компл",
+      "volume": 24,
+      "unitPriceRub": 3200,
+      "amountRub": 76800
+    },
+    {
+      "lineNo": 5,
+      "itemName": "Изоляция ППУ скорлупа Ø530",
+      "unit": "м",
+      "volume": 48,
+      "unitPriceRub": 4200,
+      "amountRub": 201600
+    },
+    {
+      "lineNo": 6,
+      "itemName": "Грунтовка антикоррозийная двухкомпонентная",
+      "unit": "кг",
+      "volume": 120,
+      "unitPriceRub": 1220,
+      "amountRub": 146400
+    },
+    {
+      "lineNo": 7,
+      "itemName": "Монтаж узла замены на трассе",
+      "unit": "чел.-ч",
+      "volume": 64,
+      "unitPriceRub": 1850,
+      "amountRub": 118400
+    },
+    {
+      "lineNo": 8,
+      "itemName": "Сварочные работы на трассе",
+      "unit": "чел.-ч",
+      "volume": 48,
+      "unitPriceRub": 2100,
+      "amountRub": 100800
+    },
+    {
+      "lineNo": 9,
+      "itemName": "Вывоз металлолома с площадки",
+      "unit": "т",
+      "volume": 2.5,
+      "unitPriceRub": 4200,
+      "amountRub": 10500
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "quoteId": "kp-ural",
+  "supplierName": "ООО «УралСтройКомплект»",
+  "quoteNumber": "УСК-441/26",
+  "quoteDate": "2026-02-20",
+  "validUntil": "2026-03-18",
+  "lines": [
+    {
+      "lineNo": 1,
+      "itemName": "Труба стальная Ø530×8, L=12 м",
+      "unit": "шт",
+      "volume": 6,
+      "unitPriceRub": 218000,
+      "amountRub": 1308000
+    },
+    {
+      "lineNo": 2,
+      "itemName": "Отвод стальной 90° Ø530",
+      "unit": "шт",
+      "volume": 9,
+      "unitPriceRub": 49500,
+      "amountRub": 445500
+    },
+    {
+      "lineNo": 3,
+      "itemName": "Фланец стальной DN500 PN16",
+      "unit": "шт",
+      "volume": 8,
+      "unitPriceRub": 33500,
+      "amountRub": 268000
+    },
+    {
+      "lineNo": 4,
+      "itemName": "Крепёж анкерный М20",
+      "unit": "компл",
+      "volume": 24,
+      "unitPriceRub": 3800,
+      "amountRub": 91200
+    },
+    {
+      "lineNo": 5,
+      "itemName": "Изоляция ППУ скорлупа Ø530",
+      "unit": "м",
+      "volume": 62,
+      "unitPriceRub": 4980,
+      "amountRub": 308760
+    },
+    {
+      "lineNo": 6,
+      "itemName": "Грунтовка антикоррозийная двухкомпонентная",
+      "unit": "кг",
+      "volume": 120,
+      "unitPriceRub": 1050,
+      "amountRub": 126000
+    },
+    {
+      "lineNo": 7,
+      "itemName": "Монтаж узла замены на трассе",
+      "unit": "чел.-ч",
+      "volume": 64,
+      "unitPriceRub": 2180,
+      "amountRub": 139520
+    },
+    {
+      "lineNo": 8,
+      "itemName": "Сварочные работы на трассе",
+      "unit": "чел.-ч",
+      "volume": 48,
+      "unitPriceRub": 2480,
+      "amountRub": 119040
+    },
+    {
+      "lineNo": 9,
+      "itemName": "Организация временного технологического обхода",
+      "unit": "усл.",
+      "volume": 1,
+      "unitPriceRub": 112000,
+      "amountRub": 112000
+    },
+    {
+      "lineNo": 10,
+      "itemName": "Вывоз металлолома с площадки",
+      "unit": "т",
+      "volume": 2.5,
+      "unitPriceRub": 4950,
+      "amountRub": 12375
+    }
+  ]
+}
