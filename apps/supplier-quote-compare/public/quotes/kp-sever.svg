@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="590" viewBox="0 0 780 590">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="noise"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.07 0" in="noise" result="fade"/>
+      <feBlend in="SourceGraphic" in2="fade" mode="multiply"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="#f3f0e6" filter="url(#paper)"/>
+  <g transform="rotate(-0.4 390 295)">
+    <text x="36" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#222">Коммерческое предложение</text>
+    <text x="36" y="72" font-family="Arial, sans-serif" font-size="12" fill="#444">ООО «СеверТрубСнаб»</text>
+    <text x="36" y="96" font-family="Arial, sans-serif" font-size="11" fill="#555">КП № СТС-148/26 от 18.02.2026 · действует до 2026-03-20</text>
+    <text x="36" y="118" font-family="Arial, sans-serif" font-size="10" fill="#666">Объект: участок УП-7 / МН-04 (учебные данные)</text>
+    <rect x="28" y="140" width="724" height="24" fill="#e6e2d6" stroke="#999"/>
+    <text x="36" y="156" font-size="10" font-family="Arial" fill="#333">№ | Наименование | Ед. | Кол-во | Цена | Сумма</text>
+  
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="220">1</text>
+      <text x="68" y="220">Труба стальная Ø530×8, L=12 м</text>
+      <text x="420" y="220">шт</text>
+      <text x="470" y="220">4</text>
+      <text x="530" y="220">178 000</text>
+      <text x="620" y="220">712 000</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="246">2</text>
+      <text x="68" y="246">Отвод стальной 90° Ø530</text>
+      <text x="420" y="246">шт</text>
+      <text x="470" y="246">6</text>
+      <text x="530" y="246">40 500</text>
+      <text x="620" y="246">243 000</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="272">3</text>
+      <text x="68" y="272">Фланец стальной DN500 PN16</text>
+      <text x="420" y="272">шт</text>
+      <text x="470" y="272">8</text>
+      <text x="530" y="272">27 200</text>
+      <text x="620" y="272">217 600</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="298">4</text>
+      <text x="68" y="298">Крепёж анкерный М20</text>
+      <text x="420" y="298">компл</text>
+      <text x="470" y="298">24</text>
+      <text x="530" y="298">3 050</text>
+      <text x="620" y="298">73 200</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="324">5</text>
+      <text x="68" y="324">Изоляция ППУ скорлупа Ø530</text>
+      <text x="420" y="324">м</text>
+      <text x="470" y="324">48</text>
+      <text x="530" y="324">3 980</text>
+      <text x="620" y="324">191 040</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="350">6</text>
+      <text x="68" y="350">Грунтовка антикоррозийная двухкомпонентная</text>
+      <text x="420" y="350">кг</text>
+      <text x="470" y="350">120</text>
+      <text x="530" y="350">840</text>
+      <text x="620" y="350">100 800</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="376">7</text>
+      <text x="68" y="376">Монтаж узла замены на трассе</text>
+      <text x="420" y="376">чел.-ч</text>
+      <text x="470" y="376">64</text>
+      <text x="530" y="376">1 780</text>
+      <text x="620" y="376">113 920</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="402">8</text>
+      <text x="68" y="402">Сварочные работы на трассе</text>
+      <text x="420" y="402">чел.-ч</text>
+      <text x="470" y="402">48</text>
+      <text x="530" y="402">1 990</text>
+      <text x="620" y="402">95 520</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="428">9</text>
+      <text x="68" y="428">Организация временного технологического обхо</text>
+      <text x="420" y="428">усл.</text>
+      <text x="470" y="428">1</text>
+      <text x="530" y="428">92 000</text>
+      <text x="620" y="428">92 000</text>
+    </g>
+    <g font-family="Courier New, monospace" font-size="11" fill="#1a1a1a">
+      <text x="40" y="454">10</text>
+      <text x="68" y="454">Вывоз металлолома с площадки</text>
+      <text x="420" y="454">т</text>
+      <text x="470" y="454">2.5</text>
+      <text x="530" y="454">3 950</text>
+      <text x="620" y="454">9 875</text>
+    </g>
+    <line x1="28" y1="168" x2="752" y2="168" stroke="#bbb"/>
+    <text x="36" y="542" font-family="Arial" font-size="11" fill="#555">Итого: 1 848 955 ₽</text>
+    <text x="36" y="562" font-family="Arial" font-size="10" fill="#888">Подпись поставщика: ____________________</text>
+  </g>
+  <text x="680" y="28" font-size="9" fill="#bbb" transform="rotate(10 680 28)">СКАН-ДЕМО</text>
+</svg>

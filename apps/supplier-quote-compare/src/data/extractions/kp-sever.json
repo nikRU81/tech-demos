@@ -1,0 +1,89 @@
+{
+  "quoteId": "kp-sever",
+  "supplierName": "ООО «СеверТрубСнаб»",
+  "quoteNumber": "СТС-148/26",
+  "quoteDate": "2026-02-18",
+  "validUntil": "2026-03-20",
+  "lines": [
+    {
+      "lineNo": 1,
+      "itemName": "Труба стальная Ø530×8, L=12 м",
+      "unit": "шт",
+      "volume": 4,
+      "unitPriceRub": 178000,
+      "amountRub": 712000
+    },
+    {
+      "lineNo": 2,
+      "itemName": "Отвод стальной 90° Ø530",
+      "unit": "шт",
+      "volume": 6,
+      "unitPriceRub": 40500,
+      "amountRub": 243000
+    },
+    {
+      "lineNo": 3,
+      "itemName": "Фланец стальной DN500 PN16",
+      "unit": "шт",
+      "volume": 8,
+      "unitPriceRub": 27200,
+      "amountRub": 217600
+    },
+    {
+      "lineNo": 4,
+      "itemName": "Крепёж анкерный М20",
+      "unit": "компл",
+      "volume": 24,
+      "unitPriceRub": 3050,
+      "amountRub": 73200
+    },
+    {
+      "lineNo": 5,
+      "itemName": "Изоляция ППУ скорлупа Ø530",
+      "unit": "м",
+      "volume": 48,
+      "unitPriceRub": 3980,
+      "amountRub": 191040
+    },
+    {
+      "lineNo": 6,
+      "itemName": "Грунтовка антикоррозийная двухкомпонентная",
+      "unit": "кг",
+      "volume": 120,
+      "unitPriceRub": 840,
+      "amountRub": 100800
+    },
+    {
+      "lineNo": 7,
+      "itemName": "Монтаж узла замены на трассе",
+      "unit": "чел.-ч",
+      "volume": 64,
+      "unitPriceRub": 1780,
+      "amountRub": 113920
+    },
+    {
+      "lineNo": 8,
+      "itemName": "Сварочные работы на трассе",
+      "unit": "чел.-ч",
+      "volume": 48,
+      "unitPriceRub": 1990,
+      "amountRub": 95520
+    },
+    {
+      "lineNo": 9,
+      "itemName": "Организация временного технологического обхода",
+      "unit": "усл.",
+      "volume": 1,
+      "unitPriceRub": 92000,
+      "amountRub": 92000
+    },
+    {
+      "lineNo": 10,
+      "itemName": "Вывоз металлолома с площадки",
+      "unit": "т",
+      "volume": 2.5,
+      "unitPriceRub": 3950,
+      "amountRub": 9875
+    }
+  ]
+}
