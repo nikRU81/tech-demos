@@ -18,6 +18,7 @@ type Props = {
   draft: DraftRoute | null;
   baseIndex: number;
   fundStats: { total: number; flange: number; bushing: number; shaft: number; cover: number };
+  explanation: string;
   onChooseBase: (index: number) => void;
   onSourceLink: (fundId: string, opNo: string) => void;
 };
@@ -28,6 +29,7 @@ export function AnalogsPanel({
   draft,
   baseIndex,
   fundStats,
+  explanation,
   onChooseBase,
   onSourceLink,
 }: Props) {
@@ -74,10 +76,12 @@ export function AnalogsPanel({
                   <div className="flex items-center gap-2">
                     <Badge>{Math.round(match.score * 100)}%</Badge>
                     <Tooltip>
-                      <TooltipTrigger>
-                        <Button variant="ghost" size="sm" type="button">
-                          Оценка
-                        </Button>
+                      <TooltipTrigger
+                        render={
+                          <Button variant="ghost" size="sm" type="button" />
+                        }
+                      >
+                        Оценка
                       </TooltipTrigger>
                       <TooltipContent>
                         размеры {Math.round(match.scoreBreakdown.dim * 100)}% ·
@@ -111,7 +115,7 @@ export function AnalogsPanel({
             <CardTitle className="text-base">Черновик маршрута</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-3 text-sm">{result.explanation}</p>
+            <p className="mb-3 text-sm">{explanation}</p>
             <DraftRouteTable draft={draft} onSourceLink={onSourceLink} />
           </CardContent>
         </Card>

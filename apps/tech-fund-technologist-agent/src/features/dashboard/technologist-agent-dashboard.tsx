@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { buildExplanationTemplate } from "@/features/agent/explain";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { adaptRoute } from "@/features/route/adapt-route";
@@ -105,6 +106,18 @@ export function TechnologistAgentDashboard() {
     [result],
   );
 
+  const explanation = useMemo(() => {
+    if (!result?.query || !draft || !result.analogs[baseIndex]) {
+      return result?.explanation ?? "";
+    }
+    return buildExplanationTemplate(
+      result.query,
+      [result.analogs[baseIndex]],
+      draft,
+      fund.length,
+    );
+  }, [result, draft, baseIndex]);
+
   const approve = useCallback(() => {
     setApproved(true);
     setApprovedAt(
@@ -147,6 +160,7 @@ export function TechnologistAgentDashboard() {
           draft={draft}
           baseIndex={baseIndex}
           fundStats={result?.fundStats ?? stats}
+          explanation={explanation}
           onChooseBase={chooseBase}
           onSourceLink={(fundId, opNo) => {
             setSelectedFundId(fundId);

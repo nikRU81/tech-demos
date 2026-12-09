@@ -31,7 +31,8 @@ type Props = {
 
 export function DraftRouteTable({ draft, onSourceLink }: Props) {
   return (
-    <Table>
+    <div className="overflow-x-auto">
+    <Table className="min-w-[640px]">
       <TableHeader>
         <TableRow>
           <TableHead>№</TableHead>
@@ -79,6 +80,7 @@ export function DraftRouteTable({ draft, onSourceLink }: Props) {
         ))}
       </TableBody>
     </Table>
+    </div>
   );
 }
 

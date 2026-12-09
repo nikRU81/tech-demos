@@ -67,21 +67,31 @@ export function ActionBar({
             Утвердить черновик
           </Button>
           <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={!approved || !draft}
-                  onClick={() => setExportOpen((v) => !v)}
+            {approved && draft ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setExportOpen((v) => !v)}
+              >
+                Передать в САПР ТП
+              </Button>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger
+                  render={<span className="inline-flex" tabIndex={0} />}
                 >
-                  Передать в САПР ТП
-                </Button>
-              </TooltipTrigger>
-              {!approved && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled
+                    className="pointer-events-none"
+                  >
+                    Передать в САПР ТП
+                  </Button>
+                </TooltipTrigger>
                 <TooltipContent>Сначала утвердите черновик</TooltipContent>
-              )}
-            </Tooltip>
+              </Tooltip>
+            )}
           </TooltipProvider>
           {approved && approvedAt && (
             <Badge variant="secondary">
