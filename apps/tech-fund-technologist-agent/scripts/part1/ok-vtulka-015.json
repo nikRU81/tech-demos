@@ -1,0 +1,66 @@
+{
+  "cardId": "ok-vtulka-015",
+  "documentTitle": "Операционная карта",
+  "part": {
+    "name": { "value": "Втулка распорная", "confidence": 0.97 },
+    "designation": { "value": "Втулка В-40", "confidence": 0.96 },
+    "material": { "value": "Бронза БрОФ10-1", "confidence": 0.95 }
+  },
+  "declaredTotalTimeMin": { "value": 45, "confidence": 0.88 },
+  "operations": [
+    {
+      "opNo": "005",
+      "name": { "value": "Токарная черновая", "confidence": 0.95 },
+      "equipment": { "value": "Токарный станок с ЧПУ 16К20Ф3", "confidence": 0.92 },
+      "tooling": [
+        { "value": "Резец проходной", "confidence": 0.9 }
+      ],
+      "materials": [
+        {
+          "name": { "value": "Заготовка", "confidence": 0.88 },
+          "qty": { "value": 1.8, "confidence": 0.87 },
+          "unit": { "value": "кг", "confidence": 0.94 }
+        }
+      ],
+      "transitions": [
+        {
+          "no": 1,
+          "text": { "value": "Точить наружный контур", "confidence": 0.91 },
+          "timeMin": { "value": 8, "confidence": 0.9 }
+        },
+        {
+          "no": 2,
+          "text": { "value": "Расточить отверстие", "confidence": 0.9 },
+          "timeMin": { "value": 7, "confidence": 0.89 }
+        }
+      ],
+      "setupTimeMin": { "value": 10, "confidence": 0.91 },
+      "pieceTimeMin": { "value": 15, "confidence": 0.9 }
+    },
+    {
+      "opNo": "015",
+      "name": { "value": "Слесарная / контроль", "confidence": 0.94 },
+      "equipment": { "value": "Слесарный верстак, измерительный стол", "confidence": 0.9 },
+      "tooling": [
+        { "value": "Микрометр 25–50", "confidence": 0.89 },
+        { "value": "Наждачная бумага P400", "confidence": 0.86 }
+      ],
+      "materials": [],
+      "transitions": [
+        {
+          "no": 1,
+          "text": { "value": "Зачистить заусенцы", "confidence": 0.9 },
+          "timeMin": { "value": 180, "confidence": 0.72 },
+          "rawUnit": "сек"
+        },
+        {
+          "no": 2,
+          "text": { "value": "Контроль размеров", "confidence": 0.91 },
+          "timeMin": { "value": 4, "confidence": 0.9 }
+        }
+      ],
+      "setupTimeMin": { "value": 8, "confidence": 0.89 },
+      "pieceTimeMin": { "value": 9.5, "confidence": 0.88 }
+    }
+  ]
+}
