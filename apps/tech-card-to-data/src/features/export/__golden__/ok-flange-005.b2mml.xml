@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OperationsDefinitionInformation xmlns="http://www.mesa.org/xml/B2MML">
+  <ID>INFO-ok-flange-005</ID>
+  <Description>Операционная карта</Description>
+  <OperationsDefinition>
+    <ID>Фланец Ф-200</ID>
+    <Description>Фланец присоединительный; Сталь 45</Description>
+        <OperationsSegment>
+          <ID>005</ID>
+          <Description>Токарная с ЧПУ</Description>
+          <Duration>PT20M30S</Duration>
+          <ParameterSpecification>
+            <ID>ReviewStatus</ID>
+            <Value>
+              <ValueString>ok</ValueString>
+            </Value>
+          </ParameterSpecification>
+          <EquipmentSpecification>
+            <ID>EQ-005</ID>
+            <Description>Токарный станок с ЧПУ 16К20Ф3</Description>
+          </EquipmentSpecification>
+          <MaterialSpecification>
+            <ID>TOOL-005-1</ID>
+            <Description>Резец проходной Т15К6</Description>
+            <MaterialUse>Consumable</MaterialUse>
+          </MaterialSpecification>
+          <MaterialSpecification>
+            <ID>TOOL-005-2</ID>
+            <Description>Патрон трёхкулачковый</Description>
+            <MaterialUse>Consumable</MaterialUse>
+          </MaterialSpecification>
+          <MaterialSpecification>
+            <ID>MAT-005-1</ID>
+            <Description>Заготовка круглая</Description>
+            <MaterialUse>Consumed</MaterialUse>
+            <Quantity>
+              <QuantityString>4.2</QuantityString>
+              <UnitOfMeasure>кг</UnitOfMeasure>
+            </Quantity>
+          </MaterialSpecification>
+          <OperationsSegmentChild>
+            <ID>005.1</ID>
+            <Description>Установить заготовку, выверить</Description>
+            <Duration>PT3M</Duration>
+          </OperationsSegmentChild>
+          <OperationsSegmentChild>
+            <ID>005.2</ID>
+            <Description>Точить наружный диаметр</Description>
+            <Duration>PT4M30S</Duration>
+          </OperationsSegmentChild>
+          <OperationsSegmentChild>
+            <ID>005.3</ID>
+            <Description>Подрезать торец</Description>
+            <Duration>PT1M</Duration>
+          </OperationsSegmentChild>
+        </OperationsSegment>
+        <OperationsSegment>
+          <ID>010</ID>
+          <Description>Токарная чистовая</Description>
+          <Duration>PT14M</Duration>
+
+          <EquipmentSpecification>
+            <ID>EQ-010</ID>
+            <Description>Токарный станок с ЧПУ 16К20Ф3</Description>
+          </EquipmentSpecification>
+          <MaterialSpecification>
+            <ID>TOOL-010-1</ID>
+            <Description>Резец подрезной</Description>
+            <MaterialUse>Consumable</MaterialUse>
+          </MaterialSpecification>
+
+          <OperationsSegmentChild>
+            <ID>010.1</ID>
+            <Description>Чистовая обработка посадочного места</Description>
+            <Duration>PT4M</Duration>
+          </OperationsSegmentChild>
+          <OperationsSegmentChild>
+            <ID>010.2</ID>
+            <Description>Снять фаски</Description>
+            <Duration>PT2M</Duration>
+          </OperationsSegmentChild>
+        </OperationsSegment>
+  </OperationsDefinition>
+</OperationsDefinitionInformation>

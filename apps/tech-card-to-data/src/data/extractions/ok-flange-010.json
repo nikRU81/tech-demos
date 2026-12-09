@@ -1,0 +1,63 @@
+{
+  "cardId": "ok-flange-010",
+  "documentTitle": "Операционная карта",
+  "part": {
+    "name": { "value": "Фланец присоединительный", "confidence": 0.96 },
+    "designation": { "value": "Фланец Ф-200", "confidence": 0.95 },
+    "material": { "value": "Сталь 45", "confidence": 0.94 }
+  },
+  "declaredTotalTimeMin": { "value": 28, "confidence": 0.9 },
+  "operations": [
+    {
+      "opNo": "010",
+      "name": { "value": "Сверлильная", "confidence": 0.95 },
+      "equipment": { "value": "Фрезерно-сверлильный станок 6Р82", "confidence": 0.91 },
+      "tooling": [],
+      "materials": [],
+      "transitions": [
+        {
+          "no": 1,
+          "text": { "value": "Закрепить деталь", "confidence": 0.9 },
+          "timeMin": { "value": 2, "confidence": 0.88 }
+        },
+        {
+          "no": 2,
+          "text": { "value": "Просверлить отверстия", "confidence": 0.89 },
+          "timeMin": { "value": 6, "confidence": 0.87 }
+        }
+      ],
+      "setupTimeMin": { "value": 6, "confidence": 0.9 },
+      "pieceTimeMin": { "value": 8, "confidence": 0.89 }
+    },
+    {
+      "opNo": "015",
+      "name": { "value": "Фрезерная", "confidence": 0.94 },
+      "equipment": { "value": "Фрезерно-сверлильный станок 6Р82", "confidence": 0.9 },
+      "tooling": [
+        { "value": "Фреза концевая Ø12 (код размыт)", "confidence": 0.62 }
+      ],
+      "materials": [
+        {
+          "name": { "value": "Смазка СОЖ", "confidence": 0.85 },
+          "qty": { "value": 0.05, "confidence": 0.7 },
+          "unit": { "value": "л", "confidence": 0.55 }
+        }
+      ],
+      "transitions": [
+        {
+          "no": 1,
+          "text": { "value": "Фрезеровать плоскость", "confidence": 0.9 },
+          "timeMin": { "value": 5, "confidence": 0.75 },
+          "rawUnit": "мин"
+        },
+        {
+          "no": 2,
+          "text": { "value": "Обработать пазы", "confidence": 0.88 },
+          "timeMin": { "value": 4, "confidence": 0.86 }
+        }
+      ],
+      "setupTimeMin": { "value": 5, "confidence": 0.88 },
+      "pieceTimeMin": { "value": 9, "confidence": 0.87 }
+    }
+  ]
+}
