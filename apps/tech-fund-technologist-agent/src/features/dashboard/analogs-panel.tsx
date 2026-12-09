@@ -4,33 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { AgentApiResponse } from "@/features/dashboard/technologist-agent-dashboard";
+import { DraftRouteTable } from "@/features/dashboard/draft-route-table";
 import type { DraftRoute } from "@/features/fund/types";
-
-function statusBadge(status: string) {
-  switch (status) {
-    case "as_analog":
-      return <Badge variant="secondary">как у аналога</Badge>;
-    case "adjusted":
-      return <Badge>скорректировано</Badge>;
-    case "needs_input":
-      return <Badge variant="outline">нужно задать</Badge>;
-    default:
-      return <Badge variant="outline">{status}</Badge>;
-  }
-}
 
 type Props = {
   className?: string;
@@ -132,47 +112,7 @@ export function AnalogsPanel({
           </CardHeader>
           <CardContent>
             <p className="mb-3 text-sm">{result.explanation}</p>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>№</TableHead>
-                  <TableHead>Операция</TableHead>
-                  <TableHead>Тпз</TableHead>
-                  <TableHead>Тшт</TableHead>
-                  <TableHead>Статус</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {draft.operations.map((op) => (
-                  <TableRow key={op.opNo}>
-                    <TableCell>{op.opNo}</TableCell>
-                    <TableCell>{op.name.value}</TableCell>
-                    <TableCell>{op.setupTimeMin.value}</TableCell>
-                    <TableCell>
-                      <Tooltip>
-                        <TooltipTrigger>{op.pieceTimeMin.value}</TooltipTrigger>
-                        {op.pieceTimeMin.rule && (
-                          <TooltipContent>{op.pieceTimeMin.rule}</TooltipContent>
-                        )}
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell className="space-x-1">
-                      {statusBadge(op.pieceTimeMin.status)}
-                      <Button
-                        variant="link"
-                        size="sm"
-                        className="px-0"
-                        onClick={() =>
-                          onSourceLink(draft.baseFundId, op.pieceTimeMin.sourceOpNo)
-                        }
-                      >
-                        из {draft.baseDesignation}, оп. {op.opNo}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DraftRouteTable draft={draft} onSourceLink={onSourceLink} />
           </CardContent>
         </Card>
       )}
