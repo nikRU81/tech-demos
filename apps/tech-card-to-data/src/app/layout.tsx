@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Техкарта в данные — учебный демо-стенд",
+  title: "Скан техкарты → подготовка программ ЧПУ и производство",
   description:
-    "Скан операционной карты в структурированные данные, экспорт B2MML и бизнес-эффект для PLM",
+    "Скан операционной карты в структурированные данные, черновик УП для ЧПУ и экспорт B2MML",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

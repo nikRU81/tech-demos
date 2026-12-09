@@ -1,6 +1,9 @@
-import type { TechCardExtraction } from "@/features/techcard/types";
+import type { Operation, TechCardExtraction } from "@/features/techcard/types";
 
-export const NEEDS_VALUE = "нужно задать";
+/** Single placeholder token for a missing numeric/axis value. */
+export function needPlaceholder(param: string): string {
+  return `<нужно задать: ${param}>`;
+}
 
 export type DraftProgramResult = {
   opNo: string;
@@ -8,6 +11,20 @@ export type DraftProgramResult = {
   lines: string[];
   text: string;
 };
+
+function upperRus(value: string): string {
+  return value.toLocaleUpperCase("ru-RU");
+}
+
+function shortPartLabel(designation: string): string {
+  const dash = designation.indexOf(" ");
+  const token = dash >= 0 ? designation.slice(dash + 1) : designation;
+  return upperRus(token);
+}
+
+function transitionComment(tr: Operation["transitions"][number]): string {
+  return `(${upperRus(tr.text.value)}: глубина резания ${needPlaceholder("ap")})`;
+}
 
 export function buildDraftCncProgram(
   card: TechCardExtraction,
@@ -18,70 +35,57 @@ export function buildDraftCncProgram(
     throw new Error(`Операция ${opNo} не найдена в карте ${card.cardId}`);
   }
 
+  const partShort = shortPartLabel(card.part.designation.value);
+  const opTitle = upperRus(op.name.value);
+  const primaryTool = op.tooling[0]?.value ?? "инструмент не указан";
+
   const lines: string[] = [
-    `; Черновик УП (не для запуска на станке)`,
-    `; Операция ${op.opNo} — ${op.name.value}`,
-    `; Деталь: ${card.part.designation.value} (${card.part.name.value})`,
-    `; Материал: ${card.part.material.value}`,
+    `(ЧЕРНОВИК УП — НЕ ДЛЯ ЗАПУСКА НА СТАНКЕ)`,
+    `(ОП ${op.opNo} ${opTitle} — ${partShort})`,
+    `(Деталь: ${card.part.designation.value}, материал: ${card.part.material.value})`,
   ];
 
   if (op.equipment) {
-    lines.push(`; Станок: ${op.equipment.value}`);
+    lines.push(`(Станок: ${op.equipment.value})`);
   } else {
-    lines.push(`; Станок: ${NEEDS_VALUE}`);
+    lines.push(`(Станок: ${needPlaceholder("станок")})`);
   }
 
-  if (op.tooling.length > 0) {
-    for (let i = 0; i < op.tooling.length; i++) {
-      lines.push(`; T${i + 1} ${op.tooling[i].value}`);
-    }
-  } else {
-    lines.push(`; T1 ${NEEDS_VALUE}`);
-  }
-
-  lines.push(
-    `; S=${NEEDS_VALUE}  F=${NEEDS_VALUE}  (режимы резания: ${NEEDS_VALUE})`,
-    `; Глубина резания ap=${NEEDS_VALUE}`,
-    ``,
-    `G21 G40 G80`,
-    `G00 X${NEEDS_VALUE} Z${NEEDS_VALUE}`,
-  );
+  lines.push(`T0101 (${primaryTool} — из карты)`);
+  lines.push(`G96 S${needPlaceholder("Vc")} M03`);
+  lines.push(`G00 X${needPlaceholder("X0")} Z2.0`);
 
   const tpz = op.setupTimeMin?.value;
   if (tpz != null) {
-    lines.push(`; Тпз по карте: ${tpz} мин`);
+    lines.push(`(Тпз по карте: ${tpz} мин)`);
   }
 
   for (const tr of op.transitions) {
-    lines.push(`; --- Переход ${tr.no}: ${tr.text.value} ---`);
+    lines.push(transitionComment(tr));
     if (tr.timeMin?.value != null) {
       const unit = tr.rawUnit ?? "мин";
-      lines.push(`; Время перехода (карта): ${tr.timeMin.value} ${unit}`);
+      lines.push(`(Время перехода ${tr.no} по карте: ${tr.timeMin.value} ${unit})`);
     }
-    lines.push(
-      `G01 X${NEEDS_VALUE} Z${NEEDS_VALUE} F${NEEDS_VALUE} ; п. ${tr.no}`,
-    );
+    lines.push(`G01 X${needPlaceholder(`X_${tr.no}`)}`);
+    lines.push(`G01 Z${needPlaceholder(`Z_${tr.no}`)}`);
+    lines.push(`G01 F${needPlaceholder(`F_${tr.no}`)}`);
   }
 
   const tsht = op.pieceTimeMin?.value;
   if (tsht != null) {
-    lines.push(`; Тшт по карте: ${tsht} мин`);
+    lines.push(`(Тшт по карте: ${tsht} мин)`);
   }
 
   if (op.materials.length > 0) {
-    lines.push(`; Материалы:`);
+    lines.push(`(Материалы по карте)`);
     for (const m of op.materials) {
       lines.push(
-        `;   ${m.name.value}: ${m.qty.value} ${m.unit.value}`,
+        `(  ${m.name.value}: ${m.qty.value} ${m.unit.value})`,
       );
     }
   }
 
-  lines.push(
-    ``,
-    `M30 ; конец черновика`,
-    `; ${NEEDS_VALUE.toUpperCase()}: проверка в CAM-системе обязательна`,
-  );
+  lines.push("M30");
 
   return {
     opNo: op.opNo,
