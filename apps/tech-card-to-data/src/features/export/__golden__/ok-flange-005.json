@@ -1,0 +1,161 @@
+{
+  "cardId": "ok-flange-005",
+  "documentTitle": "Операционная карта",
+  "part": {
+    "name": {
+      "value": "Фланец присоединительный",
+      "confidence": 0.98
+    },
+    "designation": {
+      "value": "Фланец Ф-200",
+      "confidence": 0.97
+    },
+    "material": {
+      "value": "Сталь 45",
+      "confidence": 0.96
+    }
+  },
+  "declaredTotalTimeMin": {
+    "value": 34.5,
+    "confidence": 0.95
+  },
+  "operations": [
+    {
+      "opNo": "005",
+      "name": {
+        "value": "Токарная с ЧПУ",
+        "confidence": 0.97
+      },
+      "equipment": {
+        "value": "Токарный станок с ЧПУ 16К20Ф3",
+        "confidence": 0.94
+      },
+      "tooling": [
+        {
+          "value": "Резец проходной Т15К6",
+          "confidence": 0.92
+        },
+        {
+          "value": "Патрон трёхкулачковый",
+          "confidence": 0.9
+        }
+      ],
+      "materials": [
+        {
+          "name": {
+            "value": "Заготовка круглая",
+            "confidence": 0.91
+          },
+          "qty": {
+            "value": 4.2,
+            "confidence": 0.88
+          },
+          "unit": {
+            "value": "кг",
+            "confidence": 0.95
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "no": 1,
+          "text": {
+            "value": "Установить заготовку, выверить",
+            "confidence": 0.93
+          },
+          "timeMin": {
+            "value": 3,
+            "confidence": 0.9
+          }
+        },
+        {
+          "no": 2,
+          "text": {
+            "value": "Точить наружный диаметр",
+            "confidence": 0.94
+          },
+          "timeMin": {
+            "value": 4.5,
+            "confidence": 0.92
+          }
+        },
+        {
+          "no": 3,
+          "text": {
+            "value": "Подрезать торец",
+            "confidence": 0.91
+          },
+          "timeMin": {
+            "value": 1,
+            "confidence": 0.9
+          }
+        }
+      ],
+      "setupTimeMin": {
+        "value": 12,
+        "confidence": 0.93
+      },
+      "pieceTimeMin": {
+        "value": 8.5,
+        "confidence": 0.92
+      }
+    },
+    {
+      "opNo": "010",
+      "name": {
+        "value": "Токарная чистовая",
+        "confidence": 0.96
+      },
+      "equipment": {
+        "value": "Токарный станок с ЧПУ 16К20Ф3",
+        "confidence": 0.93
+      },
+      "tooling": [
+        {
+          "value": "Резец подрезной",
+          "confidence": 0.91
+        }
+      ],
+      "materials": [],
+      "transitions": [
+        {
+          "no": 1,
+          "text": {
+            "value": "Чистовая обработка посадочного места",
+            "confidence": 0.92
+          },
+          "timeMin": {
+            "value": 4,
+            "confidence": 0.9
+          }
+        },
+        {
+          "no": 2,
+          "text": {
+            "value": "Снять фаски",
+            "confidence": 0.9
+          },
+          "timeMin": {
+            "value": 2,
+            "confidence": 0.89
+          }
+        }
+      ],
+      "setupTimeMin": {
+        "value": 8,
+        "confidence": 0.91
+      },
+      "pieceTimeMin": {
+        "value": 6,
+        "confidence": 0.9
+      }
+    }
+  ],
+  "validation": {
+    "flags": [],
+    "errorCount": 0,
+    "warningCount": 0
+  },
+  "needsReview": [],
+  "status": "ok"
+}
