@@ -93,6 +93,34 @@ export function TechnologistAgentDashboard() {
     }
   }, []);
 
+  const syncAgentChatExplanation = useCallback(
+    (
+      analogs: AnalogMatch[],
+      selectedIndex: number,
+      query: TechnologistQuery,
+      nextDraft: DraftRoute,
+    ) => {
+      const text = buildExplanationTemplate(
+        query,
+        analogs,
+        analogs[selectedIndex],
+        nextDraft,
+        fund.length,
+      );
+      setMessages((m) => {
+        const copy = [...m];
+        for (let i = copy.length - 1; i >= 0; i--) {
+          if (copy[i].role === "agent") {
+            copy[i] = { role: "agent", text };
+            return copy;
+          }
+        }
+        return copy;
+      });
+    },
+    [],
+  );
+
   const chooseBase = useCallback(
     (index: number) => {
       if (!result?.analogs[index] || !result.query) return;
@@ -102,8 +130,9 @@ export function TechnologistAgentDashboard() {
       setSelectedFundId(result.analogs[index].part.fundId);
       setApproved(false);
       setApprovedAt(null);
+      syncAgentChatExplanation(result.analogs, index, result.query, next);
     },
-    [result],
+    [result, syncAgentChatExplanation],
   );
 
   const explanation = useMemo(() => {
@@ -112,7 +141,8 @@ export function TechnologistAgentDashboard() {
     }
     return buildExplanationTemplate(
       result.query,
-      [result.analogs[baseIndex]],
+      result.analogs,
+      result.analogs[baseIndex],
       draft,
       fund.length,
     );

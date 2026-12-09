@@ -12,8 +12,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TARGET_SYSTEMS } from "@/features/export/target-systems";
+import {
+  buildExportJsonDisplay,
+  buildExportPreviewRows,
+} from "@/features/export/export-preview";
 import { buildExportCsv } from "@/features/export/to-csv";
 import { buildExportJson } from "@/features/export/to-json";
+import { ExportPreviewTable } from "@/features/dashboard/export-preview-table";
 import type { DraftRoute, TechnologistQuery } from "@/features/fund/types";
 import { cn } from "@/lib/utils";
 
@@ -50,12 +55,24 @@ export function ActionBar({
   onApprove,
 }: Props) {
   const [exportOpen, setExportOpen] = useState(false);
-  const json = useMemo(
+  const jsonDownload = useMemo(
     () => (query && draft ? buildExportJson(query, draft, sourceFundIds) : ""),
     [query, draft, sourceFundIds],
   );
-  const csv = useMemo(
+  const jsonPreview = useMemo(
+    () =>
+      query && draft
+        ? buildExportJsonDisplay(query, draft, sourceFundIds)
+        : "",
+    [query, draft, sourceFundIds],
+  );
+  const csvDownload = useMemo(
     () => (query && draft ? buildExportCsv(query, draft, sourceFundIds) : ""),
+    [query, draft, sourceFundIds],
+  );
+  const csvPreviewRows = useMemo(
+    () =>
+      query && draft ? buildExportPreviewRows(query, draft, sourceFundIds) : [],
     [query, draft, sourceFundIds],
   );
 
@@ -137,14 +154,14 @@ export function ActionBar({
               </TabsList>
               <TabsContent value="json" className="space-y-2">
                 <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 text-xs">
-                  {json}
+                  {jsonPreview}
                 </pre>
                 <Button
                   size="sm"
                   onClick={() =>
                     downloadBlob(
                       `techprocess-${fileSlug(query)}.json`,
-                      json,
+                      jsonDownload,
                       "application/json",
                     )
                   }
@@ -153,15 +170,13 @@ export function ActionBar({
                 </Button>
               </TabsContent>
               <TabsContent value="csv" className="space-y-2">
-                <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-                  {csv}
-                </pre>
+                <ExportPreviewTable rows={csvPreviewRows} />
                 <Button
                   size="sm"
                   onClick={() =>
                     downloadBlob(
                       `techprocess-${fileSlug(query)}.csv`,
-                      csv,
+                      csvDownload,
                       "text/csv;charset=utf-8",
                     )
                   }

@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     buildAgentFacts(query, analogs, differencesByFundId, draft, stats.total);
 
   let explanation = draft
-    ? buildExplanationTemplate(query, analogs, draft, stats.total)
+  ? buildExplanationTemplate(query, analogs, analogs[0], draft, stats.total)
     : `В фонде нет деталей типа «${query.partType}» для этого запроса.`;
   let explanationSource: "model" | "template" = "template";
 

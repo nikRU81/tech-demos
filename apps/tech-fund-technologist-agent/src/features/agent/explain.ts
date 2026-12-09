@@ -22,31 +22,57 @@ export function explanationGuardOk(llmText: string, facts: AgentFacts): boolean 
   return llmText.includes(facts.draft.baseDesignation);
 }
 
+function analogContextLines(
+  query: TechnologistQuery,
+  analog: AnalogMatch,
+): { materialLine: string; diamLine: string } {
+  const materialLine = query.material
+    ? `материал ${query.material}`
+    : "размеры по запросу";
+  const diamLine =
+    query.outerDiameterMm != null &&
+    analog.part.features.outerDiameterMm != null
+      ? `наружный диаметр ${analog.part.features.outerDiameterMm} мм против ${query.outerDiameterMm} мм`
+      : "габариты отличаются от аналога";
+  return { materialLine, diamLine };
+}
+
 export function buildExplanationTemplate(
   query: TechnologistQuery,
-  analogs: AnalogMatch[],
+  analogsFound: AnalogMatch[],
+  selectedBase: AnalogMatch,
   draft: DraftRoute,
   fundSize: number,
 ): string {
-  const typeRu = query.partType ? PART_TYPE_RU[query.partType] ?? "детали" : "детали";
-  const count = analogs.length;
-  const base = draft.baseDesignation;
-  const simPct = Math.round(draft.baseSimilarity * 100);
+  const typeRu = query.partType
+    ? (PART_TYPE_RU[query.partType] ?? "детали")
+    : "детали";
+  const count = analogsFound.length;
+  const best = analogsFound[0];
   const needsCount = draft.needsInput.length;
+  const { materialLine, diamLine } = analogContextLines(query, selectedBase);
 
-  const materialLine =
-    query.material && analogs[0]
-      ? `материал ${query.material}`
-      : "размеры по запросу";
-  const diamLine =
-    query.outerDiameterMm != null && analogs[0]?.part.features.outerDiameterMm != null
-      ? `наружный диаметр ${analogs[0].part.features.outerDiameterMm} мм против ${query.outerDiameterMm} мм`
-      : "габариты отличаются от аналога";
+  const routeDetails =
+    "штучное время токарных операций скорректировано по соотношению размеров, оснастка и оборудование сохранены";
+
+  let routeLead: string;
+  if (!best || selectedBase.part.fundId === best.part.fundId) {
+    const simPct = Math.round(selectedBase.score * 100);
+    routeLead =
+      `Маршрут построен по лучшему аналогу — ${selectedBase.part.designation} ` +
+      `(сходство ${simPct}%): ${materialLine}, ${diamLine}.`;
+  } else {
+    const bestPct = Math.round(best.score * 100);
+    const basePct = Math.round(selectedBase.score * 100);
+    routeLead =
+      `Лучший по сходству аналог — ${best.part.designation} (${bestPct}%). ` +
+      `Маршрут построен по основе ${selectedBase.part.designation} (${basePct}%): ` +
+      `${materialLine}, ${diamLine}.`;
+  }
 
   return (
     `В фонде найдено ${count} похожих ${typeRu} из ${fundSize} деталей. ` +
-    `Лучший аналог — ${base} (сходство ${simPct}%): ${materialLine}, ${diamLine}. ` +
-    `Черновик маршрута построен по нему: штучное время токарных операций скорректировано по соотношению размеров, оснастка и оборудование сохранены. ` +
+    `${routeLead} Черновик маршрута: ${routeDetails}. ` +
     `Требуют ввода технолога: ${needsCount} ${needsFieldLabel(needsCount)}.`
   );
 }
