@@ -13,12 +13,11 @@ describe("plm-savings", () => {
     expect(Math.round(r.savedCostRub / 1_000_000)).toBe(79);
   });
 
-  test("строка PLM выделена как главный кейс", () => {
+  test("CAM rows highlighted, PLM one_time without highlight", () => {
     const plm = PACKAGE_SAVINGS_TABLE.find((r) => r.id === "plm-fill");
     expect(plm?.operationKind).toBe("one_time");
-    expect(plm?.highlight).toBe(true);
-    expect(plm?.savings).toContain("52 500");
+    expect(plm?.highlight).toBeFalsy();
     const highlighted = PACKAGE_SAVINGS_TABLE.filter((r) => r.highlight);
-    expect(highlighted.map((r) => r.id)).toEqual(["plm-fill"]);
+    expect(highlighted.map((r) => r.id).sort()).toEqual(["cam-idle", "cam-prep"]);
   });
 });

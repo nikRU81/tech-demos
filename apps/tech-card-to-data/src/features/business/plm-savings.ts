@@ -97,7 +97,6 @@ export const PACKAGE_SAVINGS_TABLE: PackageSavingsRow[] = [
     after: "3 месяца",
     savings: "≈19 месяцев календаря; 52 500 ч технологов",
     operationKind: "one_time",
-    highlight: true,
   },
   {
     id: "capp-one",
@@ -126,6 +125,7 @@ export const PACKAGE_SAVINGS_TABLE: PackageSavingsRow[] = [
     after: "1 час",
     savings: "3 ч × 2 000 программ = 6 000 ч программистов в год",
     operationKind: "recurring",
+    highlight: true,
   },
   {
     id: "cam-idle",
@@ -135,5 +135,6 @@ export const PACKAGE_SAVINGS_TABLE: PackageSavingsRow[] = [
     after: "—",
     savings: "+8 000 машино-часов в год (5% фонда 40 станков)",
     operationKind: "recurring",
+    highlight: true,
   },
 ];
