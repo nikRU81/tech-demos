@@ -67,7 +67,9 @@ export function useReadout<T extends Element>() {
 
 export function useLoop(tick: (dt: number, calm: boolean) => boolean, running: boolean) {
   const latest = React.useRef(tick);
-  latest.current = tick;
+  React.useLayoutEffect(() => {
+    latest.current = tick;
+  }, [tick]);
   const frame = React.useRef(0);
   const last = React.useRef(0);
   const kick = React.useCallback(() => {
@@ -128,6 +130,6 @@ export function useEased(target: number, seconds = 0.12) {
     shown.current = follow(shown.current, target, dt, seconds, calm);
     setValue(shown.current);
     return shown.current !== target;
-  }, shown.current !== target);
+  }, value !== target);
   return value;
 }

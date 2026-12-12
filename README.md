@@ -1,5 +1,7 @@
 # tech-demos
 
+[Приложения, идеи и история разработки](PROJECTS.md) · [Результаты проверки](PROJECTS.md#проверка) · [Что улучшить](PROJECTS.md#что-улучшить)
+
 Sticky monorepo for weekday X-bookmark tech demos.
 
 - One self-contained app per pick under `apps/<slug>/`
