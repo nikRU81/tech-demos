@@ -44,6 +44,10 @@ const mode=process.argv[2]||'web'
  }
  await p.waitForTimeout(350)
  assert.equal(await chosen(),'begin')
+ assert.equal(await p.textContent('#begin kbd'),'×')
+ assert.equal(await get('padBack'),'○')
+ assert.equal(await get('padSource'),'DualSense')
+ assert.deepEqual(await p.locator('[title]').evaluateAll(els=>els.map(e=>e.title).filter(t=>/\(([A-Z123?]|Пробел|Enter)\)/.test(t))),[])
  await shot('home')
  await press('right');assert.equal(await p.getAttribute('#chooseClassic','aria-pressed'),'true')
  await press('left');assert.equal(await p.getAttribute('#chooseRus','aria-pressed'),'true')
@@ -69,7 +73,7 @@ const mode=process.argv[2]||'web'
   await p.waitForFunction(()=>document.querySelector('#val1')?.textContent==='87%',null,{timeout:2400})
   assert.equal(await get('val0'),'61%')
   await press('x')
-  assert.equal(await get('readPad'),'Кнопка X')
+  assert.equal(await get('readPad'),'Кнопка □')
  }else await press('down')
  await shot('tester')
  if(mode==='android')await p.evaluate(()=>metroInput('axis',0,0,0,0,0,0))
@@ -77,7 +81,9 @@ const mode=process.argv[2]||'web'
  await press('back')
  for(let i=0;i<7;i++)await press('down')
  await press('ok')
- assert.match(await get('content'),/LT/)
+ const help=await get('content')
+ for(const key of ['×','○','□','△','L1','R1','L2','R2','L3','R3','Create','Options'])assert(help.includes(key),key)
+ assert.doesNotMatch(help,/Пробел|Enter|Select|Start|\b(?:[ABXYWSD]|LT|RT|LB|RB|OK)\b/)
  await shot('help');await press('back');await press('back')
  if(mode==='remote'){await press('down');await press('down');await press('down')}
 
@@ -89,6 +95,7 @@ const mode=process.argv[2]||'web'
   await p.evaluate(()=>{if(window.metroInput)metroInput('axis',0,0,0,0,0,0);else fake.axes=[0,0,0,0]})
  }
  await press('ok');await p.waitForFunction(()=>document.querySelector('#doorState').textContent.includes('закрыты'),null,{timeout:8000})
+ await p.waitForFunction(()=>document.querySelector('#hint kbd')?.textContent==='↑',null,{timeout:2200})
  await press('up');await gear('Х1')
  await press('up');await gear('Х2')
  await press('down');await gear('Х1')

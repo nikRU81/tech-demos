@@ -70,12 +70,12 @@ export function moveView(dt){
  look.y=smooth(axes[5],look.y)
  return beforeX!==look.x||beforeY!==look.y
 }
-const commands={up:'↑',down:'↓',left:'←',right:'→',ok:'A',back:'B',x:'X',y:'Y',prev:'LB',next:'RB',map:'Select',pause:'Start',zero:'L3',announce:'R3'}
+export const commands={up:'↑',down:'↓',left:'←',right:'→',ok:'×',back:'○',x:'□',y:'△',prev:'L1',next:'R1',map:'Create',pause:'Options',zero:'L3',announce:'R3'}
 export function testerPanel(){
- return '<h2>Проверка геймпада</h2><p>Подвигайте стики, нажмите курки или кнопки. Поезд останется на паузе.</p>'+
+ return '<h2>Проверка геймпада · DualSense</h2><p>Подвигайте стики, нажмите курки или кнопки. Поезд останется на паузе.</p>'+
  '<div class="testSticks">'+['Левый стик','Правый стик'].map((name,i)=>'<div><div class="target"><div style="width:'+((prefs.dead+1)*10)+'%"></div><i id="stickDot'+i+'"></i></div>'+name+'</div>').join('')+
- '</div><div class="testSliders">'+['LT','RT'].map((n,i)=>'<div>'+n+'<div><i id="bar'+i+'"></i></div><b id="val'+i+'"></b></div>').join('')+
- '</div><div class="testKeys">'+Object.entries(commands).map(([k,v])=>'<span id="test-'+k+'">'+v+'</span>').join('')+'</div><div id="readPad">Ожидание нажатия</div><button data-action="settings" class="row primary">B / Назад · К настройкам</button>'
+ '</div><div class="testSliders">'+['L2','R2'].map((n,i)=>'<div>'+n+'<div><i id="bar'+i+'"></i></div><b id="val'+i+'"></b></div>').join('')+
+ '</div><div class="testKeys">'+Object.entries(commands).map(([k,v])=>'<span id="test-'+k+'">'+v+'</span>').join('')+'</div><div id="readPad">Ожидание нажатия</div><button data-action="settings" class="row primary">○ · К настройкам</button>'
 }
 const get=id=>document.getElementById(id)
 export function testButton(cmd){

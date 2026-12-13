@@ -31,7 +31,7 @@ case "$*" in
     fi
     echo "    mResumedActivity: ActivityRecord{abc u0 $active t2}" ;;
   "install -r Metro-TV.apk") echo Success ;;
-  "shell dumpsys package "*) echo '    versionName=1.1-tv2' ;;
+  "shell dumpsys package "*) echo '    versionName=1.1-tv4' ;;
   "shell am start "*) echo 'Status: ok' ;;
   *) exit 2 ;;
 esac

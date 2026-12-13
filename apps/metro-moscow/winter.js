@@ -30,7 +30,7 @@ export function snowfall(scene,camera,renderer){
  // Each particle occupies a fixed patch of the route, wrapping only behind the cab.
  const rng=randomizer(776)
  let points=[]
- for(let i=0;i<6100;i++)points.push(rng()*32-16,rng()*14,rng()*43)
+ for(let i=0;i<2000;i++)points.push(rng()*32-16,rng()*14,rng()*43)
  const geom=new T.BufferGeometry()
  geom.setAttribute('position',new T.Float32BufferAttribute(points,3))
  let uniforms={time:{value:0},view:{value:0},vel:{value:0},start:{value:0},stop:{value:0}}
@@ -46,9 +46,11 @@ export function snowfall(scene,camera,renderer){
   float y=mod(position.y-time*(.86+k*1.03),14.)-2.7;
   vec3 p=vec3(x,y,-d);
   gl_Position=projectionMatrix*vec4(p,1.);
-  gl_PointSize=clamp(view*(.014+.029*k)/d,1.46,15.);
+  gl_PointSize=clamp(view*(.012+.019*k)/d,1.,4.);
   direction=normalize(vec2(1.,-1.6)+p.xy*vel/d);
-  alpha=(.42+k*.47)*smoothstep(.42,1.9,d)*(1.-smoothstep(20.,42.,d))*step(start,d)*step(d,stop);
+  // Fade snow out over the track and before it reaches the windscreen.
+  float edge=smoothstep(.30,.68,abs(gl_Position.x/gl_Position.w));
+  alpha=edge*(.18+k*.26)*smoothstep(3.,7.,d)*(1.-smoothstep(20.,42.,d))*step(start,d)*step(d,stop);
  }`,
  fragmentShader:`
  varying float alpha;varying vec2 direction;
@@ -60,7 +62,7 @@ export function snowfall(scene,camera,renderer){
  }`})
  let snow=new T.Points(geom,material)
  snow.frustumCulled=false;snow.renderOrder=5;scene.add(snow)
- let arms=document.querySelectorAll('.sweep'),glass=$('glass')
+ let arms=document.querySelectorAll('.sweep')
  return (z,v,time)=>{
   let interval=[[7351,9304],[9480,11754],[11930,12850],[15731,17102]].find(([a,b])=>z+44>a&&z<b)
   snow.visible=Boolean(interval)
@@ -69,9 +71,8 @@ export function snowfall(scene,camera,renderer){
    uniforms.time.value=time;uniforms.view.value=renderer.domElement.height*.94;uniforms.vel.value=v
   }
   let exposed=site(z)===-2
-  glass.classList.toggle('snowy',exposed)
-  let progress=exposed?Math.min(1,time%7/1.82):0
-  let degrees=Math.sin(progress*Math.PI)**2*58
+  let progress=exposed?Math.min(1,time%14/1.82):0
+  let degrees=Math.sin(progress*Math.PI)**2*25
   for(let arm of arms)arm.setAttribute('transform','rotate('+(-degrees)+' 45 558)')
  }
 }

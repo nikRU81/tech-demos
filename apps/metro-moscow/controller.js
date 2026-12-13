@@ -7,12 +7,6 @@ const directions=['up','down','left','right']
 const remoteKeys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',NumpadEnter:'ok',Select:'ok',GoBack:'back',BrowserBack:'back',Backspace:'back',Escape:'back',MediaPlayPause:'pause'}
 const legacyCodes={13:'ok',37:'left',38:'up',39:'right',40:'down',461:'back',10009:'back',172:'back'}
 const isDirection=cmd=>directions.includes(cmd)
-export const padGuide=[
- ['↑ ↓','Добавить тягу или торможение'],['← → / LB RB','Сменить роль'],['A / OK','Двери или действие в салоне'],
- ['Правый стик','Обзор из кабины'],['Пауза','Включить автоведение'],
- ['X','Звуковой сигнал или разговор'],['Y','Экстренный тормоз и сброс'],['LT / RT','Тормоз и тяга по силе нажатия'],
- ['L3 / R3','Выбег / объявление'],['Select','Схема линии'],['B / Назад','Пауза или возврат'],['Start','Пауза и настройки']
-]
 export function connectPad(game){
  let active=false,kind='',lobbyFocus='begin',marked=null,previousMenu
  const held=new Map(),rawAxes=new Map(),sources=new Set()
@@ -45,12 +39,6 @@ export function connectPad(game){
   const wasActive=active
   kind=input;active=true
   document.body.classList.add('pad')
-  document.body.classList.toggle('remote',kind==='remote')
-  $('#begin kbd').textContent=kind==='remote'?'OK':'A'
-  byId('padSource').textContent=kind==='remote'?'Пульт ТВ':'Геймпад'
-  byId('padAccept').textContent=kind==='remote'?'OK':'A'
-  byId('padBack').textContent=kind==='remote'?'Назад':'B'
-  byId('up').textContent='↑';byId('down').textContent='↓'
   if(!wasActive||!marked?.isConnected)refocus()
  }
  function navigate(d){
@@ -207,5 +195,5 @@ export function connectPad(game){
   }
  }
  if(tvMode)enable('remote')
- return {poll,refocus,isActive:()=>active,key:key=>active?({D:kind==='remote'?'OK':'A',W:'↑',S:'↓','Пробел':kind==='remote'?'OK':'Y','0':kind==='remote'?'↓':'L3'}[key]||key):key}
+ return {poll,refocus,isActive:()=>active}
 }
