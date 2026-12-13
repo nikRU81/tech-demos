@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>Метро Москва • Зимний рейс</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lobby rusich">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-flake" viewBox="0 0 24 24"><g stroke-width="1.7"><path id="flakeArm" d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/><use href="#flakeArm" transform="rotate(60 12 12)"/><use href="#flakeArm" transform="rotate(120 12 12)"/></g></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21zM9 3v15.5M15 5.5V21"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4 5.8 9H3v6h2.8l5.2 5zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4 5.8 9H3v6h2.8l5.2 5zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.25 5.6v12.8m7.5 0V5.6" stroke-width="4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.5 9a2.6 2.6 0 1 1 4.1 2.3c-1.6 1-1.6 1.1-1.6 2.3m0 3h.01"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-doors" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M6.5 7v5h2V7zm9 0v5h2V7z"/></symbol>
+<symbol id="i-horn" viewBox="0 0 24 24"><path d="M3 10v4h5l7 4V6l-7 4zM18 9q2 3 0 6m2-9q4 6 0 12"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="16" rx="4"/><path d="M5 11h14M12 3v8M8 15h.1m7.9 0h.1M8 18l-3 4m11-4 3 4"/></symbol>
+</defs></svg>
+<div id="game" inert><div id="glass">
+<canvas id="scene"></canvas><div class="vignette"></div>
+<svg class="frame" viewBox="0 0 1400 560" preserveAspectRatio="none">
+<defs>
+<linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#131619"/><stop offset=".62" stop-color="#34373b"/><stop offset="1" stop-color="#0e1013"/></linearGradient>
+<g id="arm" stroke-linejoin="round">
+<path d="M45 558 293 486 440 476" fill="none" stroke="#111316" stroke-width="14"/>
+<path d="M45 553 293 481 440 472" fill="none" stroke="#505459" stroke-width="2"/>
+<path d="M161 455 660 504" stroke="#0c0f12" stroke-width="9"/>
+<path d="M161 451 660 500" stroke="#454649" stroke-width="1.7"/>
+<path d="M183 458l63 12 69-2 86 13 73 2 72 12 94 8" stroke="#16181a" stroke-width="7" fill="none"/>
+<path d="M314 467l41 13 115 10 79 4" stroke="#171819" stroke-width="8" fill="none"/>
+<rect transform="rotate(6 406 480)" x="386" y="471" width="56" height="19" rx="3" fill="url(#rubber)" stroke="#08090a" stroke-width="2"/>
+</g></defs>
+<path id="window" d="M20 565 42 46Q43 10 91 9H1309Q1357 10 1358 46L1380 565" stroke="#0d0f12" stroke-width="52" fill="none"/>
+<use href="#window" stroke-width="41" style="stroke:#32343a"/><use href="#window" stroke-width="31" style="stroke:#090b0e"/>
+<use class="sweep" href="#arm"/><g transform="translate(1400) scale(-1 1)"><use class="sweep" href="#arm"/></g>
+</svg></div>
+<div id="roles" class="hud" role="group" aria-label="Роль в поезде">
+<button id="driver" aria-pressed="true" title="В кабину (1)"><svg><use href="#i-train"/></svg>Машинист</button>
+<button id="conductor" aria-pressed="false" title="Работа в салоне (2)">Бортпроводник</button>
+<button id="traveler" aria-pressed="false" title="Поездка в салоне (3)">Пассажир</button>
+</div>
+<div id="carriage" hidden>
+<div id="inside">
+<div id="led"></div>
+<div id="entrance">
+<canvas id="platformView"></canvas>
+<div class="sliding leftDoor"><div></div></div><div class="sliding rightDoor"><div></div></div>
+</div>
+<button id="anna" aria-label="Спросить бортпроводника" title="Анна · Бортпроводник"></button>
+<button id="max" aria-label="Поговорить с пассажиром" title="Максим · Пассажир"></button>
+</div>
+<div id="conversation" role="status" hidden><strong id="speaker"></strong><span id="reply"></span></div>
+<div id="board" class="hud">
+<div class="stopBlock"><b id="salonTitle"></b><span id="salonStatus"></span></div>
+<div class="infoBlock"><b id="salonClock"></b><span id="riders"></span></div>
+<div class="infoBlock crewStatus"><b id="duty"></b><span id="dutyTip">Автоведение</span></div>
+<button id="service"></button>
+</div>
+</div>
+
+<header>
+<button id="line" class="hud" title="Маршрут и станции (M)"><b class="badge">1</b><span><strong><span id="cabOrigin">Юго-Западная</span> <svg><use href="#i-arrow"/></svg> Потапово</strong><small id="modelName">Русич · 81-740/741</small></span></button>
+<nav id="tools"><button id="voice" title="Повторить объявление (I)" aria-label="Повторить объявление"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg></button></nav>
+</header>
+<div id="padTipsCab"><span><b>↑ ↓</b> Рычаг</span><span><b>← →</b> Роль</span><span><b id="padBack">B</b> Пауза</span></div>
+<div id="message" aria-live="polite"></div>
+<button id="hint" class="hud"></button>
+<main id="deck">
+<div class="ledge"></div>
+<div class="panel">
+<section class="secondary">
+<div class="lamps"><label><i id="powerLamp"></i>СЕТЬ</label><label><i id="doorLamp"></i>ДВЕРИ</label><label><i id="brakeLamp"></i>ТЦ</label></div>
+<div class="gauge" id="pressure"><canvas></canvas><div class="arrow"></div><div class="arrow second"></div><div class="hub"></div></div>
+</section>
+<section class="velocity">
+<div class="panelRus"><div class="brandRus">РУСИЧ <span>81-740/741</span></div>
+<div class="readout"><small>СКОРОСТЬ</small><span><b id="rusSpeed">0</b> км/ч</span></div>
+<div id="railMeter"></div><div class="railLabels"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+<div class="readouts"><span id="rusTraction">СТОЯНКА</span><span id="rusGear">0</span></div></div>
+<div class="gauge" id="speed"><canvas></canvas><div class="arrow"></div><div class="hub"></div><output id="kmh">0</output></div>
+</section>
+<section class="monitor">
+<div class="case"><div class="lcd">
+<div class="toprow"><div><svg><use href="#i-train"/></svg><span id="loc">СТАНЦИЯ</span></div><time id="clock">08:00:00</time></div>
+<div class="station" id="station">Юго-Западная</div>
+<div id="next"></div>
+<div id="progress"></div>
+<div class="statusline"><span id="doorState"></span><span id="limit"><b>80</b> км/ч</span></div>
+</div></div>
+</section>
+<section class="switches">
+<div><span>ДВЕРИ</span><button class="physical" id="door" title="Двери (D)" aria-label="Двери"><svg><use href="#i-doors"/></svg></button></div>
+<div><span>СИГНАЛ</span><button class="physical" id="horn" title="Звуковой сигнал (H)" aria-label="Сигнал"><svg><use href="#i-horn"/></svg></button></div>
+</section>
+<section class="throttle">
+<div class="selector">
+<div id="positions"></div>
+<div id="track" role="slider" aria-label="Контроллер" aria-valuemin="-3" aria-valuemax="3" tabindex="0"><div id="stick"></div></div>
+<div class="keys"><button id="up" title="Увеличить тягу (W)" aria-label="Тяга">W</button><button id="down" title="Уменьшить тягу (S)" aria-label="Тормоз">S</button></div>
+</div>
+</section>
+<section class="safety">
+<div class="vent"></div><span>ЭКСТРЕННЫЙ<br>ТОРМОЗ</span><button class="physical" id="stop" aria-label="Экстренный тормоз" title="Экстренный тормоз (Пробел)"></button>
+</section>
+</div>
+</main>
+</div>
+<div id="home">
+<div class="art"></div>
+<canvas id="spray"></canvas>
+<div id="padTips">
+ <strong><svg viewBox="0 0 28 24"><path d="M9 5h10q4 0 5 5l2 8q0 5-4 2l-4-4h-8l-4 4q-4 3-4-2l2-8q1-5 5-5zM7 11h5m-2.5-2.5v5M17 11.5h.3m3-2h.3"/></svg><span id="padSource">Геймпад</span></strong>
+ <span><b>↑ ↓</b> Меню</span><span><b>← →</b> Поезд</span><span><b id="padAccept">A</b> Выбор</span><span class="padSettingsTip"><b>X</b> Настройки</span>
+</div>
+<div class="weather"><svg><use href="#i-flake"/></svg>−8 °C <i></i>Декабрь<i></i><time id="msk"></time></div>
+<nav id="options">
+<button id="hSound" title="Звук (V)" aria-label="Звук"><svg><use href="#i-sound"/></svg></button>
+<button id="hHelp" title="Управление и настройки" aria-label="Управление и настройки"><svg viewBox="0 0 24 24"><path d="m9.3 4.1.6-2h4.2l.6 2 2.7 1.6 2-.45 2.1 3.55-1.45 1.6v3.2l1.45 1.6-2.1 3.55-2-.45-2.7 1.6-.6 2H9.9l-.6-2-2.7-1.6-2 .45L2.5 15.2l1.45-1.6v-3.2L2.5 8.8l2.1-3.55 2 .45z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+<button id="hFull" title="Во весь экран (F)" aria-label="Во весь экран"><svg><use href="#i-expand"/></svg></button>
+</nav>
+<div class="hero">
+<div class="eyebrow"><span></span>Симулятор машиниста<span></span></div>
+<h1 aria-label="Метро Москва">
+<svg class="logo" viewBox="0 0 515 247" role="img" aria-label="Метро Москва">
+<defs>
+<linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffe4ac"/><stop offset=".34" stop-color="#ffab70"/><stop offset=".75" stop-color="#ff7187"/><stop offset="1" stop-color="#f1509e"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".68" stop-color="#fffaf4"/><stop offset="1" stop-color="#f4e1f6"/></linearGradient>
+<path id="letterM" d="M0 100V0H30L42 45 54 0H84V100H60V46L49 87H35L24 46V100Z"/>
+<path id="letterO" fill-rule="evenodd" d="M0 24Q0 0 25 0H44Q69 0 69 24V76Q69 100 44 100H25Q0 100 0 76ZM27 25V75Q27 81 34.5 81T42 75V25Q42 19 34.5 19T27 25"/>
+</defs>
+<g transform="translate(40 5) skewX(-9)">
+<g fill="url(#ice)" transform="scale(1.31 1.21)">
+<use href="#letterM"/>
+<path d="M89 0H148V21H116V39H144V59H116V79H148V100H89Z"/>
+<path d="M151 0H218V21H198V100H171V21H151Z"/>
+<path fill-rule="evenodd" d="M222 0H266Q289 0 289 21V45Q289 66 266 66H249V100H222ZM249 20V46H256Q263 46 263 40V26Q263 20 256 20Z"/>
+<use href="#letterO" x="293"/>
+</g>
+<g fill="url(#warm)" transform="translate(0 127) scale(1.048 1.05)">
+<use href="#letterM"/><use href="#letterO" x="89"/>
+<path d="M231 43H205V25Q205 19 198 19T191 25V75Q191 81 198 81T205 75V56H231V76Q231 100 206 100H188Q163 100 163 76V24Q163 0 188 0H206Q231 0 231 24Z"/>
+<path d="M236 0H263V38L280 0H309L286 47L310 100H280L263 59V100H236Z"/>
+<path fill-rule="evenodd" d="M312 0H355Q379 0 379 21V31Q379 44 368 48Q381 52 381 67V78Q381 100 358 100H312ZM338 19V39H346Q353 39 353 33V25Q353 19 346 19ZM338 58V81H347Q354 81 354 75V64Q354 58 347 58Z"/>
+<path fill-rule="evenodd" d="M383 100L402 0H434L454 100H427L425 84H410L408 100ZM412 65H423L417 26Z"/>
+</g>
+</g></svg>
+</h1>
+<button id="routeChoice" title="Выбрать станцию отправления"><b class="badge">1</b><span id="origin">Юго-Западная</span><svg><use href="#i-arrow"/></svg>Потапово<svg class="drop" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="fleet" role="group" aria-label="Выбор поезда">
+<button id="chooseRus" aria-pressed="true"><svg viewBox="0 0 34 36"><path d="M4 28V12Q4 3 12 3h10q8 0 8 9v16l-3 3H7ZM8 34l2-3m16 3-2-3"/><rect x="7" y="8" width="20" height="11" rx="3"/><path d="M9 23v3m16-3v3M14 6h6"/></svg><span>Русич<small>81-740/741</small></span></button>
+<button id="chooseClassic" aria-pressed="false"><svg viewBox="0 0 34 36"><rect x="4" y="4" width="26" height="27" rx="4"/><path d="M8 34l2-3m16 3-2-3M4 20h26M4 9h26m-13 0v11M8 25h1m4 0h1m6 0h1m4 0h1"/></svg><span>Номерной<small>81-717/714</small></span></button>
+</div>
+<div class="actions">
+<button id="begin"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 2.6L21 10.5Q23.5 12 21 13.5L8 21.4Q5 23 5 20Z"/></svg>Начать рейс<kbd>Enter</kbd></button>
+<button id="quick" title="Сразу за станцией «Филатов Луг»"><svg><use href="#i-flake"/></svg>Зимний перегон<svg class="go"><use href="#i-arrow"/></svg></button>
+</div>
+</div>
+</div>
+<dialog id="dialog"><button id="close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button><div id="content"></div></dialog>
+<div id="bootNotice" hidden>Не удалось загрузить игру. <button onclick="location.reload()">Повторить</button></div>
+<noscript>Для запуска игры включите JavaScript в браузере.</noscript>
+<script src="app.js" onerror="document.getElementById('bootNotice').hidden=false"></script>
+</body></html>

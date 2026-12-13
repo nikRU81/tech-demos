@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/app.js
+*.apk
+*.p12
+*.jks
+*.keystore
+.metro-tv-private/
+.env*
