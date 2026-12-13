@@ -43,9 +43,9 @@
 <use class="sweep" href="#arm"/><g transform="translate(1400) scale(-1 1)"><use class="sweep" href="#arm"/></g>
 </svg></div>
 <div id="roles" class="hud" role="group" aria-label="Роль в поезде">
-<button id="driver" aria-pressed="true" title="В кабину (1)"><svg><use href="#i-train"/></svg>Машинист</button>
-<button id="conductor" aria-pressed="false" title="Работа в салоне (2)">Бортпроводник</button>
-<button id="traveler" aria-pressed="false" title="Поездка в салоне (3)">Пассажир</button>
+<button id="driver" aria-pressed="true" title="В кабину"><svg><use href="#i-train"/></svg>Машинист</button>
+<button id="conductor" aria-pressed="false" title="Работа в салоне">Бортпроводник</button>
+<button id="traveler" aria-pressed="false" title="Поездка в салоне">Пассажир</button>
 </div>
 <div id="carriage" hidden>
 <div id="inside">
@@ -67,10 +67,10 @@
 </div>
 
 <header>
-<button id="line" class="hud" title="Маршрут и станции (M)"><b class="badge">1</b><span><strong><span id="cabOrigin">Юго-Западная</span> <svg><use href="#i-arrow"/></svg> Потапово</strong><small id="modelName">Русич · 81-740/741</small></span></button>
-<nav id="tools"><button id="voice" title="Повторить объявление (I)" aria-label="Повторить объявление"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg></button></nav>
+<button id="line" class="hud" title="Маршрут и станции"><b class="badge">1</b><span><strong><span id="cabOrigin">Юго-Западная</span> <svg><use href="#i-arrow"/></svg> Потапово</strong><small id="modelName">Русич · 81-740/741</small></span></button>
+<nav id="tools"><button id="voice" title="Повторить объявление" aria-label="Повторить объявление"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg></button></nav>
 </header>
-<div id="padTipsCab"><span><b>↑ ↓</b> Рычаг</span><span><b>← →</b> Роль</span><span><b id="padBack">B</b> Пауза</span></div>
+<div id="padTipsCab"><span><b>↑ ↓</b> Рычаг</span><span><b>L1 / R1</b> Роль</span><span><b id="padBack">○</b> Пауза</span></div>
 <div id="message" aria-live="polite"></div>
 <button id="hint" class="hud"></button>
 <main id="deck">
@@ -97,18 +97,18 @@
 </div></div>
 </section>
 <section class="switches">
-<div><span>ДВЕРИ</span><button class="physical" id="door" title="Двери (D)" aria-label="Двери"><svg><use href="#i-doors"/></svg></button></div>
-<div><span>СИГНАЛ</span><button class="physical" id="horn" title="Звуковой сигнал (H)" aria-label="Сигнал"><svg><use href="#i-horn"/></svg></button></div>
+<div><span>ДВЕРИ</span><button class="physical" id="door" title="Двери" aria-label="Двери"><svg><use href="#i-doors"/></svg></button></div>
+<div><span>СИГНАЛ</span><button class="physical" id="horn" title="Звуковой сигнал" aria-label="Сигнал"><svg><use href="#i-horn"/></svg></button></div>
 </section>
 <section class="throttle">
 <div class="selector">
 <div id="positions"></div>
 <div id="track" role="slider" aria-label="Контроллер" aria-valuemin="-3" aria-valuemax="3" tabindex="0"><div id="stick"></div></div>
-<div class="keys"><button id="up" title="Увеличить тягу (W)" aria-label="Тяга">W</button><button id="down" title="Уменьшить тягу (S)" aria-label="Тормоз">S</button></div>
+<div class="keys"><button id="up" title="Увеличить тягу" aria-label="Тяга">↑</button><button id="down" title="Уменьшить тягу" aria-label="Тормоз">↓</button></div>
 </div>
 </section>
 <section class="safety">
-<div class="vent"></div><span>ЭКСТРЕННЫЙ<br>ТОРМОЗ</span><button class="physical" id="stop" aria-label="Экстренный тормоз" title="Экстренный тормоз (Пробел)"></button>
+<div class="vent"></div><span>ЭКСТРЕННЫЙ<br>ТОРМОЗ</span><button class="physical" id="stop" aria-label="Экстренный тормоз" title="Экстренный тормоз"></button>
 </section>
 </div>
 </main>
@@ -117,14 +117,14 @@
 <div class="art"></div>
 <canvas id="spray"></canvas>
 <div id="padTips">
- <strong><svg viewBox="0 0 28 24"><path d="M9 5h10q4 0 5 5l2 8q0 5-4 2l-4-4h-8l-4 4q-4 3-4-2l2-8q1-5 5-5zM7 11h5m-2.5-2.5v5M17 11.5h.3m3-2h.3"/></svg><span id="padSource">Геймпад</span></strong>
- <span><b>↑ ↓</b> Меню</span><span><b>← →</b> Поезд</span><span><b id="padAccept">A</b> Выбор</span><span class="padSettingsTip"><b>X</b> Настройки</span>
+ <strong><svg viewBox="0 0 28 24"><path d="M9 5h10q4 0 5 5l2 8q0 5-4 2l-4-4h-8l-4 4q-4 3-4-2l2-8q1-5 5-5zM7 11h5m-2.5-2.5v5M17 11.5h.3m3-2h.3"/></svg><span id="padSource">DualSense</span></strong>
+ <span><b>↑ ↓</b> Меню</span><span><b>← →</b> Поезд</span><span><b id="padAccept">×</b> Выбор</span><span class="padSettingsTip"><b>□</b> Настройки</span>
 </div>
 <div class="weather"><svg><use href="#i-flake"/></svg>−8 °C <i></i>Декабрь<i></i><time id="msk"></time></div>
 <nav id="options">
-<button id="hSound" title="Звук (V)" aria-label="Звук"><svg><use href="#i-sound"/></svg></button>
+<button id="hSound" title="Звук" aria-label="Звук"><svg><use href="#i-sound"/></svg></button>
 <button id="hHelp" title="Управление и настройки" aria-label="Управление и настройки"><svg viewBox="0 0 24 24"><path d="m9.3 4.1.6-2h4.2l.6 2 2.7 1.6 2-.45 2.1 3.55-1.45 1.6v3.2l1.45 1.6-2.1 3.55-2-.45-2.7 1.6-.6 2H9.9l-.6-2-2.7-1.6-2 .45L2.5 15.2l1.45-1.6v-3.2L2.5 8.8l2.1-3.55 2 .45z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
-<button id="hFull" title="Во весь экран (F)" aria-label="Во весь экран"><svg><use href="#i-expand"/></svg></button>
+<button id="hFull" title="Во весь экран" aria-label="Во весь экран"><svg><use href="#i-expand"/></svg></button>
 </nav>
 <div class="hero">
 <div class="eyebrow"><span></span>Симулятор машиниста<span></span></div>
@@ -159,7 +159,7 @@
 <button id="chooseClassic" aria-pressed="false"><svg viewBox="0 0 34 36"><rect x="4" y="4" width="26" height="27" rx="4"/><path d="M8 34l2-3m16 3-2-3M4 20h26M4 9h26m-13 0v11M8 25h1m4 0h1m6 0h1m4 0h1"/></svg><span>Номерной<small>81-717/714</small></span></button>
 </div>
 <div class="actions">
-<button id="begin"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 2.6L21 10.5Q23.5 12 21 13.5L8 21.4Q5 23 5 20Z"/></svg>Начать рейс<kbd>Enter</kbd></button>
+<button id="begin"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 2.6L21 10.5Q23.5 12 21 13.5L8 21.4Q5 23 5 20Z"/></svg>Начать рейс<kbd>×</kbd></button>
 <button id="quick" title="Сразу за станцией «Филатов Луг»"><svg><use href="#i-flake"/></svg>Зимний перегон<svg class="go"><use href="#i-arrow"/></svg></button>
 </div>
 </div>

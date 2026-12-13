@@ -30,7 +30,7 @@ export function cab(){
  c.putImageData(d,0,0);document.body.style.setProperty('--noise','url('+noise.toDataURL()+')')
  const gauges=()=>{instrument('pressure');instrument('speed')}
  gauges();document.fonts?.load('500 24px RC','км/ч 0123').then(gauges).catch(()=>{})
- for(let [id,label] of Object.entries({map:'Схема линии (M)',sound:'Звук (V)',help:'Управление (?)',expand:'На весь экран (F)',pause:'Пауза (P)'})){
+ for(let [id,label] of Object.entries({map:'Схема линии',sound:'Звук',help:'Управление',expand:'На весь экран',pause:'Пауза'})){
    let b=document.createElement('button');b.id=id;b.title=label;b.ariaLabel=label;b.innerHTML=icon(id);$('tools').appendChild(b)
  }
  $('progress').innerHTML='<i></i>'.repeat(9)

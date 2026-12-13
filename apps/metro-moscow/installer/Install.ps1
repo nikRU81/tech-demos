@@ -7,7 +7,7 @@ function Test-HomeAddress([string]$Address) {
     return ($portNum -ge 1 -and $portNum -le 65535)
 }
 try {
-    Write-Host 'Метро Москва · 1.1-tv2 · Android TV'
+    Write-Host 'Метро Москва · 1.1-tv3 · Android TV'
     if ((Get-FileHash -Algorithm SHA256 -LiteralPath './Metro-TV.apk').Hash -ne '__APK_SHA256__') {throw 'Проверьте APK, контрольная сумма не совпала.'}
     $tool = Get-Command 'adb.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($tool) { $adb = $tool.Source } else {
@@ -46,11 +46,11 @@ try {
     & $adb -s $target install -r './Metro-TV.apk'
     if ($LASTEXITCODE -ne 0) {throw 'Установка не удалась. Проверьте сообщение телевизора.'}
     $pkg = 'ru.nik360878.metromoscow.tv'
-    if (!(& $adb -s $target shell dumpsys package $pkg | Select-String 'versionName=1\.1-tv2')) {throw 'Версия не подтвердилась.'}
+    if (!(& $adb -s $target shell dumpsys package $pkg | Select-String 'versionName=1\.1-tv3')) {throw 'Версия не подтвердилась.'}
     $result = & $adb -s $target shell am start -W -n "$pkg/.MetroActivity"
     $result | Write-Host
     if (!($result -match 'Status: ok')) {throw 'Игра установлена, запуск не подтверждён. Откройте её через меню ТВ.'}
-    Write-Host 'Android TV подтвердил установку и запуск «Метро Москва» 1.1-tv2.'
+    Write-Host 'Android TV подтвердил установку и запуск «Метро Москва» 1.1-tv3.'
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
     exit 1

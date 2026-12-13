@@ -1,5 +1,6 @@
+import {commands} from './tv'
 import {applyTV,adjust,record,settingsPanel,logPanel,testerPanel,moveView,resetView} from './tv'
-import {connectPad,padGuide} from './controller'
+import {connectPad} from './controller'
 import {carriage,startBoarding,autoPilot,dwell,passengerCount} from './carriage'
 import {simpleWorld} from './simple.js'
 import {world} from './world'
@@ -43,7 +44,7 @@ function toast(message,seconds=2){
  set('message',message);toastTime=performance.now()+seconds*1000
 }
 function hint(label,key='',action=null){
- set('hint',label?(key?'<kbd>'+(pad?pad.key(key):key)+'</kbd>':'')+label:'')
+ set('hint',label?(key?'<kbd>'+commands[key]+'</kbd>':'')+label:'')
  hintAction=action
  $('hint').style.cursor=action?'pointer':'default'
  $('hint').disabled=!action
@@ -119,17 +120,17 @@ function guidance(){
   const desc=s.i===8?'Конечная':s.doors==='open'?'Отправление через '+dwell(s)+' с':s.doors==='closing'?'Двери закрываются':s.doors==='opening'?'Двери открываются':stations[s.i+1]+' · '+distance(remaining(s))
   return hint('Автоведение · '+desc,'',manual)
  }
- if(s.emergency)return s.v?hint('Экстренное торможение'):hint('Снять экстренный тормоз','Пробел',stop)
+ if(s.emergency)return s.v?hint('Экстренное торможение'):hint('Снять экстренный тормоз','y',stop)
  if(s.dwell>0)return hint((s.i===8?'Высадка':'Посадка')+' пассажиров · '+Math.ceil(s.dwell)+' с')
- if(s.doors==='open')return hint('Закрыть двери','D',door)
+ if(s.doors==='open')return hint('Закрыть двери','ok',door)
  if(s.timer)return hint(s.doors==='opening'?'Двери открываются':'Двери закрываются')
- if(arrived(s))return hint('Открыть двери','D',door)
- if(!s.v&&!s.gear)return hint('Включить тягу','W',()=>shift(1))
+ if(arrived(s))return hint('Открыть двери','ok',door)
+ if(!s.v&&!s.gear)return hint('Включить тягу','up',()=>shift(1))
  let d=remaining(s)
  if(s.assist&&s.regulating&&d<340&&s.a<-.08)return hint('Автоторможение · '+distance(d))
- if(!s.assist&&s.v>0&&d<=braking(s)+3&&s.gear>-3)return hint('Усилить торможение','S',()=>shift(s.gear-1))
- if(d<330&&s.v>3&&s.gear>=0)return hint(s.gear===0?'Начать торможение':'Перейти на выбег',s.gear===0?'S':'0',()=>shift(s.gear===0?-1:0))
- if(s.v>0&&s.gear>0&&s.gear<3&&s.v<7&&d>400)return hint('Увеличить тягу','W',()=>shift(s.gear+1))
+ if(!s.assist&&s.v>0&&d<=braking(s)+3&&s.gear>-3)return hint('Усилить торможение','down',()=>shift(s.gear-1))
+ if(d<330&&s.v>3&&s.gear>=0)return hint(s.gear===0?'Начать торможение':'Перейти на выбег',s.gear===0?'down':'zero',()=>shift(s.gear===0?-1:0))
+ if(s.v>0&&s.gear>0&&s.gear<3&&s.v<7&&d>400)return hint('Увеличить тягу','up',()=>shift(s.gear+1))
  hint('')
 }
 const indicators=['open','closing','closed','opening'],doorLabels=['Двери открыты','Закрытие','Двери закрыты','Открытие']
@@ -264,6 +265,7 @@ function back(){
 }
 function show(type){
  subHelp=type==='help'&&menu==='settings'
+ dialog.classList.toggle('guide',type==='help')
  dialog.classList.toggle('tvPanel',['settings','tester','history'].includes(type))
  release();sound.pause(true,type==='finish');menu=type
  let end=type==='finish'||type==='over',html=''
@@ -278,7 +280,19 @@ function show(type){
  }else if(type==='map'){
   html='<h2><b class="badge">1</b>Сокольническая линия</h2><p>Выберите станцию, чтобы начать с неё новый рейс.</p><div class="route">'+stations.map((name,i)=>'<button data-action="sta'+i+'" class="'+(s.i===i?'current':s.i>i?'past':'')+'" '+(i===8?'disabled':'')+'><i></i>'+name+'<small>'+distance(stops[i])+'</small></button>').join('')+'</div>'+control('resume',lobby?'Назад':'Продолжить','primary')
  }else if(type==='help'){
-  html='<h2>Управление</h2><p>В кабине закройте двери и включите тягу. В салоне поезд ведёт машинист. Бортпроводник подаёт сигнал к отправлению после посадки, а пассажир может спросить о маршруте. Нажмите на персонажа, чтобы поговорить с ним.</p><div class="help">'+(pad?.isActive()?padGuide:[['1 / 2 / 3','Машинист, бортпроводник, пассажир'],['W / ↑','На позицию выше'],['S / ↓','На позицию ниже'],['0','Выбег по инерции'],['D','Открыть или закрыть двери'],['Пробел','Экстренный тормоз / сброс'],['H','Звуковой сигнал'],['I','Повторить объявление'],['M','Схема и выбор станции'],['X','Скорость симуляции'],['P','Пауза и настройки']]).map(([key,title])=>'<div><kbd>'+key+'</kbd>'+title+'</div>').join('')+'</div><p>Х1–Х3 — тяга, Т1–Т3 — торможение. Остановитесь в пределах 5 м от метки и откройте двери. Помощник автоматически тормозит у станции, если вы не успели.</p>'+settings()+control(subHelp?'settings':'resume',subHelp?'К настройкам':lobby?'Готово':'К поезду','primary')
+  const guide=[
+   ['ok','Выбор и двери'],['back','Назад или пауза'],
+   ['x','Сигнал в кабине'],['y','Экстренный тормоз и сброс'],
+   ['L2','Торможение'],['R2','Тяга'],
+   ['↑ ↓','Рычаг по ступеням'],['L1 / R1','Смена роли'],
+   ['zero','Выбег'],['announce','Объявление станции'],
+   ['Левый стик','Рычаг и меню'],['Правый стик','Обзор из кабины'],
+   ['map','Схема линии'],['pause','Пауза и автоведение']
+  ]
+  html='<h2>Управление · DualSense</h2><div class="help">'+guide.map(([key,title])=>'<div><kbd>'+(commands[key]||key)+'</kbd>'+title+'</div>').join('')+'</div>'+
+   '<p>В салоне: □ — поговорить с Максимом, △ — с Анной. В главном меню □ открывает настройки.</p>'+
+   '<p>Нажмите на левый стик для выбега (L3), на правый — для объявления (R3).</p>'+
+   control(subHelp?'settings':'resume',subHelp?'К настройкам':lobby?'Готово':'К поезду','primary')
  }else if(type==='confirm'){
   html='<h2>Начать новый рейс?</h2><p>'+stations[selected]+' → Потапово. Прогресс текущей поездки будет сброшен.</p>'+control('start','Начать рейс','primary')+control('resume','Отмена')
  }else if(type==='over'){
