@@ -243,8 +243,7 @@ h1{margin:.39em -.03em .43em;font-size:1em}
  #options button{width:32px;height:32px;font-size:13px}
 }
 #scene.sunset{background:#412f56 url(sky.webp) 50% 0/100% 100% no-repeat;background-size:max(100%,235vh) auto;background-position:94% calc(50% - max(15.7vw,37vh))}
-.snowy .vignette{background:linear-gradient(180deg,#201a4930,transparent 36%,transparent 69%,#100d2985),radial-gradient(ellipse at center,transparent 45%,#20204042 91%,#c6daec77);box-shadow:inset 0 0 26px 20px #121125b8}
-.snowy .vignette:after{content:'';position:absolute;inset:0;background:var(--noise);mask-image:radial-gradient(ellipse at center,transparent 57%,#0007 92%);opacity:.4}
+#scene.sunset ~ .vignette{background:radial-gradient(ellipse at center,transparent 70%,#12112555)}
 #deck .panel{background:radial-gradient(ellipse at 40% -90%,#766987,#394254 50%,#272b41 83%,#141427)}
 #dialog{background:linear-gradient(150deg,#30223e,#171426 75%)}
 #dialog .primary{background:linear-gradient(108deg,#ffcc95,#ff886d);color:#211126}
@@ -369,6 +368,8 @@ body:not(.rusich) .sliding:after{background:#ece6da}
 #scene.sunset{filter:brightness(var(--daylight,1)) contrast(1.06) saturate(.98)}
 #inside:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,#ffeed0,transparent 58%);opacity:var(--glow,.08);mix-blend-mode:screen}
 #platformView.sunset{filter:brightness(var(--daylight,1))}
+#platformView.sunset ~ .sliding>div{background:none}
+#platformView.sunset ~ .sliding:before{background:linear-gradient(102deg,#19111318,transparent 46%,#19192018)}
 #anna:after,#max:after{content:'•••';font:650 12px/1 Inter;letter-spacing:1px;color:#ffbe96;position:absolute;left:63%;top:51%;transform:translateX(-50%);padding:5px 8px 7px 9px;border-radius:20px 20px 20px 4px;background:#141928e8;border:1px solid #fff5;box-shadow:0px 3px 10px #0006}
 #max:after{border-radius:20px 20px 4px;left:43%}
 #anna:hover:after,#anna:focus-visible:after{content:'Анна';letter-spacing:0}

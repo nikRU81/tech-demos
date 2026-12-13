@@ -95,7 +95,13 @@ export function simpleWorld(canvas,refresh){
    }
   }
   if(mode===-2){
-   g.fillStyle='#fffd';for(let i=0;i<425;i++)g.fillRect((i*129.14+clock*35)%W,(i*77.63+clock*118+z*2)%H,1.9,2.5)
+   for(let i=0;i<100;i++){
+    const x=(i*129.14+clock*35)%W
+    const edge=Math.abs(2*x/W-1)
+    if(edge<=.3)continue
+    g.fillStyle='rgba(255,255,255,'+Math.min(.38,edge-.3)+')'
+    g.fillRect(x,(i*77.63+clock*118+z*2)%H,1.4,1.9)
+   }
   }
   const shade=g.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#0004');shade.addColorStop(.5,'#0000');shade.addColorStop(1,'#0c18254d');g.fillStyle=shade;g.fillRect(0,0,W,H)
  }

@@ -19,7 +19,7 @@ function syncClock(){
  hour=moscow.getUTCHours()+moscow.getUTCMinutes()/60
  clockText=moscow.toISOString().slice(11,19)
  $('msk').textContent=clockText.slice(0,5)+' МСК'
- document.body.style.setProperty('--daylight',Math.max(.54,Math.min(1.05,1.05-Math.max(0,Math.abs(hour-12.5)-3.5)*.24)))
+ document.body.style.setProperty('--daylight',Math.max(.85,Math.min(1.05,1.05-Math.max(0,Math.abs(hour-12.5)-3.5)*.24)))
 }
 syncClock()
 setInterval(syncClock,500)

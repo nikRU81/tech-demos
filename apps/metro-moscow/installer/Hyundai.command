@@ -48,7 +48,7 @@ on_home(){
 }
 on_home || fail 'Главный экран не активен. После завершения игры откройте главный экран ТВ и повторите установку.'
 tv install -r Metro-TV.apk || fail 'Не удалось установить APK. Проверьте сообщение телевизора.'
-tv shell dumpsys package "$pkg" | tr -d '\r' | grep -E '^[[:space:]]*versionName=1\.1-tv3$' || fail 'Не удалось подтвердить установленную версию.'
+tv shell dumpsys package "$pkg" | tr -d '\r' | grep -E '^[[:space:]]*versionName=1\.1-tv4$' || fail 'Не удалось подтвердить установленную версию.'
 verify_model
 on_home || fail 'Игра установлена. На ТВ открыто другое приложение. Запустите «Метро Москва» позже из меню ТВ.'
 result=$(tv shell am start -W -n "$pkg/.MetroActivity")
@@ -56,6 +56,6 @@ printf '%s\n' "$result"
 printf '%s\n' "$result" | grep -Ei '^Status: ok[[:space:]]*$' >/dev/null || fail 'Android не подтвердил запуск.'
 sleep 2
 case "$(foreground)" in
-  "$pkg/.MetroActivity"|"$pkg/$pkg.MetroActivity") echo 'Метро Москва 1.1-tv3 установлена и открыта на Hyundai.' ;;
+  "$pkg/.MetroActivity"|"$pkg/$pkg.MetroActivity") echo 'Метро Москва 1.1-tv4 установлена и открыта на Hyundai.' ;;
   *) fail 'Приложение установлено. Игра на экране не подтверждена.' ;;
 esac

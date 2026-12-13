@@ -89,7 +89,7 @@ export function carriage(){
   for(let x=-((z*26)%560)-560;x<W;x+=560)if(ready(trees))g.drawImage(trees,x,88,489,488)
   for(let y of [564,636,692])rect(0,y,W,10,'#4d4a65')
   for(let x=-(z*125%410);x<W;x+=410)rect(x,558,12,170,'#555166')
-  for(let i=0;i<80;i++)rect((i*93+1e7-z*51+s.time*14)%W,(i*71+s.time*94)%H,2,3,'#fffa')
+  for(let i=0;i<22;i++)rect((i*93+1e7-z*51+s.time*14)%W,(i*71+s.time*94)%H,1.5,2,'#fff5')
  }
  function tunnel(z){
   rect(0,0,W,H,'#151826')

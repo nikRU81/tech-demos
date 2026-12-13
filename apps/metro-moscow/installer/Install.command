@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 trap 'if [ -t 0 ]; then printf "\nНажмите Enter для выхода. "; read -r _ || true; fi' EXIT
 fail(){ printf '\n%s\n' "$*" >&2; exit 1; }
-echo 'Метро Москва · 1.1-tv3 · Android TV'
+echo 'Метро Москва · 1.1-tv4 · Android TV'
 hash='__APK_SHA256__'
 if command -v shasum >/dev/null; then digest=$(shasum -a 256 Metro-TV.apk); else digest=$(sha256sum Metro-TV.apk); fi
 [ "${digest%% *}" = "$hash" ] || fail 'Файл игры изменён. Распакуйте архив ещё раз.'
@@ -53,8 +53,8 @@ read -r -p 'Это ваш Hyundai? Для установки и запуска �
 [ "$ok" = 1 ] || fail 'Отменено.'
 tv install -r Metro-TV.apk || fail 'Не удалось установить APK. Проверьте сообщение телевизора.'
 pkg=ru.nik360878.metromoscow.tv
-tv shell dumpsys package "$pkg" | grep -F 'versionName=1.1-tv3' || fail 'Версия установленного приложения не подтвердилась.'
+tv shell dumpsys package "$pkg" | grep -F 'versionName=1.1-tv4' || fail 'Версия установленного приложения не подтвердилась.'
 result=$(tv shell am start -W -n "$pkg/.MetroActivity")
 echo "$result"
 echo "$result" | grep -qi 'Status: ok' || fail 'Игра установлена. Запуск не подтверждён, откройте «Метро Москва» в меню ТВ.'
-echo 'Android TV подтвердил установку и запуск «Метро Москва» 1.1-tv3.'
+echo 'Android TV подтвердил установку и запуск «Метро Москва» 1.1-tv4.'
