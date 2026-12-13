@@ -103,9 +103,15 @@ try {
   await p.goto(url + '/index.html')
   await p.evaluate(() => send('ok'))
   await p.waitForFunction(() => window.tvGame !== undefined, null, { polling: 60, timeout: 14000 })
-  await p.waitForLoadState('networkidle')
+  await p.waitForFunction(
+    () => {
+      step()
+      return earth.length >= 3
+    },
+    null,
+    { polling: 50, timeout: 14000 },
+  )
   const result = await p.evaluate(() => {
-    for (let i = 0; i < 5; i++) step()
     window.programs = 0
     tvGame.command('return')
     const dragon = []
