@@ -105,6 +105,17 @@ try {
   await p.waitForFunction(() => window.tvGame !== undefined, null, { polling: 60, timeout: 14000 })
   await p.waitForLoadState('networkidle')
   const result = await p.evaluate(() => {
+    for (let i = 0; i < 5; i++) step()
+    window.programs = 0
+    tvGame.command('return')
+    const dragon = []
+    if (!tvGame.flight.auto) send('auto')
+    for (const t of [0, 22, 34, 61, 102, 113, 121, 143, 160]) {
+      while (!tvGame.flight.done && tvGame.flight.time < t - 0.2) tvGame.tick(0.2)
+      const frame = step(100)
+      dragon.push([tvGame.flight.phase, programs, frame.triangles])
+    }
+    tvGame.command('home')
     step()
     send('left')
     step()
@@ -132,7 +143,7 @@ try {
     for (let i = 0; i < 28; i++) step(100)
     tvGame.camera('pilot')
     const back = step()
-    return { cabin, render, sizes, back, programs, paints, earth }
+    return { cabin, render, sizes, back, programs, paints, earth, dragon }
   })
   console.log(JSON.stringify(result))
   assert.equal(result.cabin.id, 'starship')
@@ -143,6 +154,8 @@ try {
   if (process.env.CHECK_MAPS)
     assert.ok(result.paints < 24000, 'Repainting the entire thermal shield, coast or deck on the TV')
   assert.equal(result.programs, 0, 'A shader compiled during flight')
+  assert.equal(result.dragon.at(-1)[0], 'splashdown')
+  assert.equal(result.dragon.at(-1)[1], 0, 'A shader compiled while Crew Dragon returned')
   assert.equal(result.earth.length, 3, 'Expected three Earth map uploads')
   assert.ok(
     result.earth.every((m) => m.t < 0),

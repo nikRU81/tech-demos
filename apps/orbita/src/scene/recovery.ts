@@ -19,6 +19,17 @@ export class Recovery {
     this.root.add(this.ocean.root, this.parachutes.root, this.effects.root)
   }
 
+  prepare(gl: T.WebGLRenderer, camera: T.PerspectiveCamera, scene: T.Scene, capsule: T.Group) {
+    gl.compile(this.effects.root, camera, scene)
+    scene.add(this.root)
+    // The plasma light changes the shader variant used by the capsule.
+    gl.compile(capsule, camera, scene)
+    this.root.visible = false
+    gl.compile(capsule, camera, scene)
+    gl.compile(this.ocean.root, camera, scene)
+    gl.compile(this.parachutes.root, camera, scene)
+  }
+
   update(
     session: Session,
     s: Flight,

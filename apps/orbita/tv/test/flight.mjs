@@ -67,6 +67,39 @@ async function snap(label) {
 async function frame(dt = 0.02) {
   await p.evaluate((dt) => window.stepFrame(dt), dt)
 }
+async function readEvents(menu) {
+  await p.waitForFunction((menu) => tvGame.menu === menu && document.querySelector('.events'), menu, {
+    polling: 40,
+  })
+  const info = await p.evaluate((menu) => {
+    const list = document.querySelector('.events')
+    for (let i = 0; i < 10 && document.activeElement !== list; i++) send(menu === 'report' ? 'up' : 'down')
+    const focus = document.activeElement
+    const bottom = list.scrollHeight - list.clientHeight
+    const start = list.scrollTop
+    for (let n = 0; n < 40 && list.scrollTop < bottom - 1; n++) send('down')
+    const last = list.scrollTop
+    const stayed = focus === document.activeElement
+    for (let n = 0; n < 40 && list.scrollTop > 1; n++) send('up')
+    const back = list.scrollTop
+    send('right')
+    return {
+      start,
+      bottom,
+      last,
+      back,
+      stayed,
+      moved: focus !== document.activeElement,
+      selected: focus === list,
+    }
+  }, menu)
+  assert.ok(info.selected, 'Event list must be reachable by remote')
+  assert.ok(info.bottom > 0)
+  assert.ok(info.last >= info.bottom - 1, menu + ' hides the last flight event')
+  assert.equal(info.start, 0)
+  assert.ok(info.back <= 1)
+  assert.ok(info.stayed && info.moved, 'vertical scroll and horizontal focus must be independent')
+}
 try {
   await p.goto(page + '/index.html')
   await p.evaluate(() => window.send('ok'))
@@ -133,6 +166,18 @@ try {
       path.join(root, 'flight.json'),
       await p.evaluate(() => JSON.stringify(tvGame.history[0], null, 2)),
     )
+    await readEvents('report')
+    await p.evaluate(() => {
+      send('back')
+      tvGame.setMenu('history')
+    })
+    await p.locator('.history button').first().waitFor()
+    await p.evaluate(() => {
+      for (let i = 0; i < 4 && !document.activeElement.closest('.history'); i++) send('right')
+      send('ok')
+    })
+    await readEvents('history')
+    console.log('PASS scroll in report and history, horizontal button navigation')
   }
 } finally {
   await b.close()

@@ -301,6 +301,10 @@ export class FlightRenderer {
       const tail = session.afterEnd
       const model = setConfiguration(this.model, s, tail, pilot)
       const cam = this.camera
+      if (tv && session.crew && !s && !this.recovery) {
+        this.recovery = new Recovery()
+        this.recovery.prepare(this.gl, cam, this.scene, this.model.payload)
+      }
       const descent = returning ? 1 - smooth(altitude, 1.35, 3.1) : 0
       if (s?.dragon) this.site.root.visible = false
       else

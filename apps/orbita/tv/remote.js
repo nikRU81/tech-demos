@@ -17,6 +17,11 @@ body:has(#tv-radio:not([hidden])) .game .notice { top: 18%; }
 .dialog :focus { outline: 3px solid #65ffec !important; outline-offset: -3px; }
 .dialog dt { min-width: 112px; }
 .dialog kbd { white-space: nowrap; }
+.dialog .events::before {
+  content: 'События полёта    ↑ ↓';
+  display: block; padding-bottom: .45em; color: #9cefe5;
+  font: 550 13px/1.4 system-ui; white-space: pre;
+}
 @media (min-width: 900px) {
   .dialog[data-slot]:has(dl) { width: min(94vw, 1060px); gap: 12px; }
   .dialog dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
@@ -57,15 +62,21 @@ function inDialog(box, key, game) {
     return
   }
   if (!['up', 'down', 'left', 'right', 'ok'].includes(key)) return
-  if (['help', 'systems'].includes(game.menu) && (key === 'up' || key === 'down')) {
-    const step = Math.round(box.clientHeight * 0.6)
-    if (key === 'up' ? box.scrollTop > 1 : box.scrollTop + box.clientHeight < box.scrollHeight - 1) {
-      box.scrollBy(0, key === 'up' ? -step : step)
+  if (key === 'up' || key === 'down') {
+    let list = document.activeElement?.closest('.events')
+    if (game.menu === 'help' || game.menu === 'systems') list = box
+    if (
+      list &&
+      (key === 'up' ? list.scrollTop > 1 : list.scrollTop + list.clientHeight < list.scrollHeight - 1)
+    ) {
+      if (list !== box) list.scrollIntoView({ block: 'nearest' })
+      const step = Math.round(list.clientHeight * 0.65)
+      list.scrollBy(0, key === 'up' ? -step : step)
       return
     }
   }
-  const items = [...box.querySelectorAll('button:enabled,input:enabled')].filter(
-    (el) => el.getClientRects().length,
+  const items = [...box.querySelectorAll('button:enabled,input:enabled,.events')].filter(
+    (el) => el.getClientRects().length && (!el.matches('.events') || el.scrollHeight > el.clientHeight),
   )
   if (!items.length) return
   const index = items.indexOf(document.activeElement)
@@ -86,6 +97,11 @@ function inDialog(box, key, game) {
   }
   const step = key === 'up' || key === 'left' ? -1 : 1
   const next = items[index < 0 ? 0 : (index + step + items.length) % items.length]
+  if (next.matches('.events')) {
+    next.tabIndex = 0
+    next.setAttribute('aria-label', 'События полёта')
+    next.setAttribute('role', 'region')
+  }
   next.focus({ preventScroll: true })
   next.scrollIntoView({ block: 'nearest' })
 }
@@ -241,7 +257,7 @@ window.tvReady = (game) => {
       !game.menu ||
       (!changed &&
         box.contains(document.activeElement) &&
-        document.activeElement.matches('button:enabled,input:enabled'))
+        document.activeElement.matches('button:enabled,input:enabled,.events'))
     )
       return
     const target =
