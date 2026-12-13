@@ -9,6 +9,9 @@ One sticky GitHub monorepo for small public tech demos. Never create a new repos
 - `tracking/seen-bookmarks.json` — proposed/built bookmark ids (do not re-propose)
 - `AGENTS.md` — this file
 
+## Android TV
+Before connecting to the Hyundai, read [the ADB guide](docs/hyundai-tv.md). Verify the model before controlling the TV. Keep the Mac VPN connected and preserve active games.
+
 ## Cloud agent rules
 1. Only add or update `apps/<kebab-slug>/` for the approved pick. Do not refactor sibling apps or repo root tooling unless asked.
 2. Before coding: run the project-planning skill and write `apps/<kebab-slug>/PLAN.md`.

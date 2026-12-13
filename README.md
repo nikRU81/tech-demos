@@ -2,6 +2,8 @@
 
 [Приложения, идеи и история разработки](PROJECTS.md) · [Результаты проверки](PROJECTS.md#проверка) · [Что улучшить](PROJECTS.md#что-улучшить)
 
+[Как подключиться к Hyundai по ADB с Mac](docs/hyundai-tv.md)
+
 Sticky monorepo for weekday X-bookmark tech demos.
 
 - One self-contained app per pick under `apps/<slug>/`
