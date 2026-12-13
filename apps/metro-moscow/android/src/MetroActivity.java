@@ -109,6 +109,21 @@ public final class MetroActivity extends Activity implements InputManager.InputD
         }
     }
 
+    // Hyundai Android 9 uses Generic.kl for the original DualSense HID report.
+    // Here RX/RY are signed triggers; the right stick is Z/RZ.
+    private static boolean legacyDualSense(InputDevice d) {
+        return d != null && d.getVendorId() == 0x054c && d.getProductId() == 0x0ce6
+            && d.getMotionRange(MotionEvent.AXIS_RX) != null
+            && d.getMotionRange(MotionEvent.AXIS_RY) != null
+            && d.getMotionRange(MotionEvent.AXIS_LTRIGGER) == null
+            && d.getMotionRange(MotionEvent.AXIS_RTRIGGER) == null;
+    }
+    private static final String[] SONY = {
+        "x", "ok", "back", "y", "prev", "next", // square, cross, circle, triangle, L1, R1
+        null, null, // L2/R2: axes only
+        "map", "pause", "zero", "announce" // Create, Options, L3, R3
+    };
+
     private static String command(int key){
         switch(key) {
             case KeyEvent.KEYCODE_DPAD_UP: return "up";
@@ -139,22 +154,25 @@ public final class MetroActivity extends Activity implements InputManager.InputD
     }
     @Override public boolean dispatchKeyEvent(KeyEvent event){
         int code = event.getKeyCode();
-        String cmd = command(code);
+        int index = event.getScanCode() - 304;
+        boolean sony = index >= 0 && index < SONY.length && legacyDualSense(event.getDevice());
+        if (sony && SONY[index] == null) return true;
+        String cmd = sony ? SONY[index] : command(code);
         if (cmd == null || !ready) return super.dispatchKeyEvent(event);
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
         if (down && event.getRepeatCount() > 0) return true;
-        boolean controller = event.isFromSource(InputDevice.SOURCE_GAMEPAD) ||
+        boolean controller = sony || event.isFromSource(InputDevice.SOURCE_GAMEPAD) ||
             event.isFromSource(InputDevice.SOURCE_JOYSTICK) || KeyEvent.isGamepadButton(code);
         if (controller) padId = event.getDeviceId();
         // Many sticks report the same trigger as both an axis and a digital key.
-        if (code == KeyEvent.KEYCODE_BUTTON_L2 || code == KeyEvent.KEYCODE_BUTTON_R2) {
+        if (!sony && (code == KeyEvent.KEYCODE_BUTTON_L2 || code == KeyEvent.KEYCODE_BUTTON_R2)) {
             InputDevice device = event.getDevice();
             boolean l = code == KeyEvent.KEYCODE_BUTTON_L2;
             if (device != null && (device.getMotionRange(l ? MotionEvent.AXIS_LTRIGGER : MotionEvent.AXIS_RTRIGGER)!=null ||
                 device.getMotionRange(l ? MotionEvent.AXIS_BRAKE : MotionEvent.AXIS_GAS)!=null)) return true;
         }
         String args = "'"+cmd+"',"+down+","+controller;
-        if (code == KeyEvent.KEYCODE_BACK && down) {
+        if (!sony && code == KeyEvent.KEYCODE_BACK && down) {
             web.evaluateJavascript("window.metroInput("+args+")", new ValueCallback<String>(){
                 @Override public void onReceiveValue(String result) {
                     if ("false".equals(result)) finish();
@@ -180,6 +198,10 @@ public final class MetroActivity extends Activity implements InputManager.InputD
         float brake = Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER),e.getAxisValue(MotionEvent.AXIS_BRAKE));
         float power = Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER),e.getAxisValue(MotionEvent.AXIS_GAS));
         InputDevice device = e.getDevice();
+        if (legacyDualSense(device)) {
+            brake = (e.getAxisValue(MotionEvent.AXIS_RX) + 1f) / 2f;
+            power = (e.getAxisValue(MotionEvent.AXIS_RY) + 1f) / 2f;
+        }
         boolean useZ = device != null && device.getMotionRange(MotionEvent.AXIS_Z) != null &&
             device.getMotionRange(MotionEvent.AXIS_RZ) != null;
         float rx = e.getAxisValue(useZ ? MotionEvent.AXIS_Z : MotionEvent.AXIS_RX);
