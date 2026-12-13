@@ -1,3 +1,4 @@
+import { tv } from './platform'
 import type { Controls, Flight, Guidance } from './flight'
 
 export type DragonPhase = 'coast' | 'deorbit' | 'entry' | 'drogue' | 'main' | 'splashdown'
@@ -172,7 +173,7 @@ export function dragonGuide(s: Flight): Guidance {
     const left = Math.max(0, Math.ceil(coastTime - s.time + d.releasedAt))
     return guide(
       'Экипаж на орбите',
-      s.auto ? 'До спуска ' + left + ' с · P для ожидания' : 'Спуск по вашей команде',
+      s.auto ? 'До спуска ' + left + ' с · ' + (tv ? '△' : 'P') + ' для ожидания' : 'Спуск по вашей команде',
     )
   }
   if (s.phase === 'deorbit') {

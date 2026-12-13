@@ -1,7 +1,22 @@
 import type { VehicleId } from './flight'
 
-export const ids: VehicleId[] = ['falcon', 'soyuz', 'pslv']
+export const ids: VehicleId[] = ['falcon', 'soyuz', 'pslv', 'starship']
 export const catalog = {
+  starship: {
+    name: 'Starship',
+    place: 'Старбейз',
+    country: 'США',
+    site: 'starbase',
+    mission: 'Starlink V3',
+    task: '26 спутников и два захвата',
+    pad: 'OLP-2',
+    lat: 25.996,
+    lon: -97.155,
+    heading: (109 * Math.PI) / 180,
+    year: 2026,
+    story:
+      'Игровая миссия по мотивам Flight 15. Верните Super Heavy на башню, выпустите 26 спутников Starlink V3 и поймайте корабль после 14 витков. Время на орбите ускорено. Обе ступени беспилотные.',
+  },
   falcon: {
     name: 'Falcon 9',
     place: 'Мыс Канаверал',
@@ -74,7 +89,8 @@ export function timecode(seconds: number) {
   return (
     'T' +
     (seconds < 0 ? '−' : '+') +
-    String(Math.floor(t / 60)).padStart(2, '0') +
+    (t >= 3600 ? String(Math.floor(t / 3600)).padStart(2, '0') + ':' : '') +
+    String(Math.floor(t / 60) % 60).padStart(2, '0') +
     ':' +
     String(t % 60).padStart(2, '0')
   )

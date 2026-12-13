@@ -14,7 +14,8 @@ function mix(ctx: AudioContext) {
   limiter.ratio.value = 8
   limiter.connect(ctx.destination)
   const master = bus(limiter, 0)
-  const cabin = bus(master)
+  const bed = bus(master)
+  const cabin = bus(bed)
   const music = bus(cabin, 0)
   const motor = bus(cabin, 0)
   const wind = bus(cabin, 0)
@@ -43,7 +44,7 @@ function mix(ctx: AudioContext) {
     osc.connect(bus(motor, 0.049))
     osc.start()
   }
-  return { ctx, master, cabin, music, motor, cutoff, wind, windCutoff, noise: noise.buffer }
+  return { ctx, master, bed, cabin, music, motor, cutoff, wind, windCutoff, noise: noise.buffer }
 }
 
 type Mixer = ReturnType<typeof mix>
@@ -115,6 +116,12 @@ function gust(
 
 function airflow(s: Flight | null, now: number): [level: number, cutoff: number] {
   const pulse = 1 + 0.1 * Math.sin(4.3 * now) + 0.06 * Math.sin(10.7 * now)
+  if (s?.starship) {
+    const vehicle = s.focus === 'booster' ? s.booster : s
+    const air = Math.exp(-vehicle.altitude / 17) * Math.min(1, vehicle.speed / 180)
+    const heat = s.starship.heat
+    return [pulse * (0.28 * air + 0.44 * heat), 380 + 970 * air + 1510 * heat]
+  }
   if (s?.dragon) {
     if (s.phase === 'deorbit') return [0.44 * s.loadG * pulse, 2380]
     if (s.phase === 'entry') {
@@ -191,6 +198,7 @@ function snapshot(s: Flight) {
     fairing: s.fairing,
     phase: s.phase,
     booster: s.booster.status,
+    released: s.starship?.released ?? 0,
   }
 }
 
@@ -259,7 +267,7 @@ export class GameAudio {
 
     let thrust = 0
     if (s?.focus === 'booster') thrust = s.booster.status === 'returning' ? s.booster.throttle : 0
-    else if (s?.phase === 'ascent') thrust = s.throttle
+    else if (s?.phase === 'ascent' || s?.starship) thrust = s.throttle
     else if (s?.phase === 'countdown') thrust = Math.max(0, 1 + s.time / 3) * 0.55
     if (Math.abs(thrust - this.lastThrust) > 0.002 || (thrust === 0 && this.lastThrust !== 0)) {
       this.lastThrust = thrust
@@ -267,7 +275,7 @@ export class GameAudio {
       cutoff.setTargetAtTime(160 + thrust * 690, now, 0.13)
     }
 
-    if (s?.dragon || this.lastWind) {
+    if (s?.dragon || s?.starship || this.lastWind) {
       const [level, hz] = airflow(s, now)
       if (level !== this.lastWind) {
         this.mixer.wind.gain.setTargetAtTime(level, now, 0.095)
@@ -291,11 +299,26 @@ export class GameAudio {
       tone(cabin, 158, 0.14, 0.49, 0.11, 45)
     }
     if (prev.booster !== booster && booster === 'landed') tone(cabin, 392, 0.1, 0.5, 0, 784)
+    if (s?.starship && tick - prev.tick <= 2) {
+      if (this.previous.released > prev.released) {
+        gust(this.mixer, 1780, 0.13, 0.29, 0, 430, 0.015, 0.35)
+        tone(cabin, 970, 0.044, 0.145, 0.08, 1320)
+      }
+      if (
+        (prev.booster !== booster && booster === 'landed') ||
+        (prev.phase !== phase && s.starship.shipCaught)
+      ) {
+        for (const side of [-1, 1]) {
+          gust(this.mixer, 950, 0.38, 0.62, 0.07 + side * 0.05, 90, 0.014, side * 0.65)
+          tone(cabin, 190, 0.22, 0.6, 0.08 + side * 0.06, 43)
+        }
+      }
+    }
     if (prev.phase === phase) return
     // At 8× a frame can span two whole-second ticks. Larger jumps are replay seeks.
     if (s?.dragon && tick - prev.tick <= 2) dragonCue(this.mixer, phase)
     if (phase === 'failed') tone(cabin, 294, 0.13, 1.6, 0, 110)
-    if (phase === 'orbit' || phase === 'deployed') {
+    if (phase === 'orbit' || phase === 'deployed' || phase === 'caught') {
       const notes = phase === 'orbit' ? [440, 660] : [392, 493.88, 587.33, 783.99]
       notes.forEach((hz, i) => tone(cabin, hz, 0.12, 1.4, i * 0.16))
     }

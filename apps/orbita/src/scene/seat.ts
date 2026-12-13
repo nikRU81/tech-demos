@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { Parts, randomSeed } from './materials'
+import { cabinBox, Parts, randomSeed } from './materials'
 
 type Point = [x: number, y: number, z: number]
 type Section = [height: number, halfWidth: number, front: number, back: number, wrap?: number]
@@ -116,7 +115,7 @@ export function makeSeat(): T.Group {
   seat.name = 'Кресло экипажа'
   const p = new Parts()
   const pad = (at: Point, size: Point, r: number, c: string, finish = 'rubber', roll = 0, pitch = 0) => {
-    p.add(new RoundedBoxGeometry(...size, 2, r), c, ...at, finish, pitch, 0, roll)
+    p.add(cabinBox(...size, 2, r), c, ...at, finish, pitch, 0, roll)
   }
   const rail = (points: Point[], r: number, c: string, finish = 'metal') => {
     const curve = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)))

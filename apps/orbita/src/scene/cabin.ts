@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { tv } from '../game/platform'
 import { Overhead } from './overhead'
 import { buildInterior } from './interior'
 import { pressureShell } from './capsule'
-import { Parts, disposeTree } from './materials'
+import { cabinBox, Parts, disposeTree } from './materials'
 
 type Panel = { anchor: T.Group; node: HTMLElement; width: number; height: number }
 
@@ -46,7 +46,7 @@ function fittings(parts: Parts, u: number) {
     c: string,
     f = 'metal',
   ) {
-    parts.add(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)), c, x, y, z, f)
+    parts.add(cabinBox(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)), c, x, y, z, f)
   }
   function screw(x: number, y: number, z: number, r = 3.6 * u) {
     parts.add(new T.CylinderGeometry(r * 1.35, r * 1.35, 1 * u, 12), black, x, y, z, 'rubber', Math.PI / 2)
@@ -120,6 +120,8 @@ export class Cabin {
   camera = new T.PerspectiveCamera(53.130102, 1, 1, 10000)
   panels: Panel[] = []
   shell = new T.Group()
+  private furniture: { mesh: T.Mesh; bounds: T.Box3 }[] = []
+  private frustum = new T.Frustum()
   monitor = new T.Group()
   overhead = new Overhead()
   w = 0
@@ -182,6 +184,13 @@ export class Cabin {
     this.camera.updateProjectionMatrix()
     const u = Math.min(w / 1440, h / 805)
     buildInterior(this.shell, w, h, capsule)
+    if (tv) {
+      this.furniture.length = 0
+      this.shell.updateMatrixWorld(true)
+      this.shell.traverse((mesh) => {
+        if (mesh instanceof T.Mesh) this.furniture.push({ mesh, bounds: new T.Box3().setFromObject(mesh) })
+      })
+    }
     this.overhead.resize(w, h)
     const switches = root.querySelector<HTMLElement>('[data-panel="overhead"]')!
     this.panels.push({ anchor: this.overhead.touch, node: switches, width: 480, height: 240 })
@@ -350,13 +359,7 @@ export class Cabin {
         clr: string,
         finish = 'metal',
       ) => {
-        const geometry = new RoundedBoxGeometry(
-          breadth * u,
-          length,
-          depth * u,
-          2,
-          Math.min(3, breadth / 2) * u,
-        )
+        const geometry = cabinBox(breadth * u, length, depth * u, 2, Math.min(3, breadth / 2) * u)
         p.add(
           geometry,
           clr,
@@ -431,6 +434,10 @@ export class Cabin {
     cam.rotation.set(pitch + shake * 0.65, yaw + shake * 0.5, shake, 'YXZ')
     cam.updateMatrixWorld()
     const proj = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse)
+    if (tv) {
+      this.frustum.setFromProjectionMatrix(proj)
+      for (const part of this.furniture) part.mesh.visible = this.frustum.intersectsBox(part.bounds)
+    }
     const fromPixels = new T.Matrix4().makeScale(1, -1, 1)
     const toPixels = new T.Matrix4().makeScale(this.w / 2, -this.h / 2, 1)
     for (const p of this.panels) {

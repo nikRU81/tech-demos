@@ -1,3 +1,4 @@
+import { tv } from '../game/platform'
 import * as T from 'three'
 import { Cabin } from './cabin'
 import { Planet } from './planet'
@@ -7,9 +8,11 @@ import { clamp, disposeTree, glowMap, smooth, mix } from './materials'
 import { Indicator } from './indicator'
 import { PilotHands } from './gloves'
 import { Recovery } from './recovery'
+import { StarshipScene } from './starship/sequence'
 import type { Session } from '../game/session'
 import { wrapYaw } from '../game/look'
 import type { Flight } from '../game/flight'
+import { FrameBudget } from '../game/frameBudget'
 
 const rad = Math.PI / 180
 
@@ -140,6 +143,7 @@ export class FlightRenderer {
   planet = new Planet()
   site = new Site()
   recovery?: Recovery
+  starship?: StarshipScene
   indicator = new Indicator()
   hands = new PilotHands()
   scene = new T.Scene()
@@ -148,6 +152,7 @@ export class FlightRenderer {
   model: VehicleModel | null = null
   name = ''
   quality = true
+  budget = new FrameBudget()
   width = 0
   height = 0
   flame = exhaust()
@@ -166,7 +171,7 @@ export class FlightRenderer {
   constructor(canvas: HTMLCanvasElement) {
     this.gl = new T.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !tv,
       alpha: false,
       powerPreference: 'high-performance',
     })
@@ -177,27 +182,27 @@ export class FlightRenderer {
     this.pivot.add(this.flame.plume)
     lamps(this.scene)
     this.cabin.scene.add(this.indicator.root, this.hands.root)
+    if (tv) this.gl.compile(this.planet.scene, this.planet.camera)
   }
 
   resize(session: Session) {
     const w = this.root.clientWidth,
       h = this.root.clientHeight
+    if (!w || !h) return
+    if (w !== this.width || h !== this.height || session.prefs.quality !== this.quality) {
+      this.width = w
+      this.height = h
+      this.quality = session.prefs.quality
+      const limit = tv ? (this.quality ? this.budget.width : 672) / w : this.quality ? 1.72 : 1
+      this.gl.setDrawingBufferSize(w, h, Math.min(window.devicePixelRatio, limit))
+      this.camera.aspect = w / h
+      this.camera.updateProjectionMatrix()
+    }
     if (
-      !w ||
-      !h ||
-      (w === this.width &&
-        h === this.height &&
-        session.prefs.quality === this.quality &&
-        this.cabin.capsule === session.inModule)
+      session.view !== 'pilot' ||
+      (this.cabin.w === w && this.cabin.h === h && this.cabin.capsule === session.inModule)
     )
       return
-    this.width = w
-    this.height = h
-    this.quality = session.prefs.quality
-    this.gl.setPixelRatio(Math.min(window.devicePixelRatio, this.quality ? 1.72 : 1))
-    this.gl.setSize(w, h, false)
-    this.camera.aspect = w / h
-    this.camera.updateProjectionMatrix()
     this.cabin.resize(w, h, this.root, session.inModule)
     this.hands.root.scale.setScalar(h)
     this.indicator.root.position.set(
@@ -254,7 +259,7 @@ export class FlightRenderer {
         1 - Math.exp(-5 * dt),
       )
     }
-    const heat = s?.dragon?.heat ?? 0
+    const heat = s?.starship?.heat ?? s?.dragon?.heat ?? 0
     const splash = s?.phase === 'splashdown' ? Math.exp(-session.afterEnd * 3) : 0
     const intensity =
       (0.00056 + Math.exp(-altitude * 0.084) * 0.0017) * power +
@@ -268,86 +273,102 @@ export class FlightRenderer {
       this.planet.render(this.gl, session, yaw, pitch, this.shake)
       return
     }
-    const key = session.id + Number(session.crew)
-    if (key !== this.name || !this.model) {
-      this.name = key
-      this.model?.root.removeFromParent()
-      this.model = this.assets.get(key) ?? buildVehicle(session.id, session.crew)
-      this.assets.set(key, this.model)
-      this.pivot.add(this.model.root)
-    }
-
-    const tail = session.afterEnd
-    const model = setConfiguration(this.model, s, tail, pilot)
-    const cam = this.camera,
-      t = session.missionTime
-    const descent = returning ? 1 - smooth(altitude, 1.35, 3.1) : 0
-    if (s?.dragon) this.site.root.visible = false
-    else
-      this.site.update(
-        pilot,
-        Boolean(returning),
-        altitude,
-        t,
-        clock,
-        s?.booster.offset ?? 0,
-        !!returning && session.crew,
-        descent,
+    const t = session.missionTime
+    if (session.id === 'starship') {
+      this.pivot.visible = false
+      this.starship ??= new StarshipScene(this.gl)
+      this.starship.render(
+        this.gl,
+        this.planet,
+        session,
+        this.cabin.monitor,
+        this.width / this.height,
+        yaw,
+        pitch,
+        this.shake,
       )
-    this.flame.plume.visible = power > 0.04 && !pilot
-    this.flame.plume.position.y = -model.center + (returning ? 0 : model.base)
-    this.flame.plume.scale.setScalar((s?.stage === 1 || returning ? 1.7 : 1.04) * (0.35 + power * 0.65))
-    this.flame.mat.uniforms.u.value = clock * 41
-    if (pilot) {
-      if (this.pivot.parent !== this.cabin.monitor) this.cabin.monitor.add(this.pivot)
-      this.pivot.visible = !this.cabin.mobile
-      this.pivot.scale.setScalar(10 / Math.max(s?.dragon ? 1.65 : 4, model.height))
-      this.pivot.position.set(0, 0, 0)
-      this.pivot.rotation.set(0, Math.sin(clock * 0.49) * 0.6, 0)
-      if (returning) {
-        cam.position.set(0, 10.5, 0)
-        cam.rotation.set(-1.708 * descent + pitch, yaw, this.shake, 'YXZ')
-      } else {
-        cam.position.set(0, 9.3, 0)
-        cam.rotation.set(pitch, yaw, this.shake, 'YXZ')
-      }
     } else {
-      if (this.pivot.parent !== this.scene) this.scene.add(this.pivot)
-      this.pivot.visible = true
-      this.pivot.scale.setScalar(1)
-      this.pivot.position.set(0, model.center, 0)
-      const roll = returning ? -tilt * 0.3 : -(s?.angle ?? 0) * rad * (1 - model.release)
-      this.pivot.rotation.set(0, model.release * (0.26 * Math.sin(clock * 0.34) - 0.48), roll)
-      const zoom = session.look.zoom
-      const range = ground ? 13 + 72 * smooth(altitude, 0, 150) : model.height * 1.38
-      const dist = range / zoom
-      const azimuth = yaw + (ground ? -0.29 : 0.12)
-      const elevation = ground
-        ? -Math.atan2(model.center + altitude * 38, dist)
-        : pitch - 0.025 + 0.2 * model.release + descent * 0.38
-      const look = this.pivot.position.clone()
-      look.y -= model.height * (this.width < this.height ? 0.125 : 0.057)
-      const offset = new T.Vector3(
-        Math.sin(azimuth) * Math.cos(elevation),
-        Math.sin(elevation),
-        Math.cos(azimuth) * Math.cos(elevation),
-      )
-      cam.position.copy(look).addScaledVector(offset, dist)
-      cam.lookAt(look)
-      cam.rotateZ(this.shake * 0.43)
-    }
-    if (cam.view?.enabled) cam.clearViewOffset()
-    if (s?.dragon) {
-      if (!this.recovery) {
-        this.recovery = new Recovery()
-        this.scene.add(this.recovery.root)
+      this.starship?.hideMonitor()
+      const key = session.id + Number(session.crew)
+      if (key !== this.name || !this.model) {
+        this.name = key
+        this.model?.root.removeFromParent()
+        this.model = this.assets.get(key) ?? buildVehicle(session.id, session.crew)
+        this.assets.set(key, this.model)
+        this.pivot.add(this.model.root)
       }
-      this.recovery.root.visible = true
-      this.recovery.update(session, s, this.pivot, cam, model.center, yaw, pitch, this.shake)
-    } else if (this.recovery) this.recovery.root.visible = false
-    this.planet.render(this.gl, session, yaw, pitch, this.shake, cam)
-    this.gl.clearDepth()
-    this.gl.render(this.scene, cam)
+
+      const tail = session.afterEnd
+      const model = setConfiguration(this.model, s, tail, pilot)
+      const cam = this.camera
+      const descent = returning ? 1 - smooth(altitude, 1.35, 3.1) : 0
+      if (s?.dragon) this.site.root.visible = false
+      else
+        this.site.update(
+          pilot,
+          Boolean(returning),
+          altitude,
+          t,
+          clock,
+          s?.booster.offset ?? 0,
+          !!returning && session.crew,
+          descent,
+        )
+      this.flame.plume.visible = power > 0.04 && !pilot
+      this.flame.plume.position.y = -model.center + (returning ? 0 : model.base)
+      this.flame.plume.scale.setScalar((s?.stage === 1 || returning ? 1.7 : 1.04) * (0.35 + power * 0.65))
+      this.flame.mat.uniforms.u.value = clock * 41
+      if (pilot) {
+        if (this.pivot.parent !== this.cabin.monitor) this.cabin.monitor.add(this.pivot)
+        this.pivot.visible = !this.cabin.mobile
+        this.pivot.scale.setScalar(10 / Math.max(s?.dragon ? 1.65 : 4, model.height))
+        this.pivot.position.set(0, 0, 0)
+        this.pivot.rotation.set(0, Math.sin(clock * 0.49) * 0.6, 0)
+        if (returning) {
+          cam.position.set(0, 10.5, 0)
+          cam.rotation.set(-1.708 * descent + pitch, yaw, this.shake, 'YXZ')
+        } else {
+          cam.position.set(0, 9.3, 0)
+          cam.rotation.set(pitch, yaw, this.shake, 'YXZ')
+        }
+      } else {
+        if (this.pivot.parent !== this.scene) this.scene.add(this.pivot)
+        this.pivot.visible = true
+        this.pivot.scale.setScalar(1)
+        this.pivot.position.set(0, model.center, 0)
+        const roll = returning ? -tilt * 0.3 : -(s?.angle ?? 0) * rad * (1 - model.release)
+        this.pivot.rotation.set(0, model.release * (0.26 * Math.sin(clock * 0.34) - 0.48), roll)
+        const zoom = session.look.zoom
+        const range = ground ? 13 + 72 * smooth(altitude, 0, 150) : model.height * 1.38
+        const dist = range / zoom
+        const azimuth = yaw + (ground ? -0.29 : 0.12)
+        const elevation = ground
+          ? -Math.atan2(model.center + altitude * 38, dist)
+          : pitch - 0.025 + 0.2 * model.release + descent * 0.38
+        const look = this.pivot.position.clone()
+        look.y -= model.height * (this.width < this.height ? 0.125 : 0.057)
+        const offset = new T.Vector3(
+          Math.sin(azimuth) * Math.cos(elevation),
+          Math.sin(elevation),
+          Math.cos(azimuth) * Math.cos(elevation),
+        )
+        cam.position.copy(look).addScaledVector(offset, dist)
+        cam.lookAt(look)
+        cam.rotateZ(this.shake * 0.43)
+      }
+      if (cam.view?.enabled) cam.clearViewOffset()
+      if (s?.dragon) {
+        if (!this.recovery) {
+          this.recovery = new Recovery()
+          this.scene.add(this.recovery.root)
+        }
+        this.recovery.root.visible = true
+        this.recovery.update(session, s, this.pivot, cam, model.center, yaw, pitch, this.shake)
+      } else if (this.recovery) this.recovery.root.visible = false
+      this.planet.render(this.gl, session, yaw, pitch, this.shake, cam)
+      this.gl.clearDepth()
+      this.gl.render(this.scene, cam)
+    }
     if (pilot) {
       this.gl.clearDepth()
       this.cabin.camera.position.set(
@@ -390,6 +411,7 @@ export class FlightRenderer {
     this.indicator.dispose()
     this.site.dispose()
     this.recovery?.dispose()
+    this.starship?.dispose()
     this.cabin.dispose()
     this.planet.dispose()
     for (const m of this.assets.values()) disposeTree(m.root)

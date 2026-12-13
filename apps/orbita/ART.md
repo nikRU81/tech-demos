@@ -25,3 +25,7 @@ Ultrawide panoramic landscape 2.4:1 original photorealistic open-world video gam
 Дневная карта [Blue Marble, июль 2004](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x5400x2700.jpg) и [ночные огни 2016](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_01deg.jpg) предоставлены NASA Earth Observatory. Орбита и положение объектов показаны условно.
 
 Облака взяты из [Blue Marble 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/) по данным Terra/MODIS. Авторы — Reto Stöckli, Robert Simmon, NASA Goddard Space Flight Center. В игре используется копия [cloud_combined_2048.jpg из учебного архива Penn State](https://phys23p.sl.psu.edu/phys_anim/astro/parallax/cloud_combined_2048.jpg), соответствующая [записи 57747 NASA](https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg). Положение облаков и освещение анимированы игровым шейдером.
+
+## Старбейз и Starship
+
+Превью `public/scenery/starbase.webp` и файлы `docs/starship.webp`, `docs/starship.mp4` получены из открытой сборки игры. Кадры из рендера Three.js показывают модель летящего корабля, трёхмерные башни и побережье. Текстуры металла, термозащиты и пара создаются в `src/kit`. Орбитальная сцена использует перечисленные выше карты Земли. [Размеры и источники](README.md#размеры-модели-v3) приведены отдельно.

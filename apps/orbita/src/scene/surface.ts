@@ -1,3 +1,4 @@
+import { preparedMap } from './prepared'
 import * as T from 'three'
 import { canvasMap, Parts, randomSeed, smooth } from './materials'
 
@@ -49,7 +50,7 @@ void main() {
   #include <colorspace_fragment>
 }`
 
-function deckMap() {
+export function deckMap() {
   const rand = randomSeed(3214)
   return canvasMap(768, 768, (c) => {
     c.fillStyle = '#41474c'
@@ -99,7 +100,7 @@ export class Surface {
     void main(){point=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}`,
     fragmentShader: seaShader,
   })
-  material = new T.MeshStandardMaterial({ map: deckMap(), roughness: 0.72 })
+  material = new T.MeshStandardMaterial({ map: preparedMap('deck') ?? deckMap(), roughness: 0.72 })
   constructor() {
     const ground = new T.Mesh(new T.PlaneGeometry(480, 480), this.sea)
     ground.rotation.x = -Math.PI * 0.5

@@ -1,7 +1,6 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { timecode } from '../game/catalog'
-import { Parts, canvasMap, clamp, disposeTree, mix } from './materials'
+import { cabinBox, Parts, canvasMap, clamp, disposeTree, mix } from './materials'
 
 type Vector = [x: number, y: number, z: number]
 type Section = [z: number, halfWidth: number, halfHeight: number, centreY: number]
@@ -50,7 +49,7 @@ function round(parts: Parts, a: Vector, b: Vector, r: number, colour: string) {
 }
 
 function pad(parts: Parts, centre: Vector, size: Vector, r: number, colour: string) {
-  parts.add(new RoundedBoxGeometry(...size, 2, r), colour, ...centre, 'rubber')
+  parts.add(cabinBox(...size, 2, r), colour, ...centre, 'rubber')
 }
 
 function glove(side: number) {

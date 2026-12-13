@@ -1,3 +1,4 @@
+import { tv } from '../game/platform'
 import { lookState } from '../game/look'
 import { gameAsset } from '../game/environment'
 import { useEffect, useState } from 'react'
@@ -28,6 +29,7 @@ import type { Session } from '../game/session'
 import { height, timecode, viewNames } from '../game/catalog'
 import { guidance } from '../game/flight'
 import { ModeToggle } from './Instruments'
+import { StarshipHud } from './StarshipHud'
 
 type Props = { game: Session }
 
@@ -71,97 +73,109 @@ function Hud({ game }: Props) {
 
   return (
     <>
-      <div className="hud-stats">
-        <span>
-          Высота{' '}
-          <b>
-            {alt} {unit}
-          </b>
-        </span>
-        <span>
-          {returning || s.phase === 'main' || s.phase === 'drogue' ? 'Снижение' : 'Скорость'}{' '}
-          <b>{s.phase === 'main' ? state.speed.toFixed(1).replace('.', ',') : Math.round(state.speed)} м/с</b>
-        </span>
-        <span>
-          {s.dragon ? (
-            <>
-              Нагрев <b>{Math.round(s.dragon.heat * 100)}%</b>
-            </>
-          ) : (
-            <>
-              Топливо <b>{Math.round(state.fuel * 100)}%</b>
-            </>
-          )}
-        </span>
-        <span>
-          Нагрузка <b>{s.loadG.toFixed(1)} g</b>
-        </span>
-      </div>
-      {s.phase === 'countdown' && (
-        <div className="countdown">
-          <small>ДО СТАРТА</small>
-          <span key={Math.ceil(-s.time)}>{Math.ceil(-s.time)}</span>
-        </div>
-      )}
-      {game.view === 'pilot' &&
-        !game.inModule &&
-        s.phase !== 'countdown' &&
-        s.phase !== 'failed' &&
-        (!s.dragon || (s.phase === 'entry' && !hint.action)) &&
-        !s.done && (
-          <>
-            <svg className="reticle" viewBox="-180 -100 360 200">
-              {Array.from({ length: 9 }, (_, i) => (
-                <path
-                  key={i}
-                  d={
-                    'M-155 ' +
-                    (i - 4) * 16 +
-                    ' h' +
-                    (i % 2 === 0 ? 14 : 7) +
-                    ' M155 ' +
-                    (i - 4) * 16 +
-                    ' h-' +
-                    (i % 2 === 0 ? 14 : 7)
-                  }
-                />
-              ))}
-              <g transform={'rotate(' + (returning ? s.booster.offset * 10 : s.angle - s.targetAngle) + ')'}>
-                <path d="M-83 0h44l7 6H-15M15 6h17l7-6h44M0 -9V0" strokeWidth="2" />
-                <circle r="3" fill="white" />
-              </g>
-              {game.prefs.tips && (
-                <path
-                  d="M0 -11L11 0L0 11L-11 0Z"
-                  stroke="#61ffed"
-                  strokeWidth="2.25"
-                  transform={'translate(' + x + ' ' + y + ')'}
-                />
+      {s.starship && game.view !== 'pilot' ? (
+        <StarshipHud game={game} />
+      ) : (
+        <>
+          <div className="hud-stats">
+            <span>
+              Высота{' '}
+              <b>
+                {alt} {unit}
+              </b>
+            </span>
+            <span>
+              {returning || s.phase === 'main' || s.phase === 'drogue' ? 'Снижение' : 'Скорость'}{' '}
+              <b>
+                {s.phase === 'main' ? state.speed.toFixed(1).replace('.', ',') : Math.round(state.speed)} м/с
+              </b>
+            </span>
+            <span>
+              {s.dragon ? (
+                <>
+                  Нагрев <b>{Math.round(s.dragon.heat * 100)}%</b>
+                </>
+              ) : (
+                <>
+                  Топливо <b>{Math.round(state.fuel * 100)}%</b>
+                </>
               )}
-            </svg>
-          </>
-        )}
-      {hint.warning && (
-        <div className="attention">
-          <Gauge />
-          {hint.title} · {hint.detail}
-        </div>
+            </span>
+            <span>
+              Нагрузка <b>{s.loadG.toFixed(1)} g</b>
+            </span>
+          </div>
+          {s.phase === 'countdown' && (
+            <div className="countdown">
+              <small>ДО СТАРТА</small>
+              <span key={Math.ceil(-s.time)}>{Math.ceil(-s.time)}</span>
+            </div>
+          )}
+          {game.view === 'pilot' &&
+            !game.inModule &&
+            s.phase !== 'countdown' &&
+            s.phase !== 'failed' &&
+            (!s.dragon || (s.phase === 'entry' && !hint.action)) &&
+            !s.done && (
+              <>
+                <svg className="reticle" viewBox="-180 -100 360 200">
+                  {Array.from({ length: 9 }, (_, i) => (
+                    <path
+                      key={i}
+                      d={
+                        'M-155 ' +
+                        (i - 4) * 16 +
+                        ' h' +
+                        (i % 2 === 0 ? 14 : 7) +
+                        ' M155 ' +
+                        (i - 4) * 16 +
+                        ' h-' +
+                        (i % 2 === 0 ? 14 : 7)
+                      }
+                    />
+                  ))}
+                  <g
+                    transform={
+                      'rotate(' + (returning ? s.booster.offset * 10 : s.angle - s.targetAngle) + ')'
+                    }
+                  >
+                    <path d="M-83 0h44l7 6H-15M15 6h17l7-6h44M0 -9V0" strokeWidth="2" />
+                    <circle r="3" fill="white" />
+                  </g>
+                  {game.prefs.tips && (
+                    <path
+                      d="M0 -11L11 0L0 11L-11 0Z"
+                      stroke="#61ffed"
+                      strokeWidth="2.25"
+                      transform={'translate(' + x + ' ' + y + ')'}
+                    />
+                  )}
+                </svg>
+              </>
+            )}
+          {hint.warning && (
+            <div className="attention">
+              <Gauge />
+              {hint.title} · {hint.detail}
+            </div>
+          )}
+          <div className="flight-options">
+            {!game.playback && !s.done && <ModeToggle game={game} />}
+            {s.booster.status === 'returning' && !game.playback && (
+              <button className="focus" onClick={() => game.command('focus')}>
+                <kbd>{tv ? 'L3' : 'B'}</kbd>
+                {returning ? 'Корабль' : 'Посадить ступень'}
+              </button>
+            )}
+            {!game.observing && !s.dragon && !s.starship && s.booster.status === 'landed' && (
+              <span className="landed">Ступень на площадке</span>
+            )}
+            {!game.observing && !s.dragon && !s.starship && s.booster.status === 'lost' && (
+              <span className="landed caution">Ступень потеряна</span>
+            )}
+          </div>
+        </>
       )}
-      <div className="flight-options">
-        {!game.playback && !s.done && <ModeToggle game={game} />}
-        {s.booster.status === 'returning' && !game.playback && (
-          <button className="focus" onClick={() => game.command('focus')}>
-            <kbd>B</kbd>
-            {returning ? 'Корабль' : 'Посадить ступень'}
-          </button>
-        )}
-        {!game.observing && !s.dragon && s.booster.status === 'landed' && (
-          <span className="landed">Ступень на площадке</span>
-        )}
-        {!game.observing && !s.dragon && s.booster.status === 'lost' && (
-          <span className="landed caution">Ступень потеряна</span>
-        )}
-      </div>
       {game.playback && (
         <div className="replay">
           <button title="Пауза повтора" aria-label="Пауза повтора" onClick={() => game.command('action')}>
@@ -203,7 +217,11 @@ export function Overlay({ game, onCapture }: Props & { onCapture: () => void }) 
         </div>
         <div className="status">
           <i className="led" />
-          {game.playback ? 'ПОВТОР' : s ? timecode(game.missionTime) : 'НА СТАРТЕ'}
+          {game.playback
+            ? 'ПОВТОР' + (s?.starship ? ' · ' + timecode(game.missionTime) : '')
+            : s
+              ? timecode(game.missionTime)
+              : 'НА СТАРТЕ'}
         </div>
         <nav className="utility" aria-label="Меню">
           {pilot && (
@@ -264,7 +282,7 @@ export function Overlay({ game, onCapture }: Props & { onCapture: () => void }) 
           <span>
             {game.inModule ? 'Модуль' : s?.focus === 'booster' && pilot ? 'Ступень' : viewNames[game.view]}
           </span>
-          <kbd>C</kbd>
+          <kbd>{tv ? '□' : 'C'}</kbd>
         </button>
         {game.crew && pilot && s?.focus !== 'booster' && (
           <button
@@ -275,7 +293,7 @@ export function Overlay({ game, onCapture }: Props & { onCapture: () => void }) 
           >
             <PanelsTopLeft />
             <span>{game.inModule ? 'Панорама' : 'Пульт Crew Dragon'}</span>
-            <kbd>K</kbd>
+            <kbd>{tv ? 'Options' : 'K'}</kbd>
           </button>
         )}
         <button
@@ -311,33 +329,48 @@ export function Overlay({ game, onCapture }: Props & { onCapture: () => void }) 
       {game.captured && <i className="gaze-dot" aria-hidden="true" />}
       {!s && game.prefs.tips && !game.inModule && !game.captured && (
         <span className="look-hint">
-          <Mouse className="mouse" />
-          <Move className="move" />
-          <span className="desktop-hint">
-            {pilot
-              ? game.mouseLook
-                ? game.edgeLook
-                  ? 'Обзор у краёв окна'
-                  : look
-                    ? 'К пульту · R'
-                    : 'Двигайте мышью для обзора'
-                : 'Обзор мышью · F'
-              : 'Потяните для вращения'}
-          </span>
-          {pilot && game.mouseLook && (
-            <button
-              className="try-capture"
-              onClick={() => {
-                game.command('resetLook')
-                onCapture()
-              }}
-              aria-label={game.edgeLook ? 'Выйти из кругового обзора' : 'Включить круговой обзор'}
-              title={game.edgeLook ? 'Выйти из кругового обзора' : 'Включить круговой обзор с захватом мыши'}
-            >
-              {game.edgeLook ? 'Выход' : '360°'} <kbd>L</kbd>
-            </button>
+          {tv ? (
+            game.id === 'falcon' ? (
+              '← Starship　 ↑ Автопилот　 ↓ Настройки'
+            ) : game.id === 'starship' ? (
+              '↑ / △ Автопилот　 □ Камера　 ↓ Настройки'
+            ) : (
+              'Правый стик · обзор　 R3 · сброс　 Create · управление'
+            )
+          ) : (
+            <>
+              {' '}
+              <Mouse className="mouse" />
+              <Move className="move" />
+              <span className="desktop-hint">
+                {pilot
+                  ? game.mouseLook
+                    ? game.edgeLook
+                      ? 'Обзор у краёв окна'
+                      : look
+                        ? 'К пульту · R'
+                        : 'Двигайте мышью для обзора'
+                    : 'Обзор мышью · F'
+                  : 'Потяните для вращения'}
+              </span>
+              {pilot && game.mouseLook && (
+                <button
+                  className="try-capture"
+                  onClick={() => {
+                    game.command('resetLook')
+                    onCapture()
+                  }}
+                  aria-label={game.edgeLook ? 'Выйти из кругового обзора' : 'Включить круговой обзор'}
+                  title={
+                    game.edgeLook ? 'Выйти из кругового обзора' : 'Включить круговой обзор с захватом мыши'
+                  }
+                >
+                  {game.edgeLook ? 'Выход' : '360°'} <kbd>L</kbd>
+                </button>
+              )}
+              <span className="touch-hint">{look ? 'Двойной тап для возврата' : 'Потяните для обзора'}</span>
+            </>
           )}
-          <span className="touch-hint">{look ? 'Двойной тап для возврата' : 'Потяните для обзора'}</span>
         </span>
       )}
       {map && (
@@ -349,7 +382,7 @@ export function Overlay({ game, onCapture }: Props & { onCapture: () => void }) 
           {s && (
             <span data-selected={s.focus === 'ship'}>
               <i className="led pink" />
-              {game.crew ? 'Корабль' : game.observing ? 'Спутник' : 'Носитель'}
+              {s?.starship ? 'Starship' : game.crew ? 'Корабль' : game.observing ? 'Спутник' : 'Носитель'}
             </span>
           )}
           {s && (s.booster.status === 'returning' || s.focus === 'booster') && (

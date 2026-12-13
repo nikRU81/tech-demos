@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { Parts, canvasMap } from './materials'
+import { cabinBox, Parts, canvasMap } from './materials'
 
 // An interior inspired by the three-display Dragon flight deck, in viewport units.
 export function pressureShell(parent: T.Object3D, w: number, h: number, mobile: boolean) {
@@ -22,7 +21,7 @@ export function pressureShell(parent: T.Object3D, w: number, h: number, mobile: 
     c: string,
     angle = 0,
   ) => {
-    panel.add(new RoundedBoxGeometry(width, height, depth, 2, r), c, x, y, z, 'rubber', 0, 0, angle)
+    panel.add(cabinBox(width, height, depth, 2, r), c, x, y, z, 'rubber', 0, 0, angle)
   }
   const portX = w * (mobile ? 0.344 : 0.425),
     portY = h * (mobile ? 0.39 : 0.36)
@@ -104,7 +103,7 @@ export function pressureShell(parent: T.Object3D, w: number, h: number, mobile: 
       panel.box(a + j * portW * 0.024, h * 0.15, wall + 62 * u, 2 * u, 22 * u, u, '#5d616c')
     box(x, h * 0.592, wall + 44 * u, portW * 0.93, 45 * u, 40 * u, 17 * u, handle, -s * 0.095)
     panel.add(
-      new RoundedBoxGeometry(portW * 0.86, 17 * u, 10 * u, 1, 3 * u),
+      cabinBox(portW * 0.86, 17 * u, 10 * u, 1, 3 * u),
       accent,
       x,
       h * 0.592,

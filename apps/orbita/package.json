@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && bun scripts/portable.ts",
+    "build:tv": "tsc -b && vite build --mode tv --configLoader runner --target chrome110 --outDir .local/tv-dist",
+    "test:tv": "node tv/test/test-pad.cjs && node tv/test/render.mjs && node tv/test/flight.mjs && node tv/test/trial.mjs",
+    "test:radio": "node tv/test/test-radio.cjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "bun test ./tests/",
@@ -15,8 +18,10 @@
     "test:orbit": "node tests/orbit.mjs",
     "test:webkit": "node tests/webkit.mjs",
     "test:missions": "node tests/missions.mjs",
+    "test:starship": "node tests/starship.mjs",
     "test:dragon": "node tests/dragon.mjs",
     "record": "node scripts/record.mjs",
+    "record:starship": "node scripts/record.mjs --starship",
     "record:dragon": "node scripts/record.mjs --return"
   },
   "dependencies": {

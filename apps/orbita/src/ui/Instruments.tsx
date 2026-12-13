@@ -1,3 +1,4 @@
+import { tv } from '../game/platform'
 import { environment } from '../game/environment'
 import {
   ArrowDown,
@@ -196,11 +197,37 @@ function Mission({ game }: Props) {
           onClick={() => game.camera('chase')}
         />
         <div className="mission-data">
-          <span className="label">{returnView ? 'Возврат' : game.crew ? 'Корабль' : 'Спутник'}</span>
-          <span className="mission-name">{returnView ? 'Ступень 1' : m.mission}</span>
-          <span className="label">{descending ? 'Приводнение' : returnView ? 'Посадка' : 'Орбита'}</span>
+          <span className="label">
+            {returnView
+              ? 'Возврат'
+              : game.crew
+                ? 'Корабль'
+                : game.id === 'starship'
+                  ? '26 спутников'
+                  : 'Спутник'}
+          </span>
           <span className="mission-name">
-            {descending ? 'Флорида' : returnView ? (s.crew ? 'Платформа' : 'Берег') : game.target + ' км'}
+            {returnView ? (s.starship ? 'Super Heavy' : 'Ступень 1') : m.mission}
+          </span>
+          <span className="label">
+            {s?.starship && (returnView || s.starship.returnAt >= 0)
+              ? 'Захват'
+              : descending
+                ? 'Приводнение'
+                : returnView
+                  ? 'Посадка'
+                  : 'Орбита'}
+          </span>
+          <span className="mission-name">
+            {s?.starship && (returnView || s.starship.returnAt >= 0)
+              ? 'Старбейз'
+              : descending
+                ? 'Флорида'
+                : returnView
+                  ? s.crew
+                    ? 'Платформа'
+                    : 'Берег'
+                  : game.target + ' км'}
           </span>
         </div>
       </div>
@@ -225,7 +252,7 @@ function Selector({ game }: Props) {
           Выбор носителя
         </span>
         <span className="count">
-          0{ids.indexOf(game.id) + 1} <span>/ 03</span>
+          0{ids.indexOf(game.id) + 1} <span>/ {String(ids.length).padStart(2, '0')}</span>
         </span>
       </div>
       <div className="choose">
@@ -253,7 +280,7 @@ function Selector({ game }: Props) {
       <button className="launch" onClick={() => game.command('start')}>
         <Rocket aria-hidden="true" />
         {game.expert && !game.automatic ? 'К старту' : 'Начать отсчёт'}
-        <kbd>Пробел</kbd>
+        <kbd>{tv ? '× / OK' : 'Пробел'}</kbd>
       </button>
       <div className="select-bottom">
         <button className="difficulty" title="Выбрать сложность" onClick={() => game.setMenu('settings')}>
@@ -282,7 +309,7 @@ function Selector({ game }: Props) {
 
 const keySymbols = { left: ArrowLeft, right: ArrowRight, up: ArrowUp, down: ArrowDown }
 const keyLabels = { left: 'Влево', right: 'Вправо', up: 'Увеличить тягу', down: 'Уменьшить тягу' }
-function Hold({ game, k }: { game: Session; k: Key }) {
+export function Hold({ game, k }: { game: Session; k: Key }) {
   const Icon = keySymbols[k]
   return (
     <button
@@ -328,7 +355,7 @@ function Control({
 }) {
   const min = label === 'Тяга' ? 0 : label === 'Наклон' ? -25 : label === 'Крен' ? -55 : -100
   const max = label === 'Наклон' ? 115 : label === 'Крен' ? 55 : 100
-  const percentage = (v: number) => ((v - min) / (max - min)) * 100 + '%'
+  const percentage = (v: number) => Math.min(1, Math.max(0, (v - min) / (max - min))) * 100 + '%'
   return (
     <div className="control-col">
       <div className="control-title">
@@ -420,6 +447,8 @@ function Guidance({ game }: Props) {
   const tip = guidance(s)
   const countdown = s.phase === 'countdown'
   const afloat = s.phase === 'splashdown'
+  const align = s.starship && (returning || s.phase === 'alignment')
+  const bank = s.starship && (s.phase === 'hotEntry' || s.phase === 'belly')
   return (
     <>
       <div className="select-top">
@@ -430,12 +459,14 @@ function Guidance({ game }: Props) {
         <span className="count">{timecode(game.missionTime)}</span>
       </div>
       <div className={'guidance ' + (tip.warning ? 'warning' : '')}>
-        <b>{game.observing ? (afloat ? 'На воде' : 'На орбите') : tip.title}</b>
+        <b>{game.observing ? (s.starship ? 'На башне' : afloat ? 'На воде' : 'На орбите') : tip.title}</b>
         <span>
           {game.observing
-            ? afloat
-              ? 'У побережья Флориды'
-              : 'Свободный обзор · ' + game.target + ' км'
+            ? s.starship
+              ? 'Старбейз · Свободный обзор'
+              : afloat
+                ? 'У побережья Флориды'
+                : 'Свободный обзор · ' + game.target + ' км'
             : countdown && !s.auto
               ? 'Стрелки ← → для наклона, ↑ ↓ для тяги'
               : tip.detail}
@@ -443,16 +474,16 @@ function Guidance({ game }: Props) {
       </div>
       {game.observing ? (
         <button className="launch action" onClick={() => game.command('action')}>
-          К итогам<kbd>Пробел</kbd>
+          К итогам<kbd>{tv ? '× / OK' : 'Пробел'}</kbd>
         </button>
       ) : s.phase === 'coast' && s.auto && !game.playback ? (
         <button className="launch action" onClick={() => game.command('auto')}>
-          Остаться на орбите<kbd>P</kbd>
+          Остаться на орбите<kbd>{tv ? '△' : 'P'}</kbd>
         </button>
       ) : tip.action && !game.playback ? (
         <button className="launch action" onClick={() => game.command('action')}>
           {tip.action}
-          <kbd>Пробел</kbd>
+          <kbd>{tv ? '× / OK' : 'Пробел'}</kbd>
         </button>
       ) : s.dragon ? (
         <DragonPanel game={game} />
@@ -462,10 +493,18 @@ function Guidance({ game }: Props) {
             game={game}
             high="right"
             low="left"
-            label={returning ? 'Снос' : 'Наклон'}
-            unit={returning ? '%' : '°'}
-            value={returning ? s.booster.offset * 100 : s.angle}
-            target={returning ? 0 : s.targetAngle}
+            label={bank ? 'Крен' : align ? 'Сдвиг' : returning ? 'Снос' : 'Наклон'}
+            unit={align ? ' дм' : returning ? '%' : '°'}
+            value={
+              align
+                ? (returning ? s.booster.offset : s.starship!.offset) * 10
+                : bank
+                  ? s.starship!.bank * 45
+                  : returning
+                    ? s.booster.offset * 100
+                    : s.angle
+            }
+            target={bank ? s.starship!.targetBank * 45 : returning || align ? 0 : s.targetAngle}
           />
           <Control
             game={game}
@@ -480,7 +519,18 @@ function Guidance({ game }: Props) {
       )}
       <div className="progress">
         <b
-          style={{ width: (returning ? s.booster.progress : (s.dragon?.progress ?? s.progress)) * 100 + '%' }}
+          style={{
+            width:
+              (returning
+                ? s.booster.progress
+                : s.starship && s.starship.returnAt >= 0
+                  ? s.starship.elapsed / 91
+                  : s.phase === 'dispensing'
+                    ? s.starship!.released / 26
+                    : (s.dragon?.progress ?? s.progress)) *
+                100 +
+              '%',
+          }}
         />
         {s.stress > 0.1 && <i style={{ width: s.stress * 100 + '%' }} />}
       </div>

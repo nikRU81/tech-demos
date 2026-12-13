@@ -1,3 +1,4 @@
+import { tv } from './platform'
 import {
   act,
   advance,
@@ -12,6 +13,8 @@ import {
 } from './flight'
 import { catalog, demo, ids, views, type View } from './catalog'
 import { GameAudio } from './audio'
+import { totalMet } from './starship'
+import { profiling } from './frameBudget'
 import { edgeSpeed, lookState, relativeView } from './look'
 
 export type Menu =
@@ -63,7 +66,13 @@ type Report = Pick<
   | 'speed'
   | 'stage'
   | 'events'
-> & { booster: Flight['booster']['status']; date: number; standalone?: boolean; touchdownSpeed?: number }
+> & {
+  booster: Flight['booster']['status']
+  date: number
+  standalone?: boolean
+  touchdownSpeed?: number
+  released?: number
+}
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -74,6 +83,7 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 function save<T>(key: string, value: T) {
+  if (profiling) return
   try {
     localStorage.setItem('orbita-v1-' + key, JSON.stringify(value))
   } catch {
@@ -113,8 +123,16 @@ export class Session {
   view: View = 'pilot'
   previousView: View = 'pilot'
   menu: Menu | null = null
-  sound = false
+  sound = tv && load('sound', true)
   lights = true
+  radio = load('radio', true)
+  toggleRadio() {
+    this.radio = !this.radio
+    save('radio', this.radio)
+    this.changed()
+  }
+  padSteer = 0
+  padThrust = 0
   automatic = false
   expert = true
   crewSelected = true
@@ -154,15 +172,21 @@ export class Session {
   observing = false
   orbitTime = 0
   get missionTime() {
+    if (this.flight?.starship) return this.flight.starship.met
     return (this.flight?.time ?? -10) + (this.observing ? this.orbitTime : 0)
   }
   get orbitAngle() {
     const s = this.flight
+    if (s?.starship) {
+      if (s.focus === 'booster' && this.view !== 'map') return 0
+      const u = Math.max(0, (s.starship.met - 489) / (totalMet - 489))
+      return u * (14 * Math.PI * 2 - 1.25)
+    }
     if (s?.dragon) return ((s.dragon.burnAt ?? s.time) - s.dragon.releasedAt) * ((Math.PI * 2) / 540)
     return this.observing ? this.orbitTime * ((Math.PI * 2) / 540) : 0
   }
   get resultDuration() {
-    return this.flight?.phase === 'splashdown' ? 7 : 3.8
+    return this.flight?.phase === 'splashdown' || this.flight?.starship ? 7 : 3.8
   }
   get afterEnd() {
     if (!this.flight?.done) return 0
@@ -287,7 +311,7 @@ export class Session {
     this.playback = false
     this.frames = [structuredClone(this.flight)]
     this.resultTimer = 0
-    this.camera(standalone ? 'chase' : 'pilot')
+    this.camera(standalone || this.flight.starship ? 'chase' : 'pilot')
   }
   finish(s: Flight) {
     const report: Report = {
@@ -296,7 +320,7 @@ export class Session {
       expert: s.expert,
       maxG: s.maxG,
       accuracy: s.accuracy,
-      time: s.time,
+      time: s.starship?.met ?? s.time,
       phase: s.phase,
       reason: s.reason,
       altitude: s.altitude,
@@ -305,7 +329,8 @@ export class Session {
       events: s.events,
       booster: s.booster.status,
       standalone: s.dragon?.standalone,
-      touchdownSpeed: s.dragon?.touchdownSpeed,
+      touchdownSpeed: s.starship?.contactSpeed ?? s.dragon?.touchdownSpeed,
+      released: s.starship?.released,
       date: Date.now(),
     }
     this.history = [report, ...this.history].slice(0, 30)
@@ -313,7 +338,8 @@ export class Session {
     this.resultTimer = this.resultDuration
     this.speed = 1
     this.held.clear()
-    if (s.phase === 'deployed' || (s.phase === 'splashdown' && this.view === 'map')) this.camera('chase')
+    if (s.phase === 'deployed' || ((s.phase === 'splashdown' || s.starship) && this.view === 'map'))
+      this.camera('chase')
     else this.changed()
   }
   get startTime() {
@@ -334,9 +360,33 @@ export class Session {
     }
     const a = this.frames[l],
       b = this.frames[l + 1]
-    this.flight = { ...a, booster: { ...a.booster }, dragon: a.dragon && { ...a.dragon } }
+    this.flight = {
+      ...a,
+      booster: { ...a.booster },
+      dragon: a.dragon && { ...a.dragon },
+      starship: a.starship && { ...a.starship },
+    }
     if (!b) return
     const t = (this.replayTime - a.time) / (b.time - a.time)
+    if (this.flight.starship && b.starship) {
+      const q = this.flight.starship
+      for (const k of [
+        'met',
+        'elapsed',
+        'releaseAge',
+        'hatch',
+        'heat',
+        'bank',
+        'targetBank',
+        'clearance',
+        'approach',
+        'drift',
+        'offset',
+        'grip',
+        'boosterGrip',
+      ] as const)
+        q[k] += t * (b.starship[k] - q[k])
+    }
     for (const k of [
       'time',
       'angle',
@@ -410,7 +460,7 @@ export class Session {
         break
       case 'next':
       case 'previous':
-        this.select(ids[(ids.indexOf(this.id) + (c === 'next' ? 1 : 2)) % ids.length])
+        this.select(ids[(ids.indexOf(this.id) + (c === 'next' ? 1 : ids.length - 1)) % ids.length])
         break
       case 'observe':
         if (s?.done && succeeded(s.phase) && !this.playback) {
@@ -418,7 +468,7 @@ export class Session {
           this.menu = null
           this.resultTimer = 0
           this.speed = 1
-          this.camera(s.phase === 'splashdown' ? 'chase' : 'pilot')
+          this.camera(s.phase === 'splashdown' || s.starship ? 'chase' : 'pilot')
         }
         break
       case 'replay':
@@ -486,6 +536,7 @@ export class Session {
         break
       case 'audio':
         this.sound = !this.sound
+        if (tv) save('sound', this.sound)
         if (this.sound) this.audio.enable()
         else this.audio.disable()
         break
@@ -544,12 +595,15 @@ export class Session {
         this.resultTimer -= delta
         if (this.resultTimer <= 0) this.command('endReplay')
       } else if (this.replayTime < this.duration)
-        this.resultTimer = this.frames.at(-1)?.phase === 'splashdown' ? 7 : 3.8
+        this.resultTimer =
+          this.frames.at(-1)?.phase === 'splashdown' || this.frames.at(-1)?.starship ? 7 : 3.8
     } else if (s && !s.done) {
       const prevStatus = s.booster.status
-      const steering = Number(this.held.has('right')) - Number(this.held.has('left'))
-      const thrust = Number(this.held.has('up')) - Number(this.held.has('down'))
+      const steering = Number(this.held.has('right')) - Number(this.held.has('left')) || this.padSteer
+      const thrust = Number(this.held.has('up')) - Number(this.held.has('down')) || this.padThrust
+      const digit = s.phase === 'countdown' ? Math.ceil(-s.time) : 0
       advance(s, delta * this.speed, { pitch: steering, thrust })
+      if (digit && digit !== Math.ceil(-s.time)) this.changed()
       if (prevStatus !== s.booster.status && s.booster.status === 'returning') {
         this.toast('Первая ступень возвращается')
         if (!s.auto) this.speed = 1

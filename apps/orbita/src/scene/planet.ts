@@ -1,4 +1,6 @@
+import { preparedMap } from './prepared'
 import { gameAsset } from '../game/environment'
+import { tv } from '../game/platform'
 import { heightFraction, returnProgress } from '../game/flight'
 import * as T from 'three'
 import type { Session } from '../game/session'
@@ -108,7 +110,7 @@ const skyFS = /* glsl */ `
     #include <colorspace_fragment>
   }`
 
-function noiseTexture() {
+export function noiseTexture() {
   const size = 512,
     r = randomSeed(5364)
   const data = new Uint8Array(size * size * 4)
@@ -161,10 +163,11 @@ function latLon(lat: number, lon: number) {
 export class Planet {
   scene = new T.Scene()
   camera = new T.PerspectiveCamera(53.130102, 1, 0.05, 160)
-  noise = noiseTexture()
+  noise = preparedMap('clouds', true) ?? noiseTexture()
   entryGlow = windowGlow(this.noise)
   photos = { falcon: photo('cape.webp'), soyuz: photo('baikonur.webp'), pslv: photo('shar.webp') }
   earthMaps = { day: photo('earth.jpg'), night: photo('lights.jpg'), clouds: photo('clouds.jpg') }
+  private pendingMaps = tv ? Object.values(this.earthMaps) : []
   backdrop = new T.ShaderMaterial({
     depthWrite: false,
     depthTest: false,
@@ -245,7 +248,7 @@ export class Planet {
     const sky = new T.Mesh(new T.PlaneGeometry(2, 2), this.backdrop)
     sky.frustumCulled = false
     sky.renderOrder = -5
-    const radius = new T.SphereGeometry(1, 144, 96)
+    const radius = new T.SphereGeometry(1, tv ? 96 : 144, tv ? 64 : 96)
     const planet = new T.Mesh(radius, this.surface)
     planet.renderOrder = 2
     const atmMesh = new T.Mesh(radius, this.atm)
@@ -343,16 +346,21 @@ export class Planet {
     shake: number,
     camera?: T.PerspectiveCamera,
   ) {
+    const next = this.pendingMaps.at(-1)
+    if (next?.image) {
+      r.initTexture(next)
+      this.pendingMaps.pop()
+    }
     const s = session.flight,
       view = session.view,
       id = session.id
     const pilot = view === 'pilot',
       map = view === 'map',
-      ground = view === 'ground' && !s?.dragon
+      ground = view === 'ground' && !s?.dragon && id !== 'starship'
     const booster = s?.focus === 'booster'
     const altitude = booster ? s.booster.altitude : (s?.altitude ?? 0)
     const progress = s?.progress ?? 0
-    const clock = session.clock
+    const clock = s?.starship ? s.time + session.afterEnd : session.clock
     const error = s
       ? booster
         ? s.booster.offset * 0.18
@@ -370,7 +378,7 @@ export class Planet {
     }
     const params = this.backdrop.uniforms
     const dragon = s?.dragon
-    const heat = dragon?.heat ?? 0
+    const heat = s?.starship?.heat ?? dragon?.heat ?? 0
     this.entryGlow.visible = pilot && heat > 0.001
     if (this.entryGlow.visible) {
       const u = this.entryGlow.material.uniforms
@@ -378,13 +386,13 @@ export class Planet {
       u.flow.value = clock
       u.yaw.value = yaw
     }
-    params.seaView.value = dragon && camera ? 1 - smooth(altitude, 12, 39) : 0
+    params.seaView.value = (dragon || id === 'starship') && camera ? 1 - smooth(altitude, 12, 39) : 0
     params.heightKm.value = altitude
     if (params.seaView.value && camera)
       params.viewRay.value
         .makeRotationFromQuaternion(camera.quaternion)
         .multiply(camera.projectionMatrixInverse)
-    params.sceneMap.value = this.photos[id]
+    params.sceneMap.value = id === 'starship' ? this.photos.falcon : this.photos[id]
     params.clock.value = clock
     params.cold.value = Number(id === 'soyuz')
     params.pan.value = aspect < 1 ? (id === 'falcon' ? 0.12 : id === 'soyuz' ? -0.16 : -0.2) : 0
@@ -422,8 +430,9 @@ export class Planet {
       if (map) {
         const distance = 3.15 / Math.min(1, aspect) / session.look.zoom
         t.scale.setScalar(1)
-        const centreLat = session.observing || dragon ? routeLat : (lat + 2) * deg
-        const centreLon = session.observing || dragon ? routeLon : lon * deg + 0.26
+        const follow = session.observing || dragon || s?.starship
+        const centreLat = follow ? routeLat : (lat + 2) * deg
+        const centreLon = follow ? routeLon : lon * deg + 0.26
         t.rotation.set(
           centreLat + pitch,
           -Math.PI / 2 - centreLon + yaw + 0.05 * Math.sin(clock * 0.16),
@@ -476,7 +485,7 @@ export class Planet {
         const latitude = Math.atan2(hit * slope * norm - cy, dist - hit * norm)
         t.rotation.set(routeLat - latitude, -Math.PI / 2 - routeLon + Math.sin(yaw) * 0.3, angle, 'ZXY')
       }
-      if (session.observing || dragon) {
+      if (session.observing || dragon || (s?.starship && s.phase !== 'ascent')) {
         sun.copy(this.sunDirection).applyQuaternion(t.quaternion)
         this.daylight = smooth(position.dot(this.sunDirection), -0.38, 0.08)
         this.stars.material.opacity = map ? 0.94 : 1 - 0.25 * this.daylight

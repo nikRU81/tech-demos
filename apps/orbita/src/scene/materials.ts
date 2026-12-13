@@ -1,9 +1,17 @@
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { tv } from '../game/platform'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 export const smooth = T.MathUtils.smoothstep
 export const clamp = T.MathUtils.clamp
 export const mix = T.MathUtils.lerp
+
+export function cabinBox(w: number, h: number, d: number, segments: number, r: number) {
+  if (!tv) return new RoundedBoxGeometry(w, h, d, segments, r)
+  const small = Math.max(w, h, d) < 4 ? r < 0.012 : r < 5
+  return small ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 1, r)
+}
 
 export function canvasMap(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas')

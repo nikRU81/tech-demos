@@ -1,8 +1,7 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { environment } from '../game/environment'
 import type { Session } from '../game/session'
-import { Parts, canvasMap, clamp, disposeTree } from './materials'
+import { cabinBox, Parts, canvasMap, clamp, disposeTree } from './materials'
 
 // An optional, fictional analogue instrument pack above the pilot. The whole
 // pack, including its click planes, uses one local coordinate system.
@@ -88,7 +87,7 @@ export class Overhead {
       r: number,
       color: string,
       finish = 'metal',
-    ) => p.add(new RoundedBoxGeometry(w, h, d, 2, r), color, x, y, z, finish)
+    ) => p.add(cabinBox(w, h, d, 2, r), color, x, y, z, finish)
     const drum = (
       x: number,
       y: number,
@@ -153,7 +152,7 @@ export class Overhead {
       const toggle = new T.Group(),
         lever = new Parts()
       lever.add(new T.CylinderGeometry(3.2, 4, 26, 16), silver, 0, 0, 13, 'metal', Math.PI / 2)
-      lever.add(new RoundedBoxGeometry(21, 11, 14, 2, 3), '#e3e1dd', 0, 0, 26, 'rubber')
+      lever.add(cabinBox(21, 11, 14, 2, 3), '#e3e1dd', 0, 0, 26, 'rubber')
       lever.box(0, 0, 33, 12, 2, 1, i === 3 ? '#f9764b' : '#303851')
       lever.assemble(toggle)
       toggle.position.set(x, sy, 16)

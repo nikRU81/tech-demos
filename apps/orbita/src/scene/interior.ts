@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { canvasMap, Parts } from './materials'
+import { cabinBox, canvasMap, Parts } from './materials'
 import { makeSeat } from './seat'
 
 const steel = '#73798b',
@@ -46,7 +45,7 @@ function box(
   c: string,
   lit = false,
 ) {
-  m.add(new RoundedBoxGeometry(w, h, d, 2, r), c, x, y, z, lit ? 'lamp' : 'rubber')
+  m.add(cabinBox(w, h, d, 2, r), c, x, y, z, lit ? 'lamp' : 'rubber')
 }
 function hatch(m: Parts, x: number, y: number, z: number, r: number, clr: string) {
   for (const [k, d, color] of [
@@ -73,8 +72,8 @@ function hatch(m: Parts, x: number, y: number, z: number, r: number, clr: string
 }
 function lightbar(m: Parts, x: number, y: number, z: number, w: number, vertical = false) {
   const a = vertical ? p * 0.5 : 0
-  m.add(new RoundedBoxGeometry(w, 0.071, 0.058, 2, 0.024), graphite, x, y, z, 'rubber', 0, 0, a)
-  m.add(new RoundedBoxGeometry(w - 0.048, 0.033, 0.016, 2, 0.008), led, x, y, z + 0.033, 'lamp', 0, 0, a)
+  m.add(cabinBox(w, 0.071, 0.058, 2, 0.024), graphite, x, y, z, 'rubber', 0, 0, a)
+  m.add(cabinBox(w - 0.048, 0.033, 0.016, 2, 0.008), led, x, y, z + 0.033, 'lamp', 0, 0, a)
 }
 function grab(m: Parts, x: number, y: number, z: number, len: number, clr = graphite) {
   const half = len * 0.5

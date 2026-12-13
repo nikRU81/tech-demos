@@ -1,0 +1,511 @@
+.game[data-vehicle='starship'][data-stage='flight']:not([data-view='pilot'])
+  :is(.screens, .views, .utility, .notice) {
+  display: none;
+}
+.game[data-vehicle='starship'][data-stage='flight']:not([data-view='pilot']) header {
+  top: 1.7vh;
+  padding-inline: 3.3vw;
+}
+.game[data-vehicle='starship'][data-stage='flight']:not([data-view='pilot']) .status {
+  font-size: 1.35vw;
+  font-variant-numeric: tabular-nums;
+  color: white;
+  text-shadow: 0 1px 4px #000a;
+}
+.game[data-vehicle='starship'][data-stage='flight'] .map-key {
+  top: 12vh;
+  right: 3.4vw;
+  font-size: 1.12vw;
+  gap: 1.15vw;
+}
+.ss-hud {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #030914c4 0%,
+    #03091436 11%,
+    transparent 24%,
+    transparent 68%,
+    #03091468 76%,
+    #020610f2 100%
+  );
+  color: white;
+  pointer-events: none;
+  z-index: 3;
+  text-shadow: 0 1px 5px #010511bc;
+  --safe: 3.35vw;
+}
+.ss-hud button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52vw;
+}
+.ss-hud kbd {
+  height: 1.5em;
+  line-height: 1.3;
+  color: #f2f5fa;
+  border-color: #ebf7ff82;
+  font-size: 1em;
+}
+.ss-camera,
+.ss-goals,
+.ss-auto,
+.ss-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1.12vw;
+}
+.ss-camera,
+.ss-goals,
+.ss-auto {
+  position: absolute;
+  font-weight: 580;
+  font-size: 1.15vw;
+}
+.ss-camera {
+  left: var(--safe);
+  top: 11vh;
+}
+.ss-camera button {
+  background: #061222ab;
+  padding: 0.48vh 0.62vw;
+  border-radius: 0.34vw;
+}
+.ss-auto {
+  right: var(--safe);
+  bottom: 22vh;
+  background: #061222ad;
+  border-radius: 0.36vw;
+  padding: 0.7vh 0.75vw;
+}
+.ss-goals {
+  top: 3.65vh;
+  right: var(--safe);
+  color: #f0f4fc;
+}
+.ss-goals > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  white-space: nowrap;
+}
+.ss-goals svg,
+.ss-eyebrow svg {
+  width: 1.34vw;
+  height: 1.34vw;
+}
+.ss-goals [data-done='true'] {
+  color: var(--mint);
+}
+.ss-goals [data-bad='true'] {
+  color: #ff987f;
+}
+.ss-band {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  left: var(--safe);
+  right: var(--safe);
+  bottom: 5.35vh;
+  gap: 1.9vw;
+}
+.ss-caption {
+  min-width: 28vw;
+}
+.ss-caption h2 {
+  font-size: 2.08vw;
+  font-weight: 670;
+  line-height: 1.22;
+  letter-spacing: -0.028em;
+  margin: 0.4vw 0 0.18vw;
+}
+.ss-caption > span {
+  font-size: 1.29vw;
+  color: #edf2ff;
+  line-height: 1.3;
+}
+.ss-caption[data-alert='true'] h2 {
+  color: #ffae86;
+}
+.ss-eyebrow {
+  font: 500 1.12vw var(--mono);
+  color: var(--mint);
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  gap: 0.52vw;
+}
+.ss-eyebrow i {
+  height: 1em;
+  width: 1px;
+  background: #b6fffc94;
+  margin-inline: 0.4vw;
+}
+.ss-command {
+  background: var(--mint);
+  color: #031328;
+  font-size: 1.32vw;
+  font-weight: 680;
+  padding: 0.5vw 1vw;
+  border-radius: 0.45vw;
+  text-shadow: none;
+  margin-top: 0.54vw;
+}
+.ss-command kbd {
+  color: #001833;
+  border-color: #03172b55;
+  font-size: 0.9em;
+}
+.ss-stats {
+  display: flex;
+  align-items: flex-end;
+  margin-left: auto;
+}
+.ss-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding-left: 1.3vw;
+  min-width: 9.9vw;
+  border-left: 1px solid #bfe6ff6b;
+  gap: 0.18vw;
+}
+.ss-stats > div + div {
+  min-width: 12.6vw;
+}
+.ss-stats > div:last-child {
+  min-width: 8.9vw;
+}
+.ss-stats span,
+.ss-meter > span {
+  color: #cae3f7;
+  font-size: 1.13vw;
+  font-weight: 530;
+  line-height: 1.2;
+}
+.ss-stats strong {
+  font: 500 2.4vw/1.16 var(--mono);
+  white-space: nowrap;
+  letter-spacing: -0.045em;
+}
+.ss-stats small {
+  font:
+    600 1.24vw/1 'Onest Variable',
+    sans-serif;
+  color: #deecfa;
+  letter-spacing: 0;
+}
+.ss-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.8vh;
+  background: #cceeff36;
+  height: 0.31vh;
+}
+.ss-line i {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  box-shadow: 0 0 0.65vw #39ccc580;
+}
+.ss-train {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  width: 24vw;
+  gap: 0.23vw;
+  align-self: center;
+}
+.ss-train i {
+  height: 1.9vw;
+  background: #a9d3ff47;
+  transform: skew(-12deg);
+  border-radius: 1px;
+}
+.ss-train i[data-lit='true'] {
+  background: var(--mint);
+  box-shadow: 0 0 0.35vw #67fff750;
+}
+.ss-input {
+  display: flex;
+  width: 29vw;
+  gap: 1.8vw;
+}
+.ss-meter {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.2vw;
+}
+.ss-meter b {
+  font: 500 1.42vw/1.2 var(--mono);
+  white-space: nowrap;
+}
+.ss-meter small {
+  font-size: 1.12vw;
+  color: var(--mint);
+}
+.ss-meter > div {
+  background: #bfd8f669;
+  height: 0.25vw;
+  margin: 0.48vw 0.12vw;
+  position: relative;
+}
+.ss-meter em,
+.ss-meter i {
+  position: absolute;
+  top: 50%;
+  height: 0.85vw;
+  width: 0.36vw;
+  transform: translate(-50%, -50%);
+  border-radius: 1px;
+  background: white;
+}
+.ss-meter i {
+  height: 1.2vw;
+  width: 0.77vw;
+  background: var(--mint);
+  opacity: 0.85;
+}
+.game[data-vehicle='starship'][data-replay='true'] .ss-band {
+  bottom: 11.4vh;
+}
+.game[data-vehicle='starship'][data-replay='true'] .replay {
+  z-index: 5;
+}
+.catch-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.4em;
+}
+.catch-summary span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  flex: 1;
+  font-size: 0.94em;
+}
+.game[data-vehicle='starship'] .events time {
+  min-width: 8.4em;
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  .ss-auto,
+  .ss-goals,
+  .ss-camera {
+    font-size: 1.28vw;
+  }
+  .ss-caption > span {
+    font-size: 1.42vw;
+  }
+}
+
+.ss-touch {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .ss-touch {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 12px);
+  }
+  .ss-touch [data-hold='down'] {
+    margin-left: auto;
+  }
+  .game .ss-touch .hold {
+    background: #071628c9;
+    justify-content: center;
+    width: clamp(44px, 6vw, 68px);
+    height: clamp(44px, 6vw, 68px);
+    border-radius: 50%;
+  }
+  .ss-touch .hold svg {
+    width: 24px;
+    height: 24px;
+  }
+  .game .ss-touch .pressed {
+    background: #165969;
+    border-color: var(--mint);
+  }
+  .ss-hud[data-manual='true']:has(.ss-touch) .ss-auto {
+    bottom: auto;
+    top: 11vh;
+  }
+}
+@media (max-width: 940px) and (any-pointer: coarse), (max-aspect-ratio: 1/1) {
+  .ss-camera,
+  .ss-auto,
+  .ss-goals {
+    font-size: clamp(11px, 1.55vw, 14px);
+  }
+  .ss-hud kbd {
+    display: none;
+  }
+  .ss-hud button {
+    padding: 6px 9px;
+    min-width: 40px;
+    min-height: 36px;
+    border-radius: 8px;
+    justify-content: center;
+  }
+  .ss-goals svg,
+  .ss-eyebrow svg {
+    width: 14px;
+    height: 14px;
+  }
+  .game[data-vehicle='starship'][data-stage='flight']:not([data-view='pilot']) .status {
+    display: flex;
+    font-size: clamp(11px, 1.5vw, 16px);
+  }
+  .ss-caption > span {
+    font-size: clamp(11px, 1.52vw, 15px);
+  }
+  .ss-command {
+    font-size: clamp(13px, 1.6vw, 17px);
+  }
+  .ss-eyebrow,
+  .ss-stats span,
+  .ss-meter > span,
+  .ss-meter small,
+  .ss-stats small {
+    font-size: clamp(10px, 1.32vw, 14px);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .game[data-vehicle='starship'][data-stage='flight']:not([data-view='pilot']) header {
+    top: max(14px, env(safe-area-inset-top));
+    padding-block: 0;
+  }
+  .game[data-vehicle='starship'][data-stage='flight']:not([data-view='pilot']) .status {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    font-size: clamp(12px, 2.9vw, 17px);
+  }
+  .ss-hud {
+    --safe: max(14px, 4vw);
+    --buttons: max(74px, 11vh);
+    background: linear-gradient(
+      180deg,
+      #030914da,
+      transparent 24%,
+      transparent 52%,
+      #03091488 69%,
+      #020610fa 100%
+    );
+  }
+  .ss-goals {
+    left: var(--safe);
+    top: max(46px, 6.2vh);
+    justify-content: space-between;
+    font-size: clamp(11px, 3vw, 16px);
+  }
+  .ss-goals > div,
+  .ss-eyebrow {
+    gap: 5px;
+  }
+  .ss-camera,
+  .ss-hud[data-manual='true']:has(.ss-touch) .ss-auto,
+  .ss-auto {
+    top: var(--buttons);
+    bottom: auto;
+    font-size: clamp(12px, 2.8vw, 16px);
+  }
+  .ss-camera {
+    gap: 5px;
+  }
+  .ss-auto {
+    top: calc(var(--buttons) + 42px);
+  }
+  .ss-hud[data-manual='true']:has(.ss-touch) .ss-auto {
+    top: calc(var(--buttons) + 42px);
+  }
+  .ss-touch {
+    position: static;
+  }
+  .ss-band {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(9px, 1.6vh, 16px);
+    bottom: max(22px, 4vh);
+  }
+  .ss-caption h2 {
+    font-size: clamp(17px, 5.3vw, 29px);
+    margin: 4px 0;
+  }
+  .ss-caption > span,
+  .ss-stats small,
+  .ss-meter small {
+    font-size: clamp(12px, 3.25vw, 16px);
+  }
+  .ss-eyebrow,
+  .ss-stats span,
+  .ss-meter > span {
+    font-size: clamp(10.5px, 2.9vw, 15px);
+  }
+  .ss-stats,
+  .ss-input,
+  .ss-train {
+    margin: 0;
+    width: 100%;
+    gap: 3vw;
+  }
+  .ss-stats > div {
+    flex: auto;
+    padding-left: 2vw;
+    gap: 0.5vh;
+  }
+  .ss-stats strong {
+    font-size: clamp(18px, 5vw, 27px);
+  }
+  .ss-meter b {
+    font-size: clamp(14px, 4vw, 21px);
+  }
+  .ss-meter > div {
+    height: 2px;
+    margin: 5px 0;
+  }
+  .ss-meter i {
+    height: 12px;
+    width: 5px;
+  }
+  .ss-meter em {
+    height: 9px;
+    width: 3px;
+  }
+  .ss-train {
+    gap: 3px;
+  }
+  .ss-train i {
+    height: 14px;
+  }
+  .catch-summary {
+    flex-direction: column;
+    gap: 0.35em;
+  }
+  .game[data-vehicle='starship'][data-stage='flight'] .map-key {
+    top: 22%;
+    font-size: 11px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) and (any-pointer: coarse) {
+  .ss-camera,
+  .ss-hud[data-manual='true']:has(.ss-touch) .ss-auto {
+    top: 14vh;
+  }
+  .ss-band {
+    bottom: 5vh;
+  }
+  .ss-meter b {
+    font-size: 13px;
+  }
+  .ss-caption h2 {
+    font-size: clamp(14px, 2.1vw, 20px);
+  }
+}

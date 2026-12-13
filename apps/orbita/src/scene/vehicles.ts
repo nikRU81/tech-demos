@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-import type { VehicleId } from '../game/flight'
+import type { VehicleId as Id } from '../game/flight'
+type VehicleId = Exclude<Id, 'starship'>
 type Paint = CanvasRenderingContext2D
 type Point = [y: number, radius: number]
 type XYZ = [number, number, number]

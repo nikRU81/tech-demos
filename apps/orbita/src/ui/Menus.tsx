@@ -1,3 +1,4 @@
+import { tv } from '../game/platform'
 import { environment, gameAsset } from '../game/environment'
 import { useState } from 'react'
 import {
@@ -42,7 +43,7 @@ const headings: Record<Menu, string> = {
   systems: 'Бортовые системы',
   report: 'Результаты полёта',
 }
-const controls = [
+const keyboard = [
   ['W / S', 'Добавить или убрать тягу'],
   ['A / D', 'Наклон ракеты, смещение ступени или крен Dragon'],
   ['Пробел', 'Выполнить команду на центральном экране'],
@@ -60,26 +61,47 @@ const controls = [
   ['N', 'Переключить освещение кабины'],
   ['H / V', 'Открыть справку или переключить звук'],
 ]
+const gamepad = [
+  ['× / OK', 'Выбор, старт и действия в полёте'],
+  ['○ / Назад', 'Назад или пауза в полёте'],
+  ['Левый стик', 'Наклон и тяга. До старта ← → ракета'],
+  ['R2 / L2', 'Увеличить или уменьшить тягу'],
+  ['Правый стик', 'Обзор. Нажмите R3 для сброса'],
+  ['□ / L1', 'Сменить камеру или открыть карту'],
+  ['△', 'Автопилот вкл. / выкл.'],
+  ['R1', 'Скорость времени от 1× до 8×'],
+  ['L3', 'Перейти к ступени или кораблю'],
+  ['Тачпад', 'Верхний пульт в кабине'],
+  ['Options', 'Пауза, настройки, задание и масштаб'],
+  ['Create', 'Показать или скрыть эту справку'],
+]
 function Help({ game }: Props) {
   return (
     <>
-      <p>
-        Двигайте мышью по окну, чтобы осмотреть кабину. У края экрана можно обернуться. Подведите курсор к
-        середине верхнего края, чтобы достать до тумблеров. На телефоне проведите пальцем. Двойное нажатие или
-        R возвращает взгляд вперёд. В режиме 360° направьте точку в центре на кнопку и нажмите её левой
-        кнопкой мыши. Если браузер не разрешит захват мыши, подведите курсор к краю окна для поворота и
-        верните в центр для остановки. Выход из режима по L или Esc. На внешней камере и карте колёсико меняет
-        масштаб.
-      </p>
+      {tv ? (
+        <p>
+          Крестовина или левый стик выбирают пункт меню. Листайте справку вверх и вниз. До старта ↑
+          переключает автопилот, ↓ открывает настройки. В полёте стрелки дублируют левый стик.
+        </p>
+      ) : (
+        <p>
+          Двигайте мышью по окну, чтобы осмотреть кабину. У края экрана можно обернуться. Подведите курсор к
+          середине верхнего края, чтобы достать до тумблеров. На телефоне проведите пальцем. Двойное нажатие
+          или R возвращает взгляд вперёд. В режиме 360° направьте точку в центре на кнопку и нажмите её левой
+          кнопкой мыши. Если браузер не разрешит захват мыши, подведите курсор к краю окна для поворота и
+          верните в центр для остановки. Выход из режима по L или Esc. На внешней камере и карте колёсико
+          меняет масштаб.
+        </p>
+      )}{' '}
       <div className="help-note">
         <Gauge />
         <span>
           Вручную держите белые показания у бирюзовых меток. Ромб в окне показывает, куда сместить управление.
-          На экране можно удерживать кнопки или использовать стрелки клавиатуры.
+          {tv ? 'Отключите автопилот кнопкой △.' : 'Стрелки на клавиатуре дублируют кнопки на экране.'}
         </span>
       </div>
       <dl>
-        {controls.map(([key, text]) => (
+        {(tv ? gamepad : keyboard).map(([key, text]) => (
           <div key={key}>
             <dt>
               <kbd>{key}</kbd>
@@ -92,11 +114,19 @@ function Help({ game }: Props) {
         В режиме «Эксперт» следите за перегрузкой и временем подтверждения. При возвращении Falcon 9 автопилот
         берёт на себя второй объект. Переход на ступень открывает удалённую камеру.
       </p>
+      {game.id === 'starship' && (
+        <p>
+          Для захвата держите смещение у нуля и тягу у цветной метки. После разделения камера перейдёт на
+          Super Heavy. Второй ступенью в это время управляет автоматика. На орбите подтвердите выпуск
+          спутников и сход с орбиты.
+        </p>
+      )}
       {game.crew && (
         <p>
-          После отделения Dragon начните спуск пробелом. При входе держите крен у метки стрелками ← и →. На
-          высоте 5,5 и 2 км подтвердите раскрытие парашютов пробелом или кнопкой на пульте. В режиме «Эксперт»
-          на каждое подтверждение даётся 8 секунд. Автопилот выполнит все действия сам.
+          После отделения Dragon начните спуск {tv ? 'кнопкой ×' : 'пробелом'}. При входе держите крен у метки
+          стрелками ← и →. На высоте 5,5 и 2 км подтвердите раскрытие парашютов{' '}
+          {tv ? 'кнопкой ×' : 'пробелом'} или кнопкой на пульте. В режиме «Эксперт» на каждое подтверждение
+          даётся 8 секунд. Автопилот выполнит все действия сам.
         </p>
       )}
       <button className="secondary" onClick={() => game.setMenu('history')}>
@@ -133,7 +163,7 @@ function Settings({ game }: Props) {
         {game.flight && ' Сложность можно изменить перед следующим запуском.'}
       </p>
       <ModeToggle game={game} />
-      {game.view === 'pilot' && (
+      {!tv && game.view === 'pilot' && (
         <label className="setting">
           Обзор движением мыши
           <Switch checked={game.mouseLook} onCheckedChange={() => game.command('head')} />
@@ -142,7 +172,7 @@ function Settings({ game }: Props) {
       <label className="setting sensitivity">
         <span>
           Чувствительность обзора <output>{game.prefs.sensitivity}%</output>
-          <small>Захват мыши и перетаскивание</small>
+          <small>{tv ? 'Правый стик' : 'Захват мыши и перетаскивание'}</small>
         </span>
         <input
           type="range"
@@ -162,6 +192,12 @@ function Settings({ game }: Props) {
         Звук и музыка
         <Switch checked={game.sound} onCheckedChange={() => game.command('audio')} />
       </label>
+      {tv && (
+        <label className="setting">
+          ЦУП и комментатор
+          <Switch checked={game.radio} onCheckedChange={() => game.toggleRadio()} />
+        </label>
+      )}
       {(
         [
           ['shake', 'Инерция камеры и вибрация'],
@@ -400,7 +436,11 @@ function Report({ game }: Props) {
     <>
       <div className="report-stats">
         <span>
-          {afloat ? (
+          {s.starship ? (
+            <>
+              Starlink V3<b>{s.starship.released} / 26</b>
+            </>
+          ) : afloat ? (
             <>
               Касание<b>{s.dragon!.touchdownSpeed.toFixed(1).replace('.', ',')} м/с</b>
             </>
@@ -419,11 +459,33 @@ function Report({ game }: Props) {
       </div>
       <p className={ok ? 'mint' : 'coral'}>
         {ok
-          ? afloat
-            ? 'Crew Dragon приводнился у побережья Флориды. Экипаж вернулся на Землю.'
-            : 'Аппарат отделён на целевой орбите.'
+          ? s.starship
+            ? 'Обе ступени захвачены. Все 26 спутников выведены на орбиту.'
+            : afloat
+              ? 'Crew Dragon приводнился у побережья Флориды. Экипаж вернулся на Землю.'
+              : 'Аппарат отделён на целевой орбите.'
           : s.reason}
       </p>
+      {s.starship && (
+        <div className="catch-summary">
+          <span>
+            Super Heavy
+            <b className={s.booster.status === 'landed' ? 'mint' : 'coral'}>
+              {s.booster.status === 'landed'
+                ? 'Захвачен'
+                : s.booster.status === 'lost'
+                  ? 'Потерян'
+                  : 'Нет захвата'}
+            </b>
+          </span>
+          <span>
+            Starship
+            <b className={s.starship.shipCaught ? 'mint' : 'coral'}>
+              {s.starship.shipCaught ? 'Захвачен' : 'Нет захвата'}
+            </b>
+          </span>
+        </div>
+      )}
       {s.id === 'falcon' && s.booster.status !== 'none' && (
         <p>
           {s.booster.status === 'landed'
@@ -443,7 +505,9 @@ function Report({ game }: Props) {
       </div>
       {ok && (
         <button className="launch" onClick={() => game.command('observe')}>
-          {afloat ? (
+          {s.starship ? (
+            <>Осмотреть башню</>
+          ) : afloat ? (
             <>
               <Waves />
               Осмотреться на воде
@@ -479,7 +543,8 @@ function History({ game }: Props) {
     <>
       {!game.history.length && (
         <p>
-          После первого полёта здесь появятся его результат и запись событий. Журнал хранится в этом браузере.
+          После первого полёта здесь появятся его результат и запись событий. Журнал хранится{' '}
+          {tv ? 'на этом телевизоре' : 'в этом браузере'}.
         </p>
       )}
       {game.history.map((item, i) => (
@@ -493,7 +558,20 @@ function History({ game }: Props) {
               </small>
             </span>
             <span className={succeeded(item.phase) ? 'mint' : 'coral'}>
-              {item.phase === 'splashdown' ? 'На воде' : item.phase === 'deployed' ? 'На орбите' : 'Неудача'}
+              {item.id === 'starship'
+                ? (item.phase === 'caught'
+                    ? '2 захвата'
+                    : item.phase === 'partial' || item.booster === 'landed'
+                      ? '1 захват'
+                      : 'Без захвата') +
+                  ' · ' +
+                  item.released +
+                  '/26'
+                : item.phase === 'splashdown'
+                  ? 'На воде'
+                  : item.phase === 'deployed'
+                    ? 'На орбите'
+                    : 'Неудача'}
             </span>
             <ChevronRight />
           </button>
@@ -545,8 +623,12 @@ export function Menus({ game }: Props) {
           <DialogTitle>
             {menu === 'report'
               ? s && succeeded(s.phase)
-                ? 'Миссия выполнена'
-                : 'Полёт прерван'
+                ? s.starship
+                  ? 'Двойной захват'
+                  : 'Миссия выполнена'
+                : s?.phase === 'partial'
+                  ? 'Частичный успех'
+                  : 'Полёт прерван'
               : menu === 'mission' && s
                 ? 'Задание'
                 : headings[menu]}
@@ -557,6 +639,50 @@ export function Menus({ game }: Props) {
                 <Play />
                 Продолжить
               </button>
+              {tv && (
+                <>
+                  {' '}
+                  <button className="secondary" onClick={() => game.setMenu('mission')}>
+                    Задание
+                  </button>
+                  {game.crew && !s && (
+                    <button className="secondary" onClick={() => game.command('return')}>
+                      Начать спуск с орбиты
+                    </button>
+                  )}
+                  {game.crew && s?.focus !== 'booster' && (
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        game.setMenu(null)
+                        game.command('seat')
+                      }}
+                    >
+                      Сменить место в кабине
+                    </button>
+                  )}
+                  {[-1, 1].map((dir) => (
+                    <button
+                      key={dir}
+                      className="secondary"
+                      onClick={() => {
+                        const pilot = game.view === 'pilot'
+                        const zoom = Math.max(
+                          pilot ? 0.86 : 0.62,
+                          Math.min(
+                            pilot ? 1.32 : game.view === 'map' ? 1.48 : 3.2,
+                            game.look.zoom * (dir > 0 ? 1.2 : 1 / 1.2),
+                          ),
+                        )
+                        game.lookAt(game.look.x, game.look.y, zoom)
+                        game.setMenu(null)
+                      }}
+                    >
+                      {dir > 0 ? 'Приблизить' : 'Отдалить'}
+                    </button>
+                  ))}
+                </>
+              )}
               <button className="secondary" onClick={() => game.setMenu('help')}>
                 Управление
                 <ChevronRight />
@@ -573,6 +699,11 @@ export function Menus({ game }: Props) {
                 Журнал полётов
                 <ChevronRight />
               </button>
+              {tv && !s && (
+                <button className="secondary" id="tv-exit">
+                  Выйти из игры
+                </button>
+              )}
               {s && (
                 <button
                   className="secondary"

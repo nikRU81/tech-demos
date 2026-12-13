@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { clamp, disposeTree, Parts, smooth } from './materials'
+import { cabinBox, clamp, disposeTree, Parts, smooth } from './materials'
 
 const suit = '#faf4f0'
 const gasket = '#202039'
@@ -56,7 +55,7 @@ function astronaut(body: T.Group) {
     parts.add(new T.SphereGeometry(1, 20, 14).scale(w, h, d), c, x, y, z, 'rubber')
   }
   function box(x: number, y: number, z: number, w: number, h: number, d: number, r: number, c: string) {
-    p.add(new RoundedBoxGeometry(w, h, d, 2, r), c, x, y, z, 'rubber')
+    p.add(cabinBox(w, h, d, 2, r), c, x, y, z, 'rubber')
   }
   p.add(new T.TorusGeometry(0.04, 0.012, 8, 18), '#c4cce6', 0, 0.51, 0)
   p.add(new T.CylinderGeometry(0.048, 0.065, 0.044, 16), gasket, 0, 0.485, 0)

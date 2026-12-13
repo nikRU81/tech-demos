@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { tv } from './game/platform'
+import { profiling } from './game/frameBudget'
+import { useLayoutEffect, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lookState, mouseView, wrapYaw } from './game/look'
 import { bindCapture, toggleCapture } from './game/capture'
+import { broadcast } from './broadcast'
 import { Session } from './game/session'
 import { FlightRenderer } from './scene/renderer'
 import { Instruments } from './ui/Instruments'
@@ -21,7 +24,14 @@ function Simulator() {
   const renderer = useRef<FlightRenderer | null>(null)
   const drag = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null)
   useSyncExternalStore(game.subscribe, game.snapshot)
+  useLayoutEffect(() => {
+    if (tv && game.flight?.phase === 'countdown') broadcast(game)
+  })
   useEffect(() => {
+    window.tvReady?.(game)
+  }, [game])
+  useEffect(() => {
+    if (game.sound) game.audio.enable()
     let loop = 0
     const node = canvas.current!
     let stamp = performance.now()
@@ -29,8 +39,14 @@ function Simulator() {
       loop = requestAnimationFrame(frame)
       const delta = clamp((now - stamp) / 1000, 0, 0.2)
       if (delta < 0.012) return
+      if (profiling) {
+        const stats = renderer.current?.budget.sample(game, now - stamp)
+        if (stats) console.info('ORBITA_PERF ' + JSON.stringify(stats))
+      }
       stamp = now
+      window.tvFrame?.(game, delta)
       game.tick(delta)
+      if (tv && game.flight?.phase !== 'countdown') broadcast(game)
       if (
         !game.menu ||
         game.revision !== prev ||
@@ -79,6 +95,7 @@ function Simulator() {
       data-away={game.view === 'pilot' && lookState(game.look) === 2}
       className="game"
       data-view={game.view}
+      data-vehicle={game.id}
       data-stage={game.flight ? 'flight' : 'ready'}
       data-phase={game.flight?.phase}
       data-replay={game.playback}

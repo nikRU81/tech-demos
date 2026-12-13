@@ -7,9 +7,32 @@ import {
   type Dragon,
   type DragonPhase,
 } from './dragon'
+import {
+  ascentPose,
+  cutoff,
+  initStarship,
+  insert,
+  separation,
+  split,
+  starAction,
+  starCommand,
+  starGuide,
+  stepStarship,
+  trackAscent,
+  type StarshipPhase,
+  type StarshipState,
+} from './starship'
 
 // Distances and speeds are display scales on an arcade flight path.
 const missions = {
+  starship: {
+    altitude: 255,
+    speed: 7760,
+    duration: cutoff,
+    turn: 15,
+    ends: [separation / cutoff, 1],
+    fairingAt: 2,
+  },
   falcon: { altitude: 675, speed: 7550, duration: 200, turn: 15, ends: [0.32, 1], fairingAt: 0.41 },
   soyuz: { altitude: 817, speed: 7450, duration: 214, turn: 12, ends: [0.24, 0.65, 1], fairingAt: 0.36 },
   pslv: { altitude: 650, speed: 7580, duration: 222, turn: 17, ends: [0.21, 0.45, 0.71, 1], fairingAt: 0.5 },
@@ -39,7 +62,8 @@ export type Flight = {
   id: VehicleId
   crew: boolean
   expert: boolean
-  phase: 'countdown' | 'ascent' | 'orbit' | 'deployed' | 'failed' | DragonPhase
+  phase: 'countdown' | 'ascent' | 'orbit' | 'deployed' | 'failed' | DragonPhase | StarshipPhase
+  starship: StarshipState | null
   dragon: Dragon | null
   focus: 'ship' | 'booster'
   auto: boolean
@@ -100,6 +124,7 @@ export function createFlight(id: VehicleId, auto = false, options: FlightOptions
     crew,
     expert: !!options.expert,
     phase: 'countdown',
+    starship: id === 'starship' ? initStarship() : null,
     dragon: null,
     focus: 'ship',
     done: false,
@@ -109,8 +134,8 @@ export function createFlight(id: VehicleId, auto = false, options: FlightOptions
     stage: 1,
     stages: mission.ends.length,
     stageReady: false,
-    sideBoosters: id !== 'falcon',
-    fairing: !crew,
+    sideBoosters: id === 'soyuz' || id === 'pslv',
+    fairing: !crew && id !== 'starship',
     angle: 0,
     targetAngle: 0,
     throttle: 0,
@@ -134,10 +159,10 @@ export function createFlight(id: VehicleId, auto = false, options: FlightOptions
     reason: '',
     events: [{ time: startTime, text: 'Обратный отсчёт' }],
     booster: {
-      status: id === 'falcon' ? 'attached' : 'none',
+      status: id === 'falcon' || id === 'starship' ? 'attached' : 'none',
       altitude: 0,
       speed: 0,
-      fuel: id === 'falcon' ? 1 : 0,
+      fuel: id === 'falcon' || id === 'starship' ? 1 : 0,
       throttle: 0,
       targetThrottle: 0,
       offset: 0,
@@ -164,11 +189,11 @@ export function createReturnFlight(auto: boolean, expert: boolean) {
 }
 
 export function succeeded(phase: Flight['phase']) {
-  return phase === 'deployed' || phase === 'splashdown'
+  return phase === 'deployed' || phase === 'splashdown' || phase === 'caught'
 }
 
 function log(s: Flight, text: string) {
-  s.events.push({ time: s.time, text })
+  s.events.push({ time: s.starship?.met ?? s.time, text })
 }
 
 function finishIfReady(s: Flight) {
@@ -185,6 +210,7 @@ export function switchFocus(s: Flight) {
 }
 
 function command(s: Flight) {
+  if (s.starship && s.phase !== 'ascent') return starCommand(s)
   if (s.dragon) return dragonCommand(s)
   if (s.phase === 'orbit') return s.crew ? 'Отделить корабль' : 'Отделить спутник'
   if (s.phase !== 'ascent') return null
@@ -207,6 +233,7 @@ function powerAt(s: Flight) {
 }
 
 function perform(s: Flight) {
+  if (s.starship && s.phase !== 'ascent') return starAction(s)
   if (s.dragon) return actDragon(s)
   s.waiting = 0
   if (s.focus === 'ship') s.stress = 0
@@ -222,7 +249,7 @@ function perform(s: Flight) {
     log(s, 'Обтекатель сброшен')
     return
   }
-  log(s, s.sideBoosters ? 'Боковые блоки отделены' : `Ступень ${s.stage} отделена`)
+  if (!s.starship) log(s, s.sideBoosters ? 'Боковые блоки отделены' : `Ступень ${s.stage} отделена`)
   s.sideBoosters = false
   s.stageReady = false
   s.stage++
@@ -235,7 +262,8 @@ function perform(s: Flight) {
     b.startProgress = s.progress
     b.targetThrottle = b.throttle = 0.14
     b.offset = 0.48
-    log(s, 'Началось возвращение первой ступени')
+    if (s.starship) split(s)
+    else log(s, 'Началось возвращение первой ступени')
   }
 }
 
@@ -267,6 +295,15 @@ export function returnProgress(s: Flight) {
 
 function flyTo(s: Flight, u: number) {
   s.progress = u
+  if (s.starship) {
+    const pose = ascentPose(u)
+    const passedMaxQ = s.starship.met < 58 && pose.met >= 58
+    trackAscent(s, pose.met)
+    if (passedMaxQ) log(s, 'Максимальный скоростной напор')
+    s.altitude = pose.height / 1000
+    s.speed = pose.velocity
+    return
+  }
   const altitude = s.targetAltitude * heightFraction(s.crew, u)
   if (s.altitude < 100 && altitude >= 100) log(s, 'Высота 100 км')
   s.altitude = altitude
@@ -307,7 +344,7 @@ function ascent(s: Flight, controls: Controls) {
     if (s.stageReady || s.phase === 'orbit') {
       const delay = s.waiting / deadline(s)
       if (!auto && delay) score(s, 1 - delay, delay)
-      if (s.stageReady) {
+      if (s.stageReady && !s.starship) {
         s.pace *= 1 - dt * 0.5
         flyTo(s, s.progress + (dt * s.pace) / missions[s.id].duration)
       }
@@ -317,7 +354,7 @@ function ascent(s: Flight, controls: Controls) {
 
   const m = missions[s.id]
   const p = s.progress
-  s.targetAngle = 90 * smooth(0.01, 0.96, p)
+  s.targetAngle = s.starship ? ascentPose(p).attitude : 90 * smooth(0.01, 0.96, p)
   s.targetThrottle = powerAt(s)
   const steering = auto ? clamp((s.targetAngle - s.angle) * 2, -m.turn, m.turn) : m.turn * controls.pitch
   // Time-based gusts keep the same challenges across frame rates and replays.
@@ -366,7 +403,12 @@ function ascent(s: Flight, controls: Controls) {
     return
   }
 
-  const u = Math.min(end, p + (dt * s.pace) / m.duration)
+  const rate = s.starship
+    ? auto
+      ? 1
+      : clamp(1 - 0.3 * Math.abs(powerError) - 0.006 * error, 0.6, 1)
+    : s.pace
+  const u = Math.min(end, p + (dt * rate) / m.duration)
   if (s.expert && u === 1 && issue) return
   flyTo(s, u)
   if (s.id === 'pslv' && s.sideBoosters && u >= 0.1) {
@@ -384,6 +426,7 @@ function ascent(s: Flight, controls: Controls) {
   }
   s.phase = 'orbit'
   s.angle = s.targetAngle = 90
+  if (s.starship) return insert(s)
   log(s, s.crew ? 'Экипаж на орбите' : 'Достигнута целевая орбита')
 }
 
@@ -436,6 +479,7 @@ function returnStage(s: Flight, controls: Controls) {
 function step(s: Flight, controls: Controls) {
   s.time = ++s.ticks / hz
   if (s.phase === 'countdown') {
+    if (s.starship) s.starship.met = s.time
     s.throttle = smooth(-1.5, 0, s.time)
     if (s.time === 0) {
       s.phase = 'ascent'
@@ -443,18 +487,22 @@ function step(s: Flight, controls: Controls) {
     }
     return
   }
-  if (s.phase === 'ascent' || s.phase === 'orbit') ascent(s, controls)
+  if (s.starship) {
+    if (s.phase === 'ascent') ascent(s, controls)
+    stepStarship(s, controls, dt)
+  } else if (s.phase === 'ascent' || s.phase === 'orbit') ascent(s, controls)
   else if (s.dragon && s.phase !== 'failed') {
     const reason = stepDragon(s, controls, dt)
     if (reason) fail(s, reason)
     else if (s.phase === 'splashdown') finishIfReady(s)
   }
   const cabin = s.cabin
-  const heat = s.throttle * 0.006 + 0.002 * s.loadG + (s.dragon?.heat ?? 0) * 0.056
+  const heat = s.throttle * 0.006 + 0.002 * s.loadG + (s.starship?.heat ?? s.dragon?.heat ?? 0) * 0.056
   cabin.temp += (heat - (cabin.temp - 21) * 0.012) * dt
   cabin.pressure +=
     (101.2 + 0.11 * Math.sin(s.time * 0.15) - 0.095 * (s.loadG - 1) - cabin.pressure) * dt * 0.38
   cabin.battery = Math.max(0, cabin.battery - dt * (0.018 + 0.016 * s.throttle + 0.004 * s.loadG))
+  if (s.starship) return
   if (s.booster.status === 'returning') returnStage(s, controls)
   else if (s.focus === 'booster' && s.time - s.booster.touchdown >= 2.5) s.focus = 'ship'
 }
@@ -497,6 +545,10 @@ function landingGuidance(s: Flight) {
 }
 
 export function guidance(s: Flight): Guidance {
+  if (s.starship) {
+    const guide = starGuide(s)
+    if (guide) return guide
+  }
   if (s.focus === 'booster') return landingGuidance(s)
   if (s.phase === 'countdown')
     return hint('Обратный отсчёт', s.crew ? 'Экипаж готов к старту' : 'Старт в конце отсчёта')

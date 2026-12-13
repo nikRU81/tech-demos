@@ -12,8 +12,15 @@ import { enterCockpit } from '../tests/enter-cockpit.mjs'
 const sampleRate = 48000,
   fps = 25,
   trial = process.argv.includes('--trial'),
+  starship = process.argv.includes('--starship'),
   onlyReturn = process.argv.includes('--return')
-const out = trial ? 'proof/trial.mp4' : onlyReturn ? 'proof/dragon.mp4' : 'proof/orbita.mp4'
+const out = starship
+  ? 'proof/starship.mp4'
+  : trial
+    ? 'proof/trial.mp4'
+    : onlyReturn
+      ? 'proof/dragon.mp4'
+      : 'proof/orbita.mp4'
 await mkdir('.local', { recursive: true })
 await mkdir('proof', { recursive: true })
 const browser = await chromium.launch({ channel: 'chromium' })
@@ -25,6 +32,8 @@ page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text().slice(0, 200))
 })
 page.on('requestfailed', (r) => errors.push(r.url().slice(0, 90)))
+const rawVideo = starship ? '.local/starship-frames.mp4' : '.local/frames.mp4'
+const rawAudio = starship ? '.local/starship-sound.pcm' : '.local/sound.pcm'
 const frames = spawn(
   'ffmpeg',
   [
@@ -49,12 +58,12 @@ const frames = spawn(
     '17',
     '-pix_fmt',
     'yuv420p',
-    '.local/frames.mp4',
+    rawVideo,
   ],
   { stdio: ['pipe', 'ignore', 'inherit'] },
 )
 const finished = once(frames, 'close')
-const sound = await open('.local/sound.pcm', 'w')
+const sound = await open(rawAudio, 'w')
 try {
   await page.addInitScript(
     ({ fps, sampleRate }) => {
@@ -146,7 +155,42 @@ try {
   await page.mouse.move(x, y)
   await press('v')
   await hold(0.92)
-  if (onlyReturn) {
+  if (starship) {
+    await press('ArrowLeft p')
+    await hold(1.44)
+    assert.equal(await page.locator('main').getAttribute('data-vehicle'), 'starship')
+    await press('Space t t')
+    await hold(5)
+    await mark('Старбейз')
+    await press('t')
+    await hold(5.6)
+    await press('t t t')
+    await hold(1.4)
+    await mark('разделение')
+    await press('t')
+    await hold(9.52)
+    await press('t t t')
+    await hold(3.8)
+    await mark('захват Super Heavy')
+    await press('t')
+    await hold(6.8)
+    await press('t t t')
+    await hold(2.4)
+    await page.screenshot({ path: 'proof/starship.png' })
+    await press('t')
+    await hold(4.12)
+    await mark('Starlink V3')
+    await hold(7)
+    await mark('вход в атмосферу')
+    await hold(4.4)
+    await press('t t t')
+    await hold(2.8)
+    await press('t t t')
+    await hold(6.6)
+    await mark('захват Starship')
+    assert.equal(await page.locator('main').getAttribute('data-phase'), 'caught')
+    assert.equal(await page.locator('.ss-goals [data-done=true]').count(), 3)
+  } else if (onlyReturn) {
     const box = await page.locator('.from-orbit').boundingBox()
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await hold(2.36)
@@ -243,7 +287,7 @@ try {
       assert.ok(await page.getByText('Экипаж на орбите', { exact: true }).isVisible())
     }
   }
-  if (!trial) {
+  if (!trial && !starship) {
     await press('Space p')
     await hold(3.64)
     await mark('сброс отсека')
@@ -299,7 +343,7 @@ execFileSync(
     'error',
     '-y',
     '-i',
-    '.local/frames.mp4',
+    rawVideo,
     '-f',
     's16le',
     '-ar',
@@ -307,7 +351,7 @@ execFileSync(
     '-ac',
     '2',
     '-i',
-    '.local/sound.pcm',
+    rawAudio,
     '-c:v',
     'copy',
     '-c:a',
