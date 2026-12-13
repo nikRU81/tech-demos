@@ -30,4 +30,4 @@ unzip -p "$BUILD/Metro-TV.apk" assets/Metro.html | cmp "$ROOT/Metro.html" -
 cp "$BUILD/Metro-TV.apk" "$ROOT/Metro-TV.apk"
 "$BT/aapt" dump badging "$ROOT/Metro-TV.apk" |grep -E '^(package|sdkVersion|targetSdkVersion|launchable|leanback|uses-permission|application:)'
 node package-installer.cjs
-(cd "$ROOT/Hyundai-Install" && zip -q -X -FS "$ROOT/Metro-Hyundai-Setup.zip" Metro-TV.apk Install.command Install-Windows.cmd Install.ps1 README.txt)
+(cd "$ROOT/Hyundai-Install" && zip -q -X -FS "$ROOT/Metro-Hyundai-Setup.zip" Metro-TV.apk Hyundai.command Install.command Install-Windows.cmd Install.ps1 README.txt)
