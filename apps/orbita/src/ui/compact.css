@@ -1,0 +1,591 @@
+@media (max-width: 739px), (max-aspect-ratio: 117/100) {
+  .game {
+    --key: 35px;
+    --edge: 14px;
+  }
+  header {
+    padding: 12px var(--edge);
+  }
+  .status {
+    display: none;
+  }
+  .wordmark {
+    font-size: clamp(13px, 3.8vw, 22px);
+    gap: 0.24em;
+  }
+  .utility,
+  .views {
+    gap: 4px;
+  }
+  .display:not(.primary) {
+    display: none;
+  }
+  .game[data-view='pilot'] .primary .quick-mission {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4cqh 0 4.2cqh;
+  }
+  .primary .quick-mission button,
+  .quick-mission label {
+    font-size: min(3.35cqw, 6cqh);
+  }
+  .quick-mission button svg:first-child {
+    color: var(--mint);
+  }
+  .game .primary .launch {
+    height: 19%;
+    font-size: min(4.5cqw, 8cqh);
+  }
+  .primary .select-top,
+  .primary .select-bottom {
+    height: 15%;
+  }
+  .game .primary .launch kbd,
+  .views kbd {
+    display: none;
+  }
+  .primary .rocket-name {
+    gap: 2.5cqh;
+  }
+  .primary .rocket-name h1 {
+    font-size: min(7.7cqw, 13.3cqh);
+  }
+  .primary .rocket-name p {
+    font-size: min(3.7cqw, 6.2cqh);
+  }
+  .primary .choose {
+    padding: 2cqh 0;
+  }
+  .primary .chevron {
+    height: min(12cqw, 19cqh);
+    width: 11cqw;
+  }
+  .primary .difficulty {
+    font-size: min(3.5cqw, 6cqh);
+  }
+  .primary .pilot-mark {
+    font-size: min(3cqw, 5.6cqh);
+  }
+  .game .views,
+  .game .look-hint {
+    bottom: 50%;
+    gap: 5px;
+  }
+  .views button:has(span),
+  .views button.rate,
+  .views button:last-child:has(.lucide-crosshair) {
+    padding: 0 9px;
+  }
+  .look-hint {
+    font-size: 11.5px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .look-hint .mouse {
+    display: none;
+  }
+  .look-hint .move {
+    display: block;
+    width: 13px;
+  }
+  .game .flight-options {
+    bottom: 50%;
+    gap: 5px;
+  }
+  .game .flight-options label,
+  .game .flight-options button.focus {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .game .flight-options .focus kbd {
+    display: none;
+  }
+  .flight-options .landed,
+  .flight-options .focus {
+    position: absolute;
+    bottom: 115%;
+    right: 0;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .game .flight-options .focus {
+    position: absolute !important;
+  }
+  .game .hud-stats {
+    display: flex;
+    position: absolute;
+    z-index: 4;
+    top: 11.3vh;
+    left: var(--edge);
+    right: var(--edge);
+    gap: 6px;
+    justify-content: space-around;
+    text-shadow: 0 1px 3px #000;
+    background: #070e20b3;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .hud-stats span {
+    display: grid;
+    gap: 3px;
+    font-size: 11px;
+    color: #d4e9f8;
+  }
+  .hud-stats b {
+    font: 500 13px var(--mono);
+    color: white;
+  }
+  .game .notice,
+  .game .attention {
+    top: 19%;
+    font-size: 12px;
+    min-width: fit-content;
+    max-width: 95%;
+    padding: 7px 12px;
+    text-align: center;
+  }
+  .game .notice ~ .attention {
+    top: 26%;
+  }
+  .reticle {
+    width: 64vw;
+    top: 32%;
+  }
+  .game .countdown {
+    top: 24%;
+  }
+  .game .map-key {
+    display: none;
+  }
+  .game:not([data-view='pilot']) .primary {
+    width: min(90vw, 450px) !important;
+    left: 50%;
+    height: 28vh !important;
+    bottom: 3vh;
+    transform: translateX(-50%) !important;
+  }
+  .game:not([data-view='pilot']) .views,
+  .game:not([data-view='pilot']) .flight-options {
+    top: auto;
+    bottom: 33vh;
+  }
+  .game:not([data-view='pilot']) .look-hint {
+    display: none;
+  }
+  .game:not([data-view='pilot']) .hud-stats {
+    top: 9vh;
+    right: var(--edge);
+    left: var(--edge);
+    padding: 8px;
+    display: flex;
+    flex-direction: row;
+  }
+  .game:not([data-view='pilot']) .hud-stats b {
+    font-size: 13px;
+  }
+  .game:not([data-view='pilot']) .hud-stats span {
+    font-size: 11px;
+  }
+  .game:not([data-view='pilot']) .views .cam span {
+    display: none;
+  }
+  .game .guidance span {
+    font-size: min(3.6cqw, 6cqh);
+  }
+  .game .guidance b {
+    font-size: min(5.3cqw, 11cqh);
+  }
+  .control-title {
+    font-size: min(3.7cqw, 6cqh);
+  }
+  .game .hold {
+    height: 18cqh;
+  }
+}
+@media (max-width: 560px) {
+  .utility .open-history {
+    display: none;
+  }
+  .game .wordmark img {
+    min-width: 29px;
+  }
+  .game .utility button {
+    width: var(--key);
+  }
+}
+@media (max-width: 365px) {
+  .game {
+    --key: 31px;
+    --edge: 10px;
+  }
+  .game .utility button:has(.lucide-expand) {
+    display: none;
+  }
+  .look-hint {
+    font-size: 10px;
+    padding: 0 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .game {
+    --key: 29px;
+    --edge: 11px;
+  }
+  .wordmark {
+    font-size: 14px;
+  }
+  header {
+    padding: 6px var(--edge);
+  }
+  .status {
+    font-size: 9px;
+  }
+  .game .look-hint {
+    display: none;
+  }
+  .game .views button,
+  .game .flight-options label {
+    font-size: 11px;
+  }
+  .game .views button:has(span),
+  .game .views button.rate {
+    padding: 0 8px;
+  }
+  .screen-cap,
+  .display .label,
+  .select-top .mint,
+  .count,
+  .select-bottom button,
+  .display .mode-toggle,
+  .fuel {
+    font-size: clamp(8px, 2vh, 11px);
+  }
+  .display .label {
+    letter-spacing: 0.03em;
+  }
+  .game .launch kbd,
+  .screen-cap .subtle {
+    display: none;
+  }
+  .rocket-name p {
+    font-size: 9px;
+  }
+  .display .hold {
+    height: 17cqh;
+  }
+  .game .guidance b {
+    font-size: 10cqh;
+  }
+  .game .guidance span {
+    font-size: 7.3cqh;
+  }
+  .flight-options button.focus {
+    padding: 0 7px !important;
+    font-size: 11px !important;
+  }
+  .game .hud-stats {
+    top: 22%;
+    gap: 5px !important;
+  }
+  .game .hud-stats span {
+    font-size: 10px !important;
+  }
+  .game .hud-stats b {
+    font-size: 12px !important;
+  }
+  .game .notice,
+  .game .attention {
+    font-size: 11px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+  .map-key {
+    display: none;
+  }
+}
+.display.auxiliary {
+  display: none;
+}
+[data-module='true'] .auxiliary {
+  display: flex;
+  flex-direction: row;
+  background: #0b1528;
+  border: 3px solid #050915;
+  border-radius: 8px;
+  box-shadow:
+    0 2px 6px #05040dcc,
+    inset 0 0 0 1px #91b2df49;
+}
+.auxiliary button {
+  flex: 1;
+  padding: 1% 2.5%;
+  display: grid;
+  align-content: center;
+  justify-items: flex-start;
+  gap: 8cqh;
+  border-right: 1px solid #ffffff20;
+}
+.auxiliary button:last-child {
+  border: 0;
+}
+.auxiliary .label {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  font-size: min(1.67cqw, 14cqh);
+}
+.auxiliary svg {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--mint);
+}
+.auxiliary b {
+  font: 500 min(2.6cqw, 23cqh) var(--mono);
+  letter-spacing: -0.03em;
+}
+.auxiliary .signal-strip {
+  width: 100%;
+  height: 2px;
+  background: #1c2a43;
+}
+.signal-strip i {
+  display: block;
+  width: 94%;
+  height: 100%;
+  background: #71eddf;
+}
+[data-module='true'] .views,
+[data-module='true'] .flight-options {
+  top: 11.2vh;
+  bottom: auto;
+}
+[data-module='true'] .countdown {
+  top: 11vh;
+  text-align: center;
+}
+[data-module='true'] .countdown span {
+  font-size: min(9vh, 6vw);
+}
+[data-module='true'] .notice,
+[data-module='true'] .attention {
+  top: 17.2vh;
+}
+[data-module='true'] .wordmark {
+  filter: drop-shadow(0 1px 5px #0e0d1d);
+}
+[data-module='true'] .status {
+  color: #c6ffff;
+  text-shadow: 0 1px 5px #000;
+}
+@media (max-width: 739px), (max-aspect-ratio: 117/100) {
+  [data-module='true'] .views,
+  [data-module='true'] .flight-options {
+    top: 24.8vh;
+  }
+  [data-module='true'][data-stage='ready'] .views {
+    top: 12vh;
+  }
+  [data-module='true'] .countdown {
+    top: 17.8vh;
+  }
+  [data-module='true'] .countdown span {
+    font-size: 7vw;
+  }
+  [data-module='true'] .countdown small {
+    display: none;
+  }
+  .views .seat-view span {
+    display: none;
+  }
+  .game[data-module='true'] .auxiliary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .auxiliary button {
+    padding: 1cqh 4cqw;
+    gap: 2cqh;
+  }
+  .auxiliary .label {
+    font-size: clamp(9px, 2.7cqw, 14px);
+  }
+  .auxiliary b {
+    font-size: clamp(13px, 3.8cqw, 20px);
+  }
+  .auxiliary .signal-strip {
+    display: none;
+  }
+  [data-stage='flight'] .views .cam span {
+    display: none;
+  }
+  [data-stage='ready'] .look-hint {
+    font-size: 10px;
+  }
+  [data-module='true'] .flight-options .focus {
+    bottom: 0;
+  }
+}
+@media (max-width: 1120px) and (min-aspect-ratio: 117/100) {
+  .views .seat-view span {
+    display: none;
+  }
+}
+.touch-hint {
+  display: none;
+}
+[data-away='true'] .reticle {
+  display: none;
+}
+.game[data-look='true'] .utility .mouse-control {
+  color: #81ffec;
+}
+.game[data-look='true'][data-view='pilot'] .viewport {
+  cursor: default;
+}
+.views button:has(.lucide-rotate-ccw) {
+  color: var(--mint);
+}
+@media (pointer: coarse), (max-width: 739px), (max-aspect-ratio: 117/100) {
+  .look-hint .desktop-hint,
+  .mouse-control,
+  .utility .mouse-control,
+  .views button:has(.lucide-rotate-ccw) span {
+    display: none;
+  }
+  .touch-hint {
+    display: inline;
+  }
+  .views button:has(.lucide-rotate-ccw) {
+    padding: 0;
+  }
+  .look-hint .mouse {
+    display: none;
+  }
+  .look-hint .move {
+    display: block;
+  }
+}
+[data-away='true'] .look-hint,
+[data-away='true'] .views button:not(:has(.lucide-rotate-ccw)) {
+  display: none;
+}
+[data-away='true'] .views,
+[data-away='true'][data-module='true'] .views {
+  top: auto;
+  bottom: 5vh;
+}
+[data-away='true'] header {
+  background: linear-gradient(to bottom, #090d1ac9, transparent);
+}
+[data-away='true'] .status {
+  color: #fff;
+  text-shadow: 0 1px 5px #000;
+}
+@media (min-width: 740px) and (aspect-ratio>117/100) {
+  [data-view='pilot'] .flight-options .mode-toggle {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 739px), (max-aspect-ratio: 117/100) {
+  .utility .capture-control {
+    display: none;
+  }
+}
+[data-away='true'] .flight-options {
+  display: none;
+}
+.gaze-dot {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  background: #d3fff9;
+  border: 1px solid #163856;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 4px #0e1e3559,
+    0 1px 6px #000b;
+}
+.game[data-captured='true'] .utility .capture-control {
+  color: var(--mint);
+  border-color: #5cecdf;
+}
+.game[data-captured='true'] .views button:has(.lucide-rotate-ccw) {
+  display: none;
+}
+@media (max-width: 739px), (max-aspect-ratio: 117/100) {
+  .cabin-keys {
+    display: none;
+  }
+}
+@media (min-width: 740px) and (aspect-ratio>117/100) {
+  .game[data-lean='true'][data-view='pilot'][data-away='false'] :is(.views, .look-hint, .flight-options) {
+    top: 11.2vh;
+    bottom: auto;
+  }
+}
+.game[data-captured='true'][data-view='pilot'] .views {
+  display: none;
+}
+.game[data-captured='true'][data-view='pilot'] header,
+.game[data-captured='true'][data-view='pilot'] .flight-options {
+  display: none;
+}
+.game[data-captured='true']:has(.targeted) .gaze-dot {
+  background: #75ffde;
+  box-shadow:
+    0 0 0 5px #0f45459c,
+    0 0 0 6px #9affe7,
+    0 0 9px 6px #5effc54d;
+}
+@media (pointer: fine) {
+  .game[data-roof='true'] .views button:has(.lucide-rotate-ccw)::after {
+    content: 'R';
+    font: 500 11px var(--mono);
+    opacity: 0.72;
+  }
+}
+.try-capture {
+  display: none;
+}
+@media (pointer: fine) and (min-width: 740px) and (aspect-ratio>117/100) {
+  .try-capture {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    pointer-events: auto;
+    font-weight: 650;
+    color: var(--mint);
+    padding: 0 12px;
+    border-left: 1px solid #fff3;
+    margin: 0 -12px 0 0.24em;
+    height: 100%;
+  }
+  .try-capture:hover {
+    background: #72f9ea1f;
+  }
+}
+@media (pointer: fine) and (min-width: 740px) and (aspect-ratio>117/100) {
+  .look-hint:has(.try-capture) {
+    pointer-events: auto;
+  }
+  .game[data-away='true'][data-roof='false'] .look-hint:has(.try-capture) {
+    display: flex;
+  }
+  .game[data-away='true'] .look-hint:has(.try-capture) :is(.mouse, .desktop-hint) {
+    display: none;
+  }
+  .game[data-away='true'] .try-capture {
+    margin-left: -12px;
+    border: 0;
+  }
+}
+
+.game[data-edge='true'] .utility .capture-control {
+  color: var(--mint);
+  border-color: #5cecdf;
+}

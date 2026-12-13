@@ -1,0 +1,342 @@
+[data-slot='dialog-overlay'] {
+  background: #0409168c;
+  backdrop-filter: blur(7px);
+}
+.dialog[data-slot='dialog-content'] {
+  padding: clamp(20px, 3vw, 34px);
+  gap: 15px;
+  width: min(520px, calc(100% - 24px));
+  max-width: none;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(148deg, #14233bfa 0, #091322fc 65%, #0d1426fc), #050b15;
+  border: 1px solid #7295b56e;
+  box-shadow:
+    0 12px 140px #010613a6,
+    inset 0 1px 2px #c5eeff2a;
+  border-radius: 17px;
+  font-size: 15px;
+  line-height: 1.45;
+  scrollbar-color: #456083 transparent;
+}
+.dialog[data-slot] [data-slot='dialog-description'] {
+  color: var(--mint);
+  letter-spacing: 0.07em;
+  padding-right: 24px;
+  font: 500 11.5px var(--mono);
+  text-transform: uppercase;
+}
+.dialog[data-slot] [data-slot='dialog-title'] {
+  font: 650 clamp(20px, 2.4vw, 27px) / 1.2 var(--title);
+  letter-spacing: -0.04em;
+  margin: 0 0 4px;
+}
+.dialog[data-slot] [data-slot='dialog-close'] {
+  top: 13px;
+  right: 13px;
+  background: #ffffff0b;
+  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.dialog p:not([class]),
+.fine {
+  color: #b4c6da;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dialog .fine {
+  font-size: 13px;
+}
+.dialog .launch,
+.dialog .secondary,
+.dialog .back,
+.dialog .setting,
+.dialog .mode-toggle,
+.dialog .line,
+.dialog dl > div,
+.history button,
+.check-list button,
+.mission-list button,
+.signals > div,
+.row-actions,
+.report-stats,
+.events > div,
+.seg,
+.help-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dialog .launch {
+  height: 50px;
+  font-size: 16px;
+  justify-content: center;
+}
+.dialog .secondary,
+.check-list button,
+.mission-list button,
+.history button,
+.seg,
+.help-note {
+  background: #1b2b40a6;
+  border: 1px solid var(--border);
+  padding: 11px 15px;
+  border-radius: 8px;
+  text-align: left;
+  justify-content: space-between;
+}
+.dialog .secondary:hover,
+.mission-list button:hover,
+.history button:hover {
+  border-color: var(--mint);
+}
+.dialog svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.dialog .secondary,
+.dialog .setting,
+.dialog .line,
+.dialog .mode-toggle {
+  justify-content: space-between;
+  font-weight: 550;
+}
+.dialog .secondary,
+.dialog .setting,
+.dialog .mode-toggle,
+.check-list button,
+.mission-list button,
+.history button {
+  width: 100%;
+}
+.dialog .setting,
+.dialog .mode-toggle {
+  min-height: 36px;
+  border-bottom: 1px solid var(--border);
+  padding: 2px 0 12px;
+}
+.dialog .back {
+  width: fit-content;
+  padding: 6px 0;
+  color: var(--mint);
+  gap: 6px;
+}
+.dialog .back svg {
+  width: 16px;
+}
+.dialog .line {
+  font-size: 14px;
+}
+.dialog .line b {
+  font-weight: 550;
+}
+.dialog dl > div {
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  padding: 8px 0;
+}
+.dialog dt {
+  min-width: 72px;
+}
+.dialog kbd {
+  font-size: 12px;
+  min-width: 24px;
+}
+.dialog dd,
+.events > div {
+  color: #c6d9e8;
+}
+.dialog .seg {
+  gap: 4px;
+  padding: 4px;
+}
+.dialog .seg button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 5px;
+}
+.dialog .seg button[aria-pressed='true'] {
+  background: #224459;
+  color: var(--mint);
+  box-shadow: 0 0 0 1px #67fbdf55 inset;
+}
+.dialog .help-note {
+  background: #0b283778;
+  border-color: #42f1ee42;
+  color: #c9e6ef;
+  font-size: 13px;
+}
+.dialog .help-note svg,
+.signals svg {
+  color: var(--mint);
+}
+.check-list,
+.mission-list {
+  display: grid;
+  gap: 7px;
+}
+.check-list button span,
+.history small,
+.mission-list small,
+.signals span {
+  color: #a7bacd;
+  font-size: 13px;
+}
+.check-list button b,
+.mission-list button b,
+.history button b {
+  font-weight: 570;
+}
+.check-list button b {
+  margin-right: auto;
+}
+.check-list button:disabled:not(.ok) {
+  opacity: 0.6;
+}
+.check-list button.ok,
+.check-list button.current span {
+  color: var(--mint);
+}
+.check-list button.current {
+  border-color: #5cd9cc;
+  background: #1a4351;
+}
+.history button > span:first-child,
+.mission-list button span {
+  display: grid;
+  gap: 3px;
+  margin-right: auto;
+}
+.mission-list button {
+  padding: 7px 12px 7px 8px;
+}
+.mission-list button[aria-pressed='true'] {
+  background: #15536065;
+  border-color: var(--mint);
+}
+.mission-list button svg {
+  color: var(--mint);
+}
+.mission-list img {
+  width: 82px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.signals {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.signals > div,
+.report-stats span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 7px;
+  background: #040d1bd1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.signals b,
+.report-stats b {
+  grid-column: span 2;
+  color: #fff;
+  font: 500 clamp(16px, 2vw, 21px) var(--mono);
+  letter-spacing: -0.04em;
+}
+.signals svg {
+  width: 16px;
+}
+.report-stats {
+  gap: 6px;
+}
+.report-stats span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #b9d1e4;
+  font-size: 12px;
+  padding: 12px 9px;
+}
+.report-stats b {
+  white-space: nowrap;
+}
+.chart {
+  width: 100%;
+  background: #0003;
+  border-radius: 6px;
+}
+.events {
+  max-height: 25vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.events > div {
+  font-size: 13px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.events time {
+  font: 500 12px var(--mono);
+  color: var(--mint);
+}
+.history .events {
+  padding: 4px 8px;
+}
+.dialog .row-actions {
+  gap: 8px;
+}
+.dialog button:focus-visible {
+  outline-color: var(--mint);
+}
+@media (max-width: 480px) {
+  .dialog[data-slot='dialog-content'] {
+    padding: 22px 16px;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .check-list button {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .check-list button span {
+    font-size: 11px;
+  }
+  .check-list button svg:last-child {
+    display: none;
+  }
+  .dialog .secondary {
+    padding: 10px 12px;
+  }
+  .report-stats span {
+    font-size: 11px;
+  }
+  .history button {
+    padding: 9px;
+    gap: 6px;
+  }
+}
+.sensitivity output {
+  font: 500 12px var(--mono);
+  color: var(--mint);
+}
+.sensitivity small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.sensitivity input {
+  width: min(35%, 140px);
+  accent-color: var(--mint);
+  cursor: pointer;
+}

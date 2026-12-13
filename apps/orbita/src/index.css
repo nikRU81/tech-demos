@@ -1,0 +1,446 @@
+@import 'tailwindcss';
+@source '../src';
+
+:root {
+  font-family: 'Onest Variable', sans-serif;
+  color-scheme: dark;
+  color: #f7fbff;
+  --mono: 'IBM Plex Mono', monospace;
+  --title: 'Unbounded Variable', sans-serif;
+  --mint: #68fff0;
+  --muted: #9bb2c8;
+  --rose: #ff739f;
+  --border: #8dc2ed35;
+  --font-mono: var(--mono);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html,
+body,
+#root,
+.game {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game {
+  height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  --key: clamp(34px, 4.4vh, 58px);
+  --edge: clamp(14px, 2.1vw, 56px);
+}
+button,
+[role='switch'] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s,
+    filter 0.16s;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: default;
+}
+button svg,
+button span {
+  pointer-events: none;
+}
+button svg {
+  flex: none;
+}
+button:hover:enabled {
+  color: var(--mint);
+}
+button:active:enabled {
+  filter: brightness(0.85);
+}
+.viewport,
+.lens {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.viewport {
+  cursor: grab;
+  touch-action: none;
+}
+.viewport:active {
+  cursor: grabbing;
+}
+.lens {
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 40%, #03041438 95%),
+    linear-gradient(to bottom, #01061945, transparent 12%, transparent 88%, #01030a40);
+}
+.game:not([data-view='pilot']) .lens {
+  background: linear-gradient(to bottom, #0d0b1ebd, transparent 22%, transparent 58%, #070915ab 96%);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: clamp(10px, 1.5vh, 26px) var(--edge);
+  z-index: 6;
+  pointer-events: none;
+}
+header > * {
+  pointer-events: auto;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font: 900 italic clamp(18px, 1.52vw, 36px) / 1 var(--title);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  filter: drop-shadow(0 2px 6px #050512b8);
+}
+.wordmark img {
+  width: 2.08em;
+}
+.wordmark span {
+  background: linear-gradient(#fff 38%, #ffb8ca 93%);
+  color: transparent;
+  background-clip: text;
+  transform: skewX(-11deg);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 clamp(11px, 0.88vw, 18px) var(--mono);
+  letter-spacing: 0.095em;
+  color: var(--mint);
+  text-shadow: 0 0 9px #35d4f16e;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.led {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  color: var(--mint);
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+  flex: none;
+}
+.led.pink {
+  color: var(--rose);
+}
+.led.amber {
+  color: #ffb868;
+}
+.map-key [data-selected='true'] {
+  font-weight: 750;
+  color: white;
+}
+.map-key [data-selected='false'] {
+  color: #b1bfce;
+}
+.utility,
+.views,
+.flight-options,
+.map-key,
+.replay {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 5;
+}
+.utility button,
+.views button,
+.flight-options button:not([role='switch']),
+.flight-options label,
+.map-key,
+.replay,
+.look-hint {
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.64em;
+  background: linear-gradient(180deg, #1b2036c9, #0c1022d9);
+  backdrop-filter: blur(11px);
+  border: 1px solid #d6e0ff36;
+  border-radius: 8px;
+  min-width: var(--key);
+  height: var(--key);
+  font-size: clamp(12px, 0.97vw, 19px);
+  box-shadow:
+    0 3px 12px #02061c23,
+    inset 0 0 1px #fff3;
+}
+.utility svg,
+.views svg,
+.flight-options svg,
+.look-hint svg {
+  width: calc(0.48 * var(--key));
+  height: auto;
+  stroke-width: 1.75;
+}
+.utility button:hover,
+.views button:hover,
+.utility button.on,
+.views button.on {
+  background: #102e41dc;
+  border-color: #78feef99;
+  color: var(--mint);
+}
+.views,
+.look-hint {
+  position: absolute;
+  bottom: calc(100% - 51.8vh);
+  left: var(--edge);
+}
+.views button:has(span),
+.views button.rate,
+.flight-options button.focus,
+.flight-options label,
+.views button:last-child:has(.lucide-crosshair) {
+  padding: 0 13px;
+}
+.look-hint {
+  right: var(--edge);
+  left: auto;
+  color: #f1f5ff;
+  padding: 0 13px;
+  background: #0b0c1e8c;
+  border-color: #fff2;
+  pointer-events: none;
+}
+.look-hint .move {
+  display: none;
+}
+.game:not([data-view='pilot']) :is(.views, .look-hint) {
+  bottom: auto;
+  top: 11.5vh;
+}
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7em;
+  height: 1.8em;
+  padding: 0 0.4em;
+  border-radius: 4px;
+  border: 1px solid #d3ddff56;
+  font: 500 0.84em var(--mono);
+  background: #d7e8ff0b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.mint {
+  color: var(--mint);
+}
+.coral,
+.warning,
+.caution {
+  color: var(--rose);
+}
+.subtle {
+  color: #b9c9d6;
+}
+.map-key {
+  position: absolute;
+  top: 11.5vh;
+  right: var(--edge);
+  padding: 0 14px;
+  gap: 1.1em;
+}
+.map-key span {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+[data-view='map'] .look-hint {
+  display: none;
+}
+.hud-stats {
+  display: none;
+  pointer-events: none;
+}
+.game:not([data-view='pilot']) .hud-stats {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  top: 25%;
+  left: var(--edge);
+  text-shadow: 0 2px 8px #000;
+  background: linear-gradient(90deg, #010717a1, transparent);
+  padding: 0.7rem;
+  z-index: 2;
+}
+.hud-stats span {
+  display: flex;
+  flex-direction: column;
+  color: #d4e9f8;
+  font-size: 13px;
+  font-weight: 550;
+}
+.hud-stats b {
+  font: 500 clamp(15px, 1.4vw, 27px) var(--mono);
+  color: #fff;
+}
+.notice,
+.attention,
+.countdown {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.notice,
+.attention {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  font-size: clamp(13px, 1.1vw, 24px);
+  top: 13%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #edffff;
+  background: #071022dc;
+  padding: 10px 16px;
+}
+.attention {
+  top: 21%;
+  color: #fff0d3;
+  background: #821e34ed;
+  border-color: #ffa5a1;
+}
+.countdown {
+  display: grid;
+  place-items: center;
+  top: 20%;
+  font-family: var(--mono);
+  text-shadow: 0 3px 18px #24102a88;
+}
+.countdown small {
+  font-size: clamp(11px, 1vw, 20px);
+  letter-spacing: 0.19em;
+}
+.countdown > span {
+  font: 750 clamp(60px, 10vh, 142px) / 1.15 var(--title);
+  animation: pulse 0.34s cubic-bezier(0.15, 0.55, 0.44, 1);
+}
+@keyframes pulse {
+  from {
+    transform: scale(1.09);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.reticle {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 32%;
+  transform: translate(-50%, -50%);
+  width: min(44vw, 70vh);
+  stroke: white;
+  fill: none;
+  stroke-width: 1.25;
+  filter: drop-shadow(0 1px 3px #162349b3);
+  pointer-events: none;
+}
+.flight-options {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(100% - 51.8vh);
+  flex-direction: row-reverse;
+}
+.flight-options .focus {
+  border-color: var(--mint) !important;
+  color: var(--mint);
+}
+.landed {
+  background: #00131ed9;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  padding: 8px 13px;
+  border-radius: 6px;
+  color: var(--mint);
+}
+.landed.caution {
+  color: var(--rose);
+}
+.game:not([data-view='pilot']) .flight-options {
+  bottom: 3vh;
+}
+.replay {
+  position: absolute;
+  bottom: 2.2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 1em;
+  gap: 1em;
+  width: min(670px, 85vw);
+  height: 45px;
+}
+.replay button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+.replay svg {
+  width: 16px;
+}
+.replay input {
+  accent-color: var(--mint);
+  width: 100%;
+  min-width: 0;
+}
+.render-error {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  background: #111426;
+  display: grid;
+  place-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 30px;
+}
+.render-error button {
+  color: var(--mint);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
