@@ -24,6 +24,13 @@
       "url": "https://x.com/MTSlive/status/2123940238397788515",
       "date": "2026-12-04",
       "slug": "supplier-quote-compare"
+    },
+    {
+      "id": "2133641420732801194",
+      "title": "Claude can now create, modify, and query geometry inside Autodesk Fusion through MCP",
+      "url": "https://x.com/adskFusion/status/2133641420732801194",
+      "date": "2026-12-17",
+      "slug": "fusion-mcp-change-impact"
     }
   ],
   "skipped": []
