@@ -44,11 +44,11 @@ export function getVendorDeferralForbidRule(
 ): TreasuryRule | null {
   const active = getActiveRules(rules).filter((r) => r.kind === 'vendor_deferral')
   const matching = active.filter(
-    (r) =>
-      String(r.params.vendor ?? '').toLowerCase() === vendor.toLowerCase() &&
-      r.params.forbidden === true,
+    (r) => String(r.params.vendor ?? '').toLowerCase() === vendor.toLowerCase(),
   )
-  return matching.at(-1) ?? null
+  const latest = matching.at(-1)
+  if (!latest || latest.params.forbidden !== true) return null
+  return latest
 }
 
 export function getActiveEnergyGapDeferRule(rules: TreasuryRule[]): TreasuryRule | null {

@@ -6,6 +6,71 @@ function parseMlnRub(text: string): number | null {
   return Math.round(Number(m[1].replace(',', '.')) * 1_000_000)
 }
 
+export function textOutsideQuoted(text: string): string {
+  return text.replace(/«[^»]*»/g, ' ')
+}
+
+const WORD_NUMBERS: Record<string, number> = {
+  одна: 1,
+  одну: 1,
+  один: 1,
+  две: 2,
+  два: 2,
+  три: 3,
+  четыре: 4,
+}
+
+function parseNumberToken(raw: string): number | null {
+  const token = raw.trim().toLowerCase()
+  if (token in WORD_NUMBERS) return WORD_NUMBERS[token]
+  const n = Number(raw.replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+/** Shared duration parser for vendor and energy deferral labels. Returns null when no duration is stated. */
+export function parseDeferralDurationDays(text: string): number | null {
+  const lower = text.toLowerCase()
+
+  const combo = lower.match(
+    /(\d+[,.]?\d*|одна|одну|один|две|два|три|четыре)\s*недел[а-яё]*\s+и\s+(\d+[,.]?\d*)\s*дн[а-яё]*/,
+  )
+  if (combo) {
+    const weeks = parseNumberToken(combo[1])
+    const days = parseNumberToken(combo[2])
+    if (weeks != null && days != null) return weeks * 7 + days
+  }
+
+  if (/(?:^|\s)на\s+неделю(?:\s|$|[,.])/i.test(text)) return 7
+
+  const wordWeeks = lower.match(/(одна|одну|один|две|два|три|четыре)\s+недел/)
+  if (wordWeeks) {
+    const w = parseNumberToken(wordWeeks[1])
+    if (w != null) return w * 7
+  }
+
+  let m = lower.match(/до\s*(\d+[,.]?\d*)\s*(?:дн(?:ей|я|\.)?)/)
+  if (m) return parseNumberToken(m[1])
+
+  m = lower.match(/(\d+[,.]?\d*)\s*дн\.?/)
+  if (m && /отсроч/i.test(text)) return parseNumberToken(m[1])
+
+  m = lower.match(/до\s*(\d+[,.]?\d*|одна|одну|один|две|два|три|четыре)\s*недел[а-яё]*/)
+  if (m) {
+    const w = parseNumberToken(m[1])
+    if (w != null) return w * 7
+  }
+
+  m = lower.match(/(\d+[,.]?\d*)\s*недел[а-яё]*/)
+  if (m && /отсроч/i.test(text)) {
+    const w = parseNumberToken(m[1])
+    if (w != null) return w * 7
+  }
+
+  if (/до\s*1\s*недел/i.test(text)) return 7
+
+  return null
+}
+
 function isDeferralNegated(text: string): boolean {
   const t = text.toLowerCase()
   if (/не\s+сдвигать/i.test(t)) return true
@@ -17,36 +82,52 @@ function isDeferralNegated(text: string): boolean {
   return false
 }
 
-function parseDeferralDays(text: string): number | null {
-  let m = text.match(/до\s*(\d+)\s*(?:дн(?:ей|я|\.)?)/i)
-  if (m) return Number(m[1])
-  m = text.match(/(\d+)\s*дн\.?/i)
-  if (m && /отсроч/i.test(text)) return Number(m[1])
-  m = text.match(/до\s*(\d+)\s*недел/i)
-  if (m) return Number(m[1]) * 7
-  m = text.match(/(\d+)\s*недел/i)
-  if (m && /отсроч/i.test(text)) return Number(m[1]) * 7
-  if (/до\s*1\s*недел/i.test(text)) return 7
-  return null
-}
-
 function energyGapParams(text: string): { maxDays: number; maxWeekShift: number } {
-  const parsedDays = parseDeferralDays(text)
-  const maxDays = parsedDays ?? 14
+  const parsedDays = parseDeferralDurationDays(text)
+  if (parsedDays == null) return { maxDays: 14, maxWeekShift: 2 }
+  if (parsedDays <= 0) return { maxDays: 0, maxWeekShift: 0 }
+  const maxDays = parsedDays
   const maxWeekShift = Math.max(1, Math.ceil(maxDays / 7))
   return { maxDays, maxWeekShift }
 }
 
-function hasCustomReviewTarget(text: string, vendorQuote: string | undefined): boolean {
+function hasCustomReviewTarget(outsideText: string, vendorQuote: string | undefined): boolean {
   if (vendorQuote) return true
-  if (/энерг/i.test(text)) return true
-  if (/завод|металлург|редуктор|компрессор|севермаш/i.test(text)) return true
-  if (/поставщик/i.test(text) && vendorQuote) return true
+  if (/энерг/i.test(outsideText)) return true
   return false
+}
+
+function vendorDeferralRule(
+  id: string,
+  label: string,
+  vendor: string,
+  negated: boolean,
+  durationText: string,
+  explicitDays: string | undefined,
+): TreasuryRule {
+  if (negated) {
+    return {
+      id,
+      label,
+      active: true,
+      kind: 'vendor_deferral',
+      params: { vendor, days: 0, forbidden: true },
+    }
+  }
+  let days = explicitDays != null ? Number(explicitDays) : parseDeferralDurationDays(durationText)
+  if (days == null) days = 30
+  return {
+    id,
+    label,
+    active: true,
+    kind: 'vendor_deferral',
+    params: { vendor, days },
+  }
 }
 
 export function ruleFromCustomLabel(id: string, label: string): TreasuryRule {
   const normalized = label.trim()
+  const outside = textOutsideQuoted(normalized)
 
   const bufferAmt = /неснижаем/i.test(normalized) ? parseMlnRub(normalized) : null
   if (bufferAmt != null) {
@@ -86,7 +167,37 @@ export function ruleFromCustomLabel(id: string, label: string): TreasuryRule {
   const negated = isDeferralNegated(normalized)
   const vendorQuoted = normalized.match(/«([^»]+)»/)
 
-  if (/энерг/i.test(normalized) && /разрыв|отсроч/i.test(normalized)) {
+  const vendorDefer = normalized.match(/отсрочк.*?«([^»]+)»(?:.*?(\d+[,.]?\d*)\s*дн)?/i)
+  if (vendorDefer) {
+    return vendorDeferralRule(
+      id,
+      normalized,
+      vendorDefer[1],
+      negated,
+      normalized,
+      vendorDefer[2]?.replace(',', '.'),
+    )
+  }
+
+  const vendorDeferAlt = normalized.match(
+    /поставщик[уа]?\s+«([^»]+)».*?(?:отсроч|(\d+[,.]?\d*)\s*дн)/i,
+  )
+  if (vendorDeferAlt) {
+    return vendorDeferralRule(
+      id,
+      normalized,
+      vendorDeferAlt[1],
+      negated,
+      normalized,
+      vendorDeferAlt[2]?.replace(',', '.'),
+    )
+  }
+
+  if (negated && vendorQuoted) {
+    return vendorDeferralRule(id, normalized, vendorQuoted[1], true, normalized, undefined)
+  }
+
+  if (/энерг/i.test(outside) && /разрыв|отсроч/i.test(normalized)) {
     if (negated) {
       return {
         id,
@@ -105,64 +216,8 @@ export function ruleFromCustomLabel(id: string, label: string): TreasuryRule {
     }
   }
 
-  const vendorDefer = normalized.match(/отсрочк.*?«([^»]+)»(?:.*?(\d+)\s*дн)?/i)
-  if (vendorDefer) {
-    if (negated) {
-      return {
-        id,
-        label: normalized,
-        active: true,
-        kind: 'vendor_deferral',
-        params: { vendor: vendorDefer[1], days: 0, forbidden: true },
-      }
-    }
-    const days = vendorDefer[2] ? Number(vendorDefer[2]) : parseDeferralDays(normalized) ?? 30
-    return {
-      id,
-      label: normalized,
-      active: true,
-      kind: 'vendor_deferral',
-      params: { vendor: vendorDefer[1], days },
-    }
-  }
-
-  const vendorDeferAlt = normalized.match(
-    /поставщик[уа]?\s+«([^»]+)».*?(?:отсроч|(\d+)\s*дн)/i,
-  )
-  if (vendorDeferAlt) {
-    if (negated) {
-      return {
-        id,
-        label: normalized,
-        active: true,
-        kind: 'vendor_deferral',
-        params: { vendor: vendorDeferAlt[1], days: 0, forbidden: true },
-      }
-    }
-    const days = vendorDeferAlt[2]
-      ? Number(vendorDeferAlt[2])
-      : (parseDeferralDays(normalized) ?? 30)
-    return {
-      id,
-      label: normalized,
-      active: true,
-      kind: 'vendor_deferral',
-      params: { vendor: vendorDeferAlt[1], days },
-    }
-  }
-
-  if (negated && vendorQuoted) {
-    return {
-      id,
-      label: normalized,
-      active: true,
-      kind: 'vendor_deferral',
-      params: { vendor: vendorQuoted[1], days: 0, forbidden: true },
-    }
-  }
-
   const vendorQuote = vendorQuoted
-  if (hasCustomReviewTarget(normalized, vendorQuote?.[1])) {
+  if (hasCustomReviewTarget(outside, vendorQuote?.[1])) {
     return {
       id,
       label: normalized,
@@ -170,7 +225,7 @@ export function ruleFromCustomLabel(id: string, label: string): TreasuryRule {
       kind: 'custom_review',
       params: {
         vendor: vendorQuote?.[1] ?? '',
-        category: /энерг/i.test(normalized) ? 'энерг' : '',
+        category: /энерг/i.test(outside) ? 'энерг' : '',
         enforceReview: true,
       },
     }
