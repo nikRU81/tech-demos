@@ -1,40 +1,44 @@
-import type { TreasuryRule } from '@/domain/types'
+import type { RuleKind, TreasuryRule } from '@/domain/types'
 
 export function getActiveRules(rules: TreasuryRule[]): TreasuryRule[] {
   return rules.filter((r) => r.active)
 }
 
+function lastActiveRuleOfKind(rules: TreasuryRule[], kind: RuleKind): TreasuryRule | null {
+  const active = getActiveRules(rules).filter((r) => r.kind === kind)
+  return active.at(-1) ?? null
+}
+
 export function getMinCashBufferRub(rules: TreasuryRule[]): number | null {
-  const hit = getActiveRules(rules).find((r) => r.kind === 'min_cash_buffer')
+  const hit = lastActiveRuleOfKind(rules, 'min_cash_buffer')
   if (!hit) return null
   return Number(hit.params.amountRub)
 }
 
 export function getMaxSinglePaymentRub(rules: TreasuryRule[]): number | null {
-  const hit = getActiveRules(rules).find((r) => r.kind === 'max_single_payment')
+  const hit = lastActiveRuleOfKind(rules, 'max_single_payment')
   if (!hit) return null
   return Number(hit.params.amountRub)
 }
 
 export function getActDiscrepancyMaxPct(rules: TreasuryRule[]): number | null {
-  const hit = getActiveRules(rules).find((r) => r.kind === 'act_discrepancy_block')
+  const hit = lastActiveRuleOfKind(rules, 'act_discrepancy_block')
   if (!hit) return null
   return Number(hit.params.maxPct)
 }
 
 export function getVendorDeferralDays(rules: TreasuryRule[], vendor: string): number | null {
   const active = getActiveRules(rules).filter((r) => r.kind === 'vendor_deferral')
-  for (const rule of active) {
-    const v = String(rule.params.vendor ?? '')
-    if (v.toLowerCase() === vendor.toLowerCase()) {
-      return Number(rule.params.days)
-    }
-  }
-  return null
+  const matching = active.filter(
+    (r) => String(r.params.vendor ?? '').toLowerCase() === vendor.toLowerCase(),
+  )
+  const hit = matching.at(-1)
+  if (!hit) return null
+  return Number(hit.params.days)
 }
 
 export function getEnergyGapDeferWeeks(rules: TreasuryRule[]): number | null {
-  const hit = getActiveRules(rules).find((r) => r.kind === 'energy_gap_defer')
+  const hit = lastActiveRuleOfKind(rules, 'energy_gap_defer')
   if (!hit) return null
   return Number(hit.params.maxWeekShift ?? 2)
 }

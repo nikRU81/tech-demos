@@ -33,37 +33,41 @@ export default function App() {
         </p>
       </header>
 
-      <main className="mx-auto grid max-w-[1600px] gap-4 p-4 lg:grid-cols-12">
-        <section className="space-y-4 lg:col-span-12">
-          <AgentStatusRow evaluations={state.evaluations} />
-        </section>
+      <main className="mx-auto flex w-full max-w-[1920px] min-w-0 flex-col gap-4 p-4">
+        <AgentStatusRow evaluations={state.evaluations} />
 
-        <section className="lg:col-span-4">
-          <PolicyMemoryPanel
-            rules={state.rules}
-            onToggle={(id) => dispatch({ type: 'toggle_rule', ruleId: id })}
-            onAdd={(rule) => dispatch({ type: 'add_rule', rule })}
-          />
-          <Card className="mt-4">
-            <CardHeader>
-              <CardTitle>Журнал решений</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-48 px-4 pb-4">
-                <ul className="space-y-2 text-xs">
-                  {state.auditLog.map((entry) => (
-                    <li key={entry.id} className="border-b border-border/60 pb-2">
-                      <span className="text-muted-foreground">{entry.at}</span>
-                      <p>{entry.message}</p>
-                    </li>
-                  ))}
-                </ul>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </section>
+        <div className="grid min-w-0 gap-4 lg:grid-cols-12">
+          <section className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+            <PolicyMemoryPanel
+              rules={state.rules}
+              onToggle={(id) => dispatch({ type: 'toggle_rule', ruleId: id })}
+              onAdd={(rule) => dispatch({ type: 'add_rule', rule })}
+            />
+            <Card>
+              <CardHeader>
+                <CardTitle>Журнал решений</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <ScrollArea className="h-40 px-4 pb-4">
+                  <ul className="space-y-2 text-xs">
+                    {state.auditLog.map((entry) => (
+                      <li key={entry.id} className="border-b border-border/60 pb-2">
+                        <span className="text-muted-foreground">{entry.at}</span>
+                        <p>{entry.message}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </section>
 
-        <section className="lg:col-span-4">
+          <section className="min-w-0 lg:col-span-8">
+            <CashFlowChart forecast={state.forecast} />
+          </section>
+        </div>
+
+        <section className="min-w-0 w-full" data-testid="payment-queue-section">
           <PaymentQueue
             payments={state.payments}
             evaluations={state.evaluations}
@@ -82,10 +86,6 @@ export default function App() {
               )
             }
           />
-        </section>
-
-        <section className="lg:col-span-4">
-          <CashFlowChart forecast={state.forecast} />
         </section>
       </main>
 

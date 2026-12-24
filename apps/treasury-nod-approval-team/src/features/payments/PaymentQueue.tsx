@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { PLANT_LABELS, GROUP_TITLE } from '@/domain/plants'
+import { GROUP_TITLE, PLANT_LABELS, PLANT_SHORT } from '@/domain/plants'
 import type { PaymentEvaluation, PaymentState, PlantId } from '@/domain/types'
 import { formatRub } from '@/lib/utils'
 import { cn } from '@/lib/utils'
@@ -63,7 +63,7 @@ export function PaymentQueue({
       : payments.filter((p) => p.invoice.plantId === plantFilter)
 
   return (
-    <Card className="flex h-full flex-col">
+    <Card className="flex min-w-0 flex-col" data-testid="payment-queue-card">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <div>
           <CardTitle>Очередь платежей на согласовании</CardTitle>
@@ -86,16 +86,17 @@ export function PaymentQueue({
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="flex-1 overflow-auto p-0">
-        <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-muted/80 text-left text-xs text-muted-foreground">
+      <CardContent className="max-h-[520px] overflow-y-auto overflow-x-hidden p-0">
+        <div className="min-w-0" data-testid="payment-queue-table-wrap">
+          <table className="w-full table-fixed text-sm">
+          <thead className="sticky top-0 z-10 bg-muted/95 text-left text-xs text-muted-foreground">
             <tr>
-              <th className="px-3 py-2 font-medium">Счёт / поставщик</th>
-              <th className="px-3 py-2 font-medium">Завод</th>
-              <th className="px-3 py-2 font-medium">Сумма</th>
-              <th className="px-3 py-2 font-medium">Неделя</th>
-              <th className="px-3 py-2 font-medium">Статус</th>
-              <th className="px-3 py-2 font-medium">Действия</th>
+              <th className="w-[22%] px-2 py-2 font-medium">Счёт / поставщик</th>
+              <th className="w-[10%] px-2 py-2 font-medium">Завод</th>
+              <th className="w-[14%] px-2 py-2 font-medium">Сумма</th>
+              <th className="w-[7%] px-2 py-2 font-medium">Неделя</th>
+              <th className="w-[11%] px-2 py-2 font-medium">Статус</th>
+              <th className="w-[36%] px-2 py-2 font-medium">Действия</th>
             </tr>
           </thead>
           <tbody>
@@ -112,18 +113,23 @@ export function PaymentQueue({
                   )}
                   onClick={() => onSelect(p.invoice.id)}
                 >
-                  <td className="px-3 py-2">
-                    <p className="font-medium">{p.invoice.invoiceNumber}</p>
-                    <p className="text-xs text-muted-foreground">{p.invoice.vendor}</p>
+                  <td className="px-2 py-2">
+                    <p className="truncate font-medium">{p.invoice.invoiceNumber}</p>
+                    <p className="truncate text-xs text-muted-foreground">{p.invoice.vendor}</p>
                   </td>
-                  <td className="px-3 py-2 text-xs">{PLANT_LABELS[p.invoice.plantId]}</td>
-                  <td className="tabular-money px-3 py-2 font-medium">
+                  <td
+                    className="truncate px-2 py-2 text-xs"
+                    title={PLANT_LABELS[p.invoice.plantId]}
+                  >
+                    {PLANT_SHORT[p.invoice.plantId]}
+                  </td>
+                  <td className="tabular-money truncate px-2 py-2 text-xs font-medium">
                     {formatRub(p.invoice.amountRub)}
                   </td>
-                  <td className="px-3 py-2 text-xs">Н{week}</td>
-                  <td className="px-3 py-2">{statusBadge(p, ev)}</td>
-                  <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex flex-wrap gap-1">
+                  <td className="px-2 py-2 text-xs">Н{week}</td>
+                  <td className="px-2 py-2">{statusBadge(p, ev)}</td>
+                  <td className="px-2 py-2" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-wrap items-center gap-1">
                       <Button
                         size="sm"
                         type="button"
@@ -138,7 +144,7 @@ export function PaymentQueue({
                       <Select
                         onValueChange={(w) => onShift(p.invoice.id, Number(w))}
                       >
-                        <SelectTrigger className="h-8 w-[88px]">
+                        <SelectTrigger className="h-8 w-[76px] shrink-0 px-2 text-xs">
                           <SelectValue placeholder="Неделя" />
                         </SelectTrigger>
                         <SelectContent>
@@ -156,6 +162,7 @@ export function PaymentQueue({
             })}
           </tbody>
         </table>
+        </div>
       </CardContent>
     </Card>
   )
