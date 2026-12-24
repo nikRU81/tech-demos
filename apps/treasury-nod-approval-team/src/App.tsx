@@ -63,7 +63,7 @@ export default function App() {
           </Card>
         </section>
 
-        <section className="lg:col-span-5">
+        <section className="lg:col-span-4">
           <PaymentQueue
             payments={state.payments}
             evaluations={state.evaluations}
@@ -78,13 +78,13 @@ export default function App() {
             onExport={() =>
               downloadCsv(
                 'severmash-approved-payments.csv',
-                exportApprovedPaymentsCsv(state.payments),
+                exportApprovedPaymentsCsv(state.payments, state.rules),
               )
             }
           />
         </section>
 
-        <section className="lg:col-span-3">
+        <section className="lg:col-span-4">
           <CashFlowChart forecast={state.forecast} />
         </section>
       </main>

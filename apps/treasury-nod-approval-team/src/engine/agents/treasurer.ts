@@ -1,5 +1,10 @@
 import type { AgentResult, PaymentEvaluation, PaymentState, TreasuryRule } from '@/domain/types'
-import { getActiveRules, getMaxSinglePaymentRub } from '../rules'
+import {
+  getActiveRules,
+  getCustomReviewRules,
+  getMaxSinglePaymentRub,
+  ruleAppliesToPayment,
+} from '../rules'
 
 function worst(a: 'pass' | 'warn' | 'block', b: 'pass' | 'warn' | 'block') {
   const rank = { pass: 0, warn: 1, block: 2 }
@@ -24,20 +29,34 @@ export function runTreasurerAgent(
   })
 
   for (const rule of getActiveRules(rules)) {
-    appliedRuleIds.push(rule.id)
-    if (rule.kind === 'max_single_payment' && inv.amountRub > Number(rule.params.amountRub)) {
-      steps.push({
-        id: 'max-pay',
-        label: 'Порог единичного платежа',
-        detail: `Сумма ${formatMoney(inv.amountRub)} выше лимита ${formatMoney(Number(rule.params.amountRub))}`,
-        outcome: 'warn',
-      })
-      verdict = worst(verdict, 'warn')
+    if (rule.kind === 'max_single_payment') {
+      appliedRuleIds.push(rule.id)
+      if (inv.amountRub > Number(rule.params.amountRub)) {
+        steps.push({
+          id: 'max-pay',
+          label: 'Порог единичного платежа',
+          detail: `Сумма ${formatMoney(inv.amountRub)} выше лимита ${formatMoney(Number(rule.params.amountRub))}`,
+          outcome: 'warn',
+        })
+        verdict = worst(verdict, 'warn')
+      }
     }
   }
 
+  for (const rule of getCustomReviewRules(rules)) {
+    if (!ruleAppliesToPayment(rule, inv.vendor, inv.category)) continue
+    appliedRuleIds.push(rule.id)
+    steps.push({
+      id: `treasury-custom-${rule.id}`,
+      label: 'Память правил — доп. согласование',
+      detail: rule.label,
+      outcome: 'warn',
+    })
+    verdict = worst(verdict, 'warn')
+  }
+
   const maxPay = getMaxSinglePaymentRub(rules)
-  if (inv.amountRub > maxPay && !steps.some((s) => s.id === 'max-pay')) {
+  if (maxPay != null && inv.amountRub > maxPay && !steps.some((s) => s.id === 'max-pay')) {
     steps.push({
       id: 'max-pay',
       label: 'Порог единичного платежа',

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import type { TreasuryRule } from '@/domain/types'
+import { ruleFromCustomLabel } from '@/engine/customRuleParser'
 import { makeQuickRule } from '@/state/treasuryReducer'
 
 interface Props {
@@ -49,13 +50,7 @@ export function PolicyMemoryPanel({ rules, onToggle, onAdd }: Props) {
             e.preventDefault()
             const label = customLabel.trim()
             if (!label) return
-            onAdd({
-              id: `rule-custom-${Date.now()}`,
-              label,
-              active: true,
-              kind: 'custom_note',
-              params: {},
-            })
+            onAdd(ruleFromCustomLabel(`rule-custom-${Date.now()}`, label))
             setCustomLabel('')
           }}
         >

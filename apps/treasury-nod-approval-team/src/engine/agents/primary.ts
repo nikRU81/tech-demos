@@ -1,14 +1,27 @@
-import { BUDGET_LIMITS_RUB } from '@/domain/seed'
 import type { AgentResult, PaymentInvoice, PaymentState, TreasuryRule } from '@/domain/types'
 import {
   getActDiscrepancyMaxPct,
   getActiveRules,
+  getCustomReviewRules,
   ruleAppliesToPayment,
 } from '../rules'
 
 function worst(a: 'pass' | 'warn' | 'block', b: 'pass' | 'warn' | 'block') {
   const rank = { pass: 0, warn: 1, block: 2 }
   return rank[a] >= rank[b] ? a : b
+}
+
+function competingDuplicateCandidates(
+  allPayments: PaymentState[],
+  inv: PaymentInvoice,
+): PaymentState[] {
+  return allPayments.filter(
+    (p) =>
+      p.invoice.id !== inv.id &&
+      p.decision !== 'hold' &&
+      p.invoice.invoiceNumber === inv.invoiceNumber &&
+      p.invoice.vendor === inv.vendor,
+  )
 }
 
 export function runPrimaryAgent(
@@ -21,27 +34,31 @@ export function runPrimaryAgent(
   const appliedRuleIds: string[] = []
   let verdict: 'pass' | 'warn' | 'block' = 'pass'
 
-  const dup = allPayments.filter(
-    (p) =>
-      p.invoice.id !== inv.id &&
-      p.invoice.invoiceNumber === inv.invoiceNumber &&
-      p.invoice.vendor === inv.vendor,
-  )
-  if (dup.length > 0) {
+  if (payment.decision === 'hold') {
     steps.push({
       id: 'dup',
       label: 'Проверка дубликата счёта',
-      detail: `Найден повтор номера ${inv.invoiceNumber} у поставщика ${inv.vendor}`,
-      outcome: 'block',
-    })
-    verdict = 'block'
-  } else {
-    steps.push({
-      id: 'dup',
-      label: 'Проверка дубликата счёта',
-      detail: 'Уникальный номер в реестре входящих',
+      detail: 'Платёж на удержании — проверка дубликата не применяется',
       outcome: 'pass',
     })
+  } else {
+    const dup = competingDuplicateCandidates(allPayments, inv)
+    if (dup.length > 0) {
+      steps.push({
+        id: 'dup',
+        label: 'Проверка дубликата счёта',
+        detail: `Найден повтор номера ${inv.invoiceNumber} у поставщика ${inv.vendor}`,
+        outcome: 'block',
+      })
+      verdict = 'block'
+    } else {
+      steps.push({
+        id: 'dup',
+        label: 'Проверка дубликата счёта',
+        detail: 'Уникальный номер в реестре входящих',
+        outcome: 'pass',
+      })
+    }
   }
 
   const priceDelta =
@@ -71,10 +88,16 @@ export function runPrimaryAgent(
       : (Math.abs(inv.amountRub - inv.actAmountRub) / inv.amountRub) * 100
   const maxAct = getActDiscrepancyMaxPct(rules)
   const actRule = getActiveRules(rules).find((r) => r.kind === 'act_discrepancy_block')
-  if (actRule?.active) {
-    appliedRuleIds.push(actRule.id)
-  }
-  if (actPct > maxAct) {
+  if (actRule) appliedRuleIds.push(actRule.id)
+
+  if (maxAct == null) {
+    steps.push({
+      id: 'act',
+      label: 'Подтверждение акта отгрузки',
+      detail: 'Контроль расхождения акта отключён в памяти правил',
+      outcome: 'pass',
+    })
+  } else if (actPct > maxAct) {
     steps.push({
       id: 'act',
       label: 'Подтверждение акта отгрузки',
@@ -133,13 +156,18 @@ export function runPrimaryAgent(
     })
   }
 
-  for (const rule of getActiveRules(rules)) {
-    if (rule.kind === 'custom_note' && ruleAppliesToPayment(rule, inv.vendor, inv.category)) {
+  for (const rule of getCustomReviewRules(rules)) {
+    if (ruleAppliesToPayment(rule, inv.vendor, inv.category)) {
       appliedRuleIds.push(rule.id)
+      steps.push({
+        id: `custom-${rule.id}`,
+        label: 'Пользовательское правило',
+        detail: rule.label,
+        outcome: 'warn',
+      })
+      verdict = worst(verdict, 'warn')
     }
   }
-
-  void BUDGET_LIMITS_RUB
 
   const summary =
     verdict === 'pass'

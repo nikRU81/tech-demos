@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,7 +13,7 @@ import { PLANT_LABELS, GROUP_TITLE } from '@/domain/plants'
 import type { PaymentEvaluation, PaymentState, PlantId } from '@/domain/types'
 import { formatRub } from '@/lib/utils'
 import { cn } from '@/lib/utils'
-import { resolvePaymentWeek } from '@/engine/cashflow'
+import { resolveAllPaymentWeeks, resolvePaymentWeek } from '@/engine/cashflow'
 import type { TreasuryRule } from '@/domain/types'
 
 interface Props {
@@ -51,6 +52,11 @@ export function PaymentQueue({
   onShift,
   onExport,
 }: Props) {
+  const weekById = useMemo(
+    () => resolveAllPaymentWeeks(payments, rules),
+    [payments, rules],
+  )
+
   const filtered =
     plantFilter === 'all'
       ? payments
@@ -95,7 +101,7 @@ export function PaymentQueue({
           <tbody>
             {filtered.map((p) => {
               const ev = evaluations[p.invoice.id]
-              const week = resolvePaymentWeek(p, rules) ?? p.invoice.plannedWeek
+              const week = resolvePaymentWeek(p, weekById) ?? p.invoice.plannedWeek
               return (
                 <tr
                   key={p.invoice.id}

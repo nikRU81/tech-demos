@@ -11,6 +11,8 @@ export type RuleKind =
   | 'max_single_payment'
   | 'act_discrepancy_block'
   | 'vendor_deferral'
+  | 'energy_gap_defer'
+  | 'custom_review'
   | 'custom_note'
 
 export interface TreasuryRule {
@@ -85,7 +87,7 @@ export interface WeekForecastRow {
 
 export interface CashFlowForecast {
   openingRub: number
-  minBufferRub: number
+  minBufferRub: number | null
   weeks: WeekForecastRow[]
 }
 

@@ -1,16 +1,20 @@
-import type { PaymentState } from '@/domain/types'
+import type { PaymentState, TreasuryRule } from '@/domain/types'
 import { PLANT_LABELS } from '@/domain/plants'
-import { formatRub } from '@/lib/utils'
+import { resolveAllPaymentWeeks } from '@/engine/cashflow'
 
-export function exportApprovedPaymentsCsv(payments: PaymentState[]): string {
+export function exportApprovedPaymentsCsv(
+  payments: PaymentState[],
+  rules: TreasuryRule[],
+): string {
   const approved = payments.filter((p) => p.decision === 'approved')
+  const weekById = resolveAllPaymentWeeks(payments, rules)
   const header = ['Завод', 'Счёт', 'Поставщик', 'Сумма', 'Неделя', 'Категория']
   const rows = approved.map((p) => [
     PLANT_LABELS[p.invoice.plantId],
     p.invoice.invoiceNumber,
     p.invoice.vendor,
-    formatRub(p.invoice.amountRub),
-    String(p.shiftToWeek ?? p.invoice.plannedWeek),
+    String(p.invoice.amountRub),
+    String(weekById[p.invoice.id] ?? p.invoice.plannedWeek),
     p.invoice.category,
   ])
   return [header, ...rows].map((r) => r.map(escapeCsv).join(';')).join('\n')

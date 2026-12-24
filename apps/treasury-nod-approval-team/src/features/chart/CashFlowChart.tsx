@@ -28,7 +28,8 @@ export function CashFlowChart({ forecast }: Props) {
     bufferBreach: w.bufferBreach,
   }))
 
-  const bufferMln = forecast.minBufferRub / 1_000_000
+  const bufferMln =
+    forecast.minBufferRub != null ? forecast.minBufferRub / 1_000_000 : null
 
   return (
     <Card className="h-full">
@@ -38,7 +39,7 @@ export function CashFlowChart({ forecast }: Props) {
           Поступления, выплаты и остаток с учётом очереди согласования
         </p>
       </CardHeader>
-      <CardContent className="h-[280px] pt-0">
+      <CardContent className="h-[320px] pt-0">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.9 0.01 250)" />
@@ -60,12 +61,14 @@ export function CashFlowChart({ forecast }: Props) {
                 v === 'inflow' ? 'Поступления' : v === 'outflow' ? 'Выплаты' : 'Остаток'
               }
             />
-            <ReferenceLine
-              y={bufferMln}
-              stroke="oklch(0.55 0.12 155)"
-              strokeDasharray="4 4"
-              label={{ value: 'Неснижаемый остаток', position: 'insideTopRight', fontSize: 10 }}
-            />
+            {bufferMln != null ? (
+              <ReferenceLine
+                y={bufferMln}
+                stroke="oklch(0.55 0.12 155)"
+                strokeDasharray="4 4"
+                label={{ value: 'Неснижаемый остаток', position: 'insideTopRight', fontSize: 10 }}
+              />
+            ) : null}
             <Bar dataKey="inflow" fill="oklch(0.55 0.12 155 / 0.55)" barSize={12} />
             <Bar dataKey="outflow" fill="oklch(0.55 0.2 25 / 0.5)" barSize={12} />
             <Line
@@ -86,8 +89,10 @@ export function CashFlowChart({ forecast }: Props) {
           </ComposedChart>
         </ResponsiveContainer>
         <p className="tabular-money mt-2 text-xs text-muted-foreground">
-          Стартовый остаток: {formatRub(forecast.openingRub)} · Порог ликвидности:{' '}
-          {formatRub(forecast.minBufferRub)}
+          Стартовый остаток: {formatRub(forecast.openingRub)}
+          {forecast.minBufferRub != null
+            ? ` · Порог ликвидности: ${formatRub(forecast.minBufferRub)}`
+            : ' · Порог ликвидности не задан'}
         </p>
       </CardContent>
     </Card>

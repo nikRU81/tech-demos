@@ -4,21 +4,21 @@ export function getActiveRules(rules: TreasuryRule[]): TreasuryRule[] {
   return rules.filter((r) => r.active)
 }
 
-export function getMinCashBufferRub(rules: TreasuryRule[]): number {
+export function getMinCashBufferRub(rules: TreasuryRule[]): number | null {
   const hit = getActiveRules(rules).find((r) => r.kind === 'min_cash_buffer')
-  if (!hit) return 18_000_000
+  if (!hit) return null
   return Number(hit.params.amountRub)
 }
 
-export function getMaxSinglePaymentRub(rules: TreasuryRule[]): number {
+export function getMaxSinglePaymentRub(rules: TreasuryRule[]): number | null {
   const hit = getActiveRules(rules).find((r) => r.kind === 'max_single_payment')
-  if (!hit) return 4_500_000
+  if (!hit) return null
   return Number(hit.params.amountRub)
 }
 
-export function getActDiscrepancyMaxPct(rules: TreasuryRule[]): number {
+export function getActDiscrepancyMaxPct(rules: TreasuryRule[]): number | null {
   const hit = getActiveRules(rules).find((r) => r.kind === 'act_discrepancy_block')
-  if (!hit) return 2
+  if (!hit) return null
   return Number(hit.params.maxPct)
 }
 
@@ -33,13 +33,31 @@ export function getVendorDeferralDays(rules: TreasuryRule[], vendor: string): nu
   return null
 }
 
+export function getEnergyGapDeferWeeks(rules: TreasuryRule[]): number | null {
+  const hit = getActiveRules(rules).find((r) => r.kind === 'energy_gap_defer')
+  if (!hit) return null
+  return Number(hit.params.maxWeekShift ?? 2)
+}
+
+export function getCustomReviewRules(rules: TreasuryRule[]): TreasuryRule[] {
+  return getActiveRules(rules).filter((r) => r.kind === 'custom_review')
+}
+
 export function ruleAppliesToPayment(rule: TreasuryRule, vendor: string, category: string): boolean {
   if (rule.kind === 'vendor_deferral') {
     return String(rule.params.vendor).toLowerCase() === vendor.toLowerCase()
   }
-  if (rule.kind === 'custom_note') {
-    const tag = String(rule.params.tag ?? '')
-    if (tag === 'energy_defer') return category.toLowerCase().includes('энерг')
+  if (rule.kind === 'energy_gap_defer') {
+    return category.toLowerCase().includes('энерг')
+  }
+  if (rule.kind === 'custom_review') {
+    const vendorNeedle = String(rule.params.vendor ?? '')
+    const categoryNeedle = String(rule.params.category ?? '')
+    if (vendorNeedle && vendorNeedle.toLowerCase() !== vendor.toLowerCase()) return false
+    if (categoryNeedle && !category.toLowerCase().includes(categoryNeedle.toLowerCase())) {
+      return false
+    }
+    return true
   }
   return true
 }

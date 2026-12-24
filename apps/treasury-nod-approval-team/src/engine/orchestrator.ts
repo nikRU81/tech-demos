@@ -1,4 +1,5 @@
 import type { PaymentEvaluation, PaymentState, TreasuryRule } from '@/domain/types'
+import { resolveAllPaymentWeeks } from './cashflow'
 import { runLimitsAgent } from './agents/limits'
 import { runPrimaryAgent } from './agents/primary'
 import { runTreasurerAgent, treasurerPriorityFromEval } from './agents/treasurer'
@@ -17,9 +18,10 @@ export function evaluatePayment(
   payment: PaymentState,
   allPayments: PaymentState[],
   rules: TreasuryRule[],
+  weekById: Record<string, number | null>,
 ): PaymentEvaluation {
   const primary = runPrimaryAgent(payment, allPayments, rules)
-  const limits = runLimitsAgent(payment, allPayments, rules)
+  const limits = runLimitsAgent(payment, allPayments, rules, weekById)
   const compositeFlag = compositeFromAgents(primary, limits)
   const partial = {
     agents: { primary, limits, treasurer: primary },
@@ -42,9 +44,10 @@ export function evaluateAll(
   payments: PaymentState[],
   rules: TreasuryRule[],
 ): Record<string, PaymentEvaluation> {
+  const weekById = resolveAllPaymentWeeks(payments, rules)
   const out: Record<string, PaymentEvaluation> = {}
   for (const p of payments) {
-    out[p.invoice.id] = evaluatePayment(p, payments, rules)
+    out[p.invoice.id] = evaluatePayment(p, payments, rules, weekById)
   }
   return out
 }

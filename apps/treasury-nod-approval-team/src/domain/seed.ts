@@ -46,8 +46,8 @@ export function defaultRules(): TreasuryRule[] {
       id: 'rule-defer-energy',
       label: 'Отсрочка по энергоснабжению до 14 дней при кассовом разрыве',
       active: true,
-      kind: 'custom_note',
-      params: { tag: 'energy_defer' },
+      kind: 'energy_gap_defer',
+      params: { maxWeekShift: 2, maxDays: 14 },
     },
   ]
 }

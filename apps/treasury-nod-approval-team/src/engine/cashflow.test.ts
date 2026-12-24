@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { defaultPayments, defaultRules } from '../domain/seed'
 import type { PaymentState } from '../domain/types'
 import { makeQuickRule } from '../state/treasuryReducer'
-import { buildCashFlowForecast, resolvePaymentWeek } from './cashflow'
+import { buildCashFlowForecast, resolveAllPaymentWeeks, resolvePaymentWeek } from './cashflow'
 
 describe('13-week cash-flow', () => {
   test('flags buffer breach in early weeks with clustered outflows', () => {
@@ -18,10 +18,9 @@ describe('13-week cash-flow', () => {
   test('vendor deferral shifts pending steel trade payment forward', () => {
     const payments = defaultPayments()
     const rules = [...defaultRules(), makeQuickRule('steel_defer')]
-    const steel = payments.find((p) => p.invoice.vendor === 'СтальТрейд' && p.invoice.id === 'pay-1')!
-    const baseWeek = resolvePaymentWeek(steel, defaultRules())
-    const deferredWeek = resolvePaymentWeek(steel, rules)
-    expect(deferredWeek).toBeGreaterThan(baseWeek!)
+    const weekById = resolveAllPaymentWeeks(payments, rules)
+    const base = resolveAllPaymentWeeks(payments, defaultRules())['pay-1']
+    expect(weekById['pay-1']).toBeGreaterThan(base!)
   })
 
   test('hold removes payment from outflows', () => {
@@ -35,17 +34,20 @@ describe('13-week cash-flow', () => {
     expect(sumAfter).toBeLessThan(sumBefore)
   })
 
-  test('shift moves outflow between weeks', () => {
-    const payments: PaymentState[] = defaultPayments().map((p) =>
+  test('shift moves outflow between weeks for pending and approved', () => {
+    const shiftedPending: PaymentState[] = defaultPayments().map((p) =>
       p.invoice.id === 'pay-6'
         ? { ...p, decision: 'shifted', shiftToWeek: 8 }
         : p,
     )
-    const forecast = buildCashFlowForecast(payments, defaultRules())
-    expect(forecast.weeks.find((w) => w.week === 3)!.outflowRub).toBeLessThan(
-      buildCashFlowForecast(defaultPayments(), defaultRules()).weeks.find((w) => w.week === 3)!
-        .outflowRub,
+    const shiftedApproved: PaymentState[] = defaultPayments().map((p) =>
+      p.invoice.id === 'pay-6'
+        ? { ...p, decision: 'approved', shiftToWeek: 8 }
+        : p,
     )
-    expect(forecast.weeks.find((w) => w.week === 8)!.outflowRub).toBeGreaterThan(0)
+    const weekMapPending = resolveAllPaymentWeeks(shiftedPending, defaultRules())
+    const weekMapApproved = resolveAllPaymentWeeks(shiftedApproved, defaultRules())
+    expect(resolvePaymentWeek(shiftedPending[5], weekMapPending)).toBe(8)
+    expect(resolvePaymentWeek(shiftedApproved[5], weekMapApproved)).toBe(8)
   })
 })

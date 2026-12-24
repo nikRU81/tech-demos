@@ -1,6 +1,6 @@
 import { BUDGET_LIMITS_RUB } from '@/domain/seed'
 import type { AgentResult, PaymentState, TreasuryRule } from '@/domain/types'
-import { buildCashFlowForecast, resolvePaymentWeek } from '../cashflow'
+import { baseWeekBeforeEnergy, buildCashFlowForecast, resolvePaymentWeek } from '../cashflow'
 import { getMinCashBufferRub, getActiveRules } from '../rules'
 import { invoiceBudgetKey } from './primary'
 
@@ -13,6 +13,7 @@ export function runLimitsAgent(
   payment: PaymentState,
   allPayments: PaymentState[],
   rules: TreasuryRule[],
+  weekById: Record<string, number | null>,
 ): AgentResult {
   const inv = payment.invoice
   const steps: AgentResult['steps'] = []
@@ -53,8 +54,26 @@ export function runLimitsAgent(
     })
   }
 
+  const preEnergyWeek = baseWeekBeforeEnergy(payment, rules)
+  const week = resolvePaymentWeek(payment, weekById) ?? inv.plannedWeek
+  const energyRule = getActiveRules(rules).find((r) => r.kind === 'energy_gap_defer')
+  if (
+    energyRule &&
+    preEnergyWeek != null &&
+    week > preEnergyWeek &&
+    inv.category.toLowerCase().includes('энерг')
+  ) {
+    appliedRuleIds.push(energyRule.id)
+    steps.push({
+      id: 'energy-defer',
+      label: 'Отсрочка энергоплатежа при разрыве',
+      detail: `Сдвиг с Н${preEnergyWeek} на Н${week} по правилу «${energyRule.label}»`,
+      outcome: 'warn',
+    })
+    verdict = worst(verdict, 'warn')
+  }
+
   const forecast = buildCashFlowForecast(allPayments, rules)
-  const week = resolvePaymentWeek(payment, rules) ?? inv.plannedWeek
   const weekRow = forecast.weeks.find((w) => w.week === week)
   const minBuffer = getMinCashBufferRub(rules)
 
@@ -66,7 +85,7 @@ export function runLimitsAgent(
       outcome: 'block',
     })
     verdict = worst(verdict, 'block')
-  } else if (weekRow?.bufferBreach) {
+  } else if (weekRow?.bufferBreach && minBuffer != null) {
     steps.push({
       id: 'gap',
       label: 'Прогноз ДДС на 13 недель',
