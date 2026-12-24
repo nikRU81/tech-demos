@@ -71,9 +71,16 @@ export function PolicyMemoryPanel({ rules, onToggle, onAdd }: Props) {
             >
               <div className="space-y-1">
                 <p className="text-sm">{rule.label}</p>
-                <Badge variant={rule.active ? 'success' : 'secondary'}>
-                  {rule.active ? 'Активно' : 'Отключено'}
-                </Badge>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={rule.active ? 'success' : 'secondary'}>
+                    {rule.active ? 'Активно' : 'Отключено'}
+                  </Badge>
+                  {rule.kind === 'custom_note' ? (
+                    <Badge variant="secondary" className="font-normal">
+                      Заметка — не применяется автоматически
+                    </Badge>
+                  ) : null}
+                </div>
               </div>
               <Switch checked={rule.active} onCheckedChange={() => onToggle(rule.id)} />
             </li>

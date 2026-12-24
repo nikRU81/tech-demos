@@ -4,6 +4,7 @@ import {
   getEnergyGapDeferWeeks,
   getMinCashBufferRub,
   getVendorDeferralDays,
+  getVendorDeferralForbidRule,
 } from './rules'
 
 const WEEKS = 13
@@ -21,7 +22,7 @@ export function baseWeekBeforeEnergy(
 
   let week = payment.invoice.plannedWeek
   const deferDays = getVendorDeferralDays(rules, payment.invoice.vendor)
-  if (deferDays != null) {
+  if (deferDays != null && deferDays > 0) {
     week = Math.min(WEEKS, week + Math.ceil(deferDays / 7))
   }
   return week
@@ -68,7 +69,7 @@ export function resolveAllPaymentWeeks(
   }
 
   const energyShift = getEnergyGapDeferWeeks(rules)
-  if (energyShift == null) return weekById
+  if (energyShift == null || energyShift <= 0) return weekById
 
   const preliminary = forecastFromWeekMap(payments, rules, weekById)
   const stressedWeeks = new Set(
@@ -78,6 +79,7 @@ export function resolveAllPaymentWeeks(
   for (const p of payments) {
     if (p.decision === 'hold' || p.shiftToWeek != null) continue
     if (!p.invoice.category.toLowerCase().includes('энерг')) continue
+    if (getVendorDeferralForbidRule(rules, p.invoice.vendor)) continue
     const week = weekById[p.invoice.id]
     if (week == null || !stressedWeeks.has(week)) continue
     weekById[p.invoice.id] = Math.min(WEEKS, week + energyShift)
