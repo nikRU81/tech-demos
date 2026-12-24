@@ -1,7 +1,13 @@
 import { BUDGET_LIMITS_RUB } from '@/domain/seed'
 import type { AgentResult, PaymentState, TreasuryRule } from '@/domain/types'
 import { baseWeekBeforeEnergy, buildCashFlowForecast, resolvePaymentWeek } from '../cashflow'
-import { getMinCashBufferRub, getActiveRules } from '../rules'
+import {
+  getMinCashBufferRub,
+  getActiveRules,
+  getActiveEnergyGapDeferRule,
+  getVendorDeferralForbidRule,
+  isEnergyGapDeferForbidden,
+} from '../rules'
 import { invoiceBudgetKey } from './primary'
 
 function worst(a: 'pass' | 'warn' | 'block', b: 'pass' | 'warn' | 'block') {
@@ -54,9 +60,34 @@ export function runLimitsAgent(
     })
   }
 
+  const forbidVendorDefer = getVendorDeferralForbidRule(rules, inv.vendor)
+  if (forbidVendorDefer) {
+    appliedRuleIds.push(forbidVendorDefer.id)
+    steps.push({
+      id: 'vendor-defer-forbid',
+      label: 'Запрет отсрочки по поставщику',
+      detail: forbidVendorDefer.label,
+      outcome: 'pass',
+    })
+  }
+
   const preEnergyWeek = baseWeekBeforeEnergy(payment, rules)
   const week = resolvePaymentWeek(payment, weekById) ?? inv.plannedWeek
-  const energyRule = getActiveRules(rules).find((r) => r.kind === 'energy_gap_defer')
+  const energyRule = getActiveRules(rules).find(
+    (r) => r.kind === 'energy_gap_defer' && r.params.forbidden !== true,
+  )
+  if (isEnergyGapDeferForbidden(rules)) {
+    const forbidEnergy = getActiveEnergyGapDeferRule(rules)
+    if (forbidEnergy && inv.category.toLowerCase().includes('энерг')) {
+      appliedRuleIds.push(forbidEnergy.id)
+      steps.push({
+        id: 'energy-defer-forbid',
+        label: 'Отсрочка энергоплатежей запрещена',
+        detail: forbidEnergy.label,
+        outcome: 'pass',
+      })
+    }
+  }
   if (
     energyRule &&
     preEnergyWeek != null &&

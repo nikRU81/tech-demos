@@ -21,7 +21,7 @@ export function baseWeekBeforeEnergy(
 
   let week = payment.invoice.plannedWeek
   const deferDays = getVendorDeferralDays(rules, payment.invoice.vendor)
-  if (deferDays != null) {
+  if (deferDays != null && deferDays > 0) {
     week = Math.min(WEEKS, week + Math.ceil(deferDays / 7))
   }
   return week
