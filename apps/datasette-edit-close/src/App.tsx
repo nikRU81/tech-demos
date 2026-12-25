@@ -14,11 +14,12 @@ import {
   updateJournalCell,
   type UndoAction,
 } from '@/db/operations'
+import { openAndPrepareImportedDatabase } from '@/db/import-db'
+import { parseConsoleSql } from '@/db/sql-guard'
 import {
   createFreshDatabase,
   exportDatabaseBytes,
   initSqlEngine,
-  isValidSqlForConsole,
   loadDatabaseFromBytes,
   type SqlJsDatabase,
 } from '@/db/sqlite'
@@ -52,6 +53,7 @@ export default function App() {
   const [sqlResult, setSqlResult] = useState('')
   const [undoStack, setUndoStack] = useState<UndoAction[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
 
   const bump = useCallback(() => setVersion((v) => v + 1), [])
 
@@ -164,15 +166,16 @@ export default function App() {
 
   const handleRunSql = () => {
     if (!db) return
-    if (!isValidSqlForConsole(sql)) {
-      setSqlResult('Разрешены только SELECT, UPDATE и DELETE')
+    const parsed = parseConsoleSql(sql)
+    if (!parsed.ok) {
+      setSqlResult(parsed.message)
       return
     }
-    const snapshot = exportDatabaseBytes(db)
+    const snapshot = parsed.readOnly ? null : exportDatabaseBytes(db)
     try {
-      const out = runConsoleSql(db, sql)
-      setSqlResult(out)
-      if (!sql.trim().toUpperCase().startsWith('SELECT')) {
+      const { output, mutated } = runConsoleSql(db, sql)
+      setSqlResult(output)
+      if (mutated && snapshot) {
         setUndoStack((s) => [...s, { kind: 'sql', snapshot }])
       }
       bump()
@@ -198,24 +201,29 @@ export default function App() {
   }
 
   const onFileImport = async (file: File) => {
-    if (!sqlRef.current) return
+    if (!sqlRef.current || !db) return
     const buf = new Uint8Array(await file.arrayBuffer())
-    const snapshot = db ? exportDatabaseBytes(db) : buf
+    const snapshot = exportDatabaseBytes(db)
     try {
-      if (file.name.endsWith('.csv')) {
+      if (file.name.toLowerCase().endsWith('.csv')) {
         const text = new TextDecoder().decode(buf)
-        if (!db) return
         importCsv(db, text)
+        setImportError(null)
         setUndoStack((s) => [...s, { kind: 'sql', snapshot }])
         bump()
         return
       }
-      const next = loadDatabaseFromBytes(sqlRef.current, buf)
+      const next = openAndPrepareImportedDatabase(sqlRef.current, buf)
+      setImportError(null)
       setUndoStack((s) => [...s, { kind: 'sql', snapshot }])
       setDb(next)
       bump()
     } catch (err) {
-      setSqlResult(err instanceof Error ? err.message : 'Не удалось импортировать файл')
+      const message =
+        err instanceof Error ? err.message : 'Не удалось импортировать файл'
+      setImportError(message)
+      setSqlResult(message)
+      bump()
     }
   }
 
@@ -237,6 +245,10 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-4 p-4 md:p-6">
+      {importError && (
+        <ImportErrorBanner message={importError} onDismiss={() => setImportError(null)} />
+      )}
+
       <header className="flex flex-col gap-2 border-b border-border pb-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-primary">Группа «УралПром»</p>
@@ -343,5 +355,24 @@ export default function App() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function ImportErrorBanner({
+  message,
+  onDismiss,
+}: {
+  message: string
+  onDismiss: () => void
+}) {
+  return (
+    <Card className="border-destructive/40 bg-destructive/10" role="alert">
+      <CardContent className="flex flex-col gap-2 p-3 text-sm text-destructive md:flex-row md:items-center md:justify-between">
+        <span>{message}</span>
+        <Button variant="outline" size="sm" onClick={onDismiss}>
+          Закрыть
+        </Button>
+      </CardContent>
+    </Card>
   )
 }

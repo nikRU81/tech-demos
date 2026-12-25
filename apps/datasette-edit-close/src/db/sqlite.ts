@@ -31,13 +31,3 @@ export function loadDatabaseFromBytes(SQL: SqlJsStatic, data: Uint8Array): Datab
 export function exportDatabaseBytes(db: Database): Uint8Array {
   return db.export()
 }
-
-export function isValidSqlForConsole(sql: string): boolean {
-  const trimmed = sql.trim()
-  if (!trimmed) return false
-  const upper = trimmed.toUpperCase()
-  if (upper.startsWith('SELECT')) return true
-  if (upper.startsWith('UPDATE')) return true
-  if (upper.startsWith('DELETE')) return true
-  return false
-}
