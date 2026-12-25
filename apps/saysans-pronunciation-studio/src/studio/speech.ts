@@ -42,9 +42,9 @@ export function speakUs(
   text: string,
   Utterance: typeof SpeechSynthesisUtterance = SpeechSynthesisUtterance,
   onDone?: () => void,
-): void {
+): boolean {
   const trimmed = text.trim()
-  if (!trimmed) return
+  if (!trimmed) return false
   engine.cancel()
   const utterance = buildUsUtterance(trimmed, engine.getVoices(), Utterance)
   if (onDone) {
@@ -52,6 +52,7 @@ export function speakUs(
     utterance.onerror = onDone
   }
   engine.speak(utterance)
+  return true
 }
 
 export function stopSpeech(engine: SpeechEngine): void {

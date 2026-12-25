@@ -65,7 +65,7 @@ describe('speech helpers', () => {
     }
 
     let finished = 0
-    speakUs(
+    const started = speakUs(
       engine,
       '  island  ',
       FakeUtterance as unknown as typeof SpeechSynthesisUtterance,
@@ -73,14 +73,31 @@ describe('speech helpers', () => {
         finished += 1
       },
     )
+    expect(started).toBe(true)
     expect(cancelled).toBe(1)
     expect(spoken).toEqual(['island'])
     expect(finished).toBe(0)
 
-    speakUs(engine, '   ', FakeUtterance as unknown as typeof SpeechSynthesisUtterance)
+    expect(speakUs(engine, '   ', FakeUtterance as unknown as typeof SpeechSynthesisUtterance)).toBe(
+      false,
+    )
     expect(spoken).toEqual(['island'])
 
     stopSpeech(engine)
     expect(cancelled).toBe(2)
+  })
+})
+
+describe('play button state', () => {
+  // App marks playback as active only when speakUs reports that it started,
+  // so blank text must leave the button on "Прослушать (US)".
+  test('App sets speaking only when speakUs reports a start', async () => {
+    const source = await Bun.file(new URL('../App.tsx', import.meta.url)).text()
+    const handler = source.match(/function handleSpeak\(\) \{([\s\S]*?)\n  \}/)
+    expect(handler).not.toBeNull()
+    const body = handler![1]!
+    expect(body).toMatch(/const started = speakUs\(/)
+    expect(body).toMatch(/if \(started\) setSpeaking\(true\)/)
+    expect(body).not.toMatch(/^\s*setSpeaking\(true\)/m)
   })
 })

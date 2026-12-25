@@ -74,8 +74,8 @@ export default function App() {
 
   function handleSpeak() {
     if (!speechEngine) return
-    speakUs(speechEngine, text, SpeechSynthesisUtterance, () => setSpeaking(false))
-    setSpeaking(true)
+    const started = speakUs(speechEngine, text, SpeechSynthesisUtterance, () => setSpeaking(false))
+    if (started) setSpeaking(true)
   }
 
   function handleStop() {
