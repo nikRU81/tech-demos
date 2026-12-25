@@ -113,6 +113,49 @@ describe('custom rule parser', () => {
     expect(getVendorDeferralForbidRule([ban, grant], 'СтальТрейд')).toBeNull()
     expect(getVendorDeferralForbidRule([grant, ban], 'СтальТрейд')?.id).toBe('b')
   })
+
+  test('straight-quoted vendor deferral matches known vendor', () => {
+    const rule = ruleFromCustomLabel('q1', 'Отсрочка "СтальТрейд" 10 дней')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
+
+  test('unquoted vendor deferral matches dataset vendor', () => {
+    const rule = ruleFromCustomLabel('q2', 'Отсрочка СтальТрейд 10 дней')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
+
+  test('straight-quoted negated vendor is vendor ban, not energy-wide', () => {
+    const rule = ruleFromCustomLabel('q3', 'Не давать отсрочку "РегионЭнерго"')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.forbidden).toBe(true)
+    expect(rule.params.vendor).toBe('РегионЭнерго')
+  })
+
+  test('unquoted negated РегионЭнерго is vendor ban, not energy-wide', () => {
+    const rule = ruleFromCustomLabel('q4', 'Не давать отсрочку РегионЭнерго')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.forbidden).toBe(true)
+    expect(rule.params.vendor).toBe('РегионЭнерго')
+  })
+
+  test('vendor compound duration uses full weeks and days', () => {
+    expect(ruleFromCustomLabel('q5', 'Отсрочка «СтальТрейд» 2 недели и 3 дня').params.days).toBe(
+      17,
+    )
+    expect(ruleFromCustomLabel('q6', 'Отсрочка "СтальТрейд" 2 недели и 3 дня').params.days).toBe(17)
+    expect(ruleFromCustomLabel('q7', 'Отсрочка СтальТрейд 1 неделя 4 дня').params.days).toBe(11)
+  })
+
+  test('guillemet vendor deferral unchanged', () => {
+    const rule = ruleFromCustomLabel('q8', 'Не давать отсрочку "СтальТрейд"')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.forbidden).toBe(true)
+  })
 })
 
 describe('energy shift with vendor ban', () => {

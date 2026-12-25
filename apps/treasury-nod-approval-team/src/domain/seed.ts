@@ -258,3 +258,10 @@ export function defaultPayments(): PaymentState[] {
     shiftToWeek: null,
   }))
 }
+
+/** Known vendors from the demo dataset, longest names first for substring-safe matching. */
+export function knownVendorNames(): string[] {
+  const names = new Set<string>()
+  for (const p of defaultPayments()) names.add(p.invoice.vendor)
+  return [...names].sort((a, b) => b.length - a.length)
+}
