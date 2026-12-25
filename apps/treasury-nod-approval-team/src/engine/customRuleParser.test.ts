@@ -113,6 +113,72 @@ describe('custom rule parser', () => {
     expect(getVendorDeferralForbidRule([ban, grant], 'СтальТрейд')).toBeNull()
     expect(getVendorDeferralForbidRule([grant, ban], 'СтальТрейд')?.id).toBe('b')
   })
+
+  test('straight-quoted vendor deferral matches known vendor', () => {
+    const rule = ruleFromCustomLabel('q1', 'Отсрочка "СтальТрейд" 10 дней')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
+
+  test('unquoted vendor deferral matches dataset vendor', () => {
+    const rule = ruleFromCustomLabel('q2', 'Отсрочка СтальТрейд 10 дней')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
+
+  test('straight-quoted negated vendor is vendor ban, not energy-wide', () => {
+    const rule = ruleFromCustomLabel('q3', 'Не давать отсрочку "РегионЭнерго"')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.forbidden).toBe(true)
+    expect(rule.params.vendor).toBe('РегионЭнерго')
+  })
+
+  test('unquoted negated РегионЭнерго is vendor ban, not energy-wide', () => {
+    const rule = ruleFromCustomLabel('q4', 'Не давать отсрочку РегионЭнерго')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.forbidden).toBe(true)
+    expect(rule.params.vendor).toBe('РегионЭнерго')
+  })
+
+  test('vendor compound duration uses full weeks and days', () => {
+    expect(ruleFromCustomLabel('q5', 'Отсрочка «СтальТрейд» 2 недели и 3 дня').params.days).toBe(
+      17,
+    )
+    expect(ruleFromCustomLabel('q6', 'Отсрочка "СтальТрейд" 2 недели и 3 дня').params.days).toBe(17)
+    expect(ruleFromCustomLabel('q7', 'Отсрочка СтальТрейд 1 неделя 4 дня').params.days).toBe(11)
+  })
+
+  test('guillemet vendor deferral unchanged', () => {
+    const rule = ruleFromCustomLabel('q8', 'Не давать отсрочку "СтальТрейд"')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.forbidden).toBe(true)
+  })
+
+  test('supplier-only phrasing parses explicit days without отсрочка word', () => {
+    expect(ruleFromCustomLabel('s1', 'Поставщику «СтальТрейд» 10 дней').params.days).toBe(10)
+    expect(ruleFromCustomLabel('s2', 'Поставщику "СтальТрейд" 45 дней').params.days).toBe(45)
+    expect(ruleFromCustomLabel('s3', 'Поставщику СтальТрейд 10 дней').params.days).toBe(10)
+  })
+
+  test('prefers known vendor quote when contract id is quoted first', () => {
+    const rule = ruleFromCustomLabel(
+      's4',
+      'По договору «104-СТ» отсрочка поставщику «СтальТрейд» 10 дней',
+    )
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
+
+  test('english curly quotes resolve vendor', () => {
+    const rule = ruleFromCustomLabel('s5', 'Отсрочка \u201cСтальТрейд\u201d 10 дней')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
 })
 
 describe('energy shift with vendor ban', () => {
