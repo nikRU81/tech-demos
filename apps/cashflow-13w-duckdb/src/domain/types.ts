@@ -56,6 +56,7 @@ export type ForecastSummary = {
   lowestClosingRub: number
   lowestWeekNo: number
   firstBreachWeekNo: number | null
+  firstBreachShortfallRub: number
   shortfallRub: number
   beyondHorizonRub: number
   endingRub: number

@@ -79,6 +79,7 @@ export function parseSummary(row: SqlRow): ForecastSummary {
     lowestClosingRub: asInt(row.lowest_closing),
     lowestWeekNo: asInt(row.lowest_week),
     firstBreachWeekNo: asIntOrNull(row.first_breach_week),
+    firstBreachShortfallRub: asInt(row.first_breach_shortfall),
     shortfallRub: asInt(row.shortfall),
     beyondHorizonRub: asInt(row.beyond_horizon),
     endingRub: asInt(row.ending),

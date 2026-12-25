@@ -30,7 +30,11 @@ function verdictText(forecast: ForecastResult, minBalanceRub: number): string {
   }
   const week = forecast.weeks.find((item) => item.weekNo === forecast.summary.firstBreachWeekNo)
   const range = week ? formatWeekRange(week.startDate, week.endDate) : ''
-  return `На неделе ${forecast.summary.firstBreachWeekNo} (${range}) не хватает ${formatMln(forecast.summary.shortfallRub)} млн ₽ до минимума.`
+  const firstGap = formatMln(forecast.summary.firstBreachShortfallRub)
+  if (forecast.summary.lowestWeekNo !== forecast.summary.firstBreachWeekNo) {
+    return `На неделе ${forecast.summary.firstBreachWeekNo} (${range}) не хватает ${firstGap} млн ₽ до минимума. Самая большая нехватка ${formatMln(forecast.summary.shortfallRub)} млн ₽ на неделе ${forecast.summary.lowestWeekNo}.`
+  }
+  return `На неделе ${forecast.summary.firstBreachWeekNo} (${range}) не хватает ${firstGap} млн ₽ до минимума.`
 }
 
 export default function App() {

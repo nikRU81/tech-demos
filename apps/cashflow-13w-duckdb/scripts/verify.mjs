@@ -60,6 +60,18 @@ async function main() {
     await page.getByTestId(`preset-${id}`).click()
     await page.getByTestId('balance-chart').waitFor({ timeout: 30_000 })
     await page.waitForTimeout(1400)
+    if (id === 'late') {
+      const verdict = await page.getByTestId('verdict').innerText()
+      if (!verdict.includes('не хватает 18,4') || !verdict.includes('19,7')) {
+        errors.push(`late verdict mismatch: ${verdict}`)
+      }
+    }
+    if (id === 'all') {
+      const verdict = await page.getByTestId('verdict').innerText()
+      if (!verdict.includes('не хватает 5,5') || !verdict.includes('27,2')) {
+        errors.push(`all verdict mismatch: ${verdict}`)
+      }
+    }
   }
 
   await page.getByTestId('preset-late').click()

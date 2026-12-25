@@ -95,4 +95,24 @@ describe('сценарии', () => {
     )
     expect(COMPANY.minBalanceRub).toBe(settings.minBalanceRub)
   })
+
+  test('нехватка первой недели ниже минимума считается по этой неделе', async () => {
+    const settings = await readSettings(client)
+    const forecast = await runForecast(client, {
+      delayDays: 28,
+      purchaseDeltaPct: 25,
+      equipmentShiftWeeks: 3,
+    })
+    const firstWeek = forecast.weeks.find(
+      (week) => week.weekNo === forecast.summary.firstBreachWeekNo,
+    )
+    expect(firstWeek).toBeDefined()
+    expect(forecast.summary.firstBreachShortfallRub).toBe(
+      settings.minBalanceRub - (firstWeek?.closingRub ?? 0),
+    )
+    expect(forecast.summary.shortfallRub).toBe(
+      settings.minBalanceRub - forecast.summary.lowestClosingRub,
+    )
+    expect(forecast.summary.firstBreachShortfallRub).toBeLessThan(forecast.summary.shortfallRub)
+  })
 })

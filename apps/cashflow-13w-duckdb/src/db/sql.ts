@@ -166,9 +166,11 @@ lowest AS (
   LIMIT 1
 ),
 breach AS (
-  SELECT MIN(week_no) AS first_breach_week
+  SELECT week_no, closing
   FROM running
   WHERE closing < (SELECT min_balance FROM settings)
+  ORDER BY week_no ASC
+  LIMIT 1
 ),
 beyond AS (
   SELECT CAST(COALESCE(SUM(effective_amount), 0) AS BIGINT) AS beyond_horizon
@@ -179,7 +181,14 @@ beyond AS (
 SELECT
   CAST((SELECT closing FROM lowest) AS BIGINT) AS lowest_closing,
   CAST((SELECT week_no FROM lowest) AS INTEGER) AS lowest_week,
-  CAST((SELECT first_breach_week FROM breach) AS INTEGER) AS first_breach_week,
+  CAST((SELECT week_no FROM breach) AS INTEGER) AS first_breach_week,
+  CAST(
+    CASE
+      WHEN (SELECT closing FROM breach) IS NOT NULL
+        THEN (SELECT min_balance FROM settings) - (SELECT closing FROM breach)
+      ELSE 0
+    END AS BIGINT
+  ) AS first_breach_shortfall,
   CAST(
     CASE
       WHEN (SELECT closing FROM lowest) < (SELECT min_balance FROM settings)
