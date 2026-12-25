@@ -45,6 +45,13 @@
       "url": "https://x.com/simonw/status/2136237433247453364",
       "date": "2026-12-25",
       "slug": "datasette-edit-close"
+    },
+    {
+      "id": "https://github.com/adammiribyan/saysans",
+      "title": "Say Sans",
+      "url": "https://news.ycombinator.com/item?id=51028540",
+      "date": "2026-12-25",
+      "slug": "saysans-pronunciation-studio"
     }
   ],
   "skipped": []
