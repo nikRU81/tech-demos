@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { parseCsvRecords, parseFiniteAmount, stripCsvBom } from './csv'
+import { parseCsvRecords, stripCsvBom } from './csv'
 import {
   computeKpis,
   getDuplicateIds,
