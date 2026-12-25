@@ -156,6 +156,29 @@ describe('custom rule parser', () => {
     expect(rule.params.vendor).toBe('СтальТрейд')
     expect(rule.params.forbidden).toBe(true)
   })
+
+  test('supplier-only phrasing parses explicit days without отсрочка word', () => {
+    expect(ruleFromCustomLabel('s1', 'Поставщику «СтальТрейд» 10 дней').params.days).toBe(10)
+    expect(ruleFromCustomLabel('s2', 'Поставщику "СтальТрейд" 45 дней').params.days).toBe(45)
+    expect(ruleFromCustomLabel('s3', 'Поставщику СтальТрейд 10 дней').params.days).toBe(10)
+  })
+
+  test('prefers known vendor quote when contract id is quoted first', () => {
+    const rule = ruleFromCustomLabel(
+      's4',
+      'По договору «104-СТ» отсрочка поставщику «СтальТрейд» 10 дней',
+    )
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
+
+  test('english curly quotes resolve vendor', () => {
+    const rule = ruleFromCustomLabel('s5', 'Отсрочка \u201cСтальТрейд\u201d 10 дней')
+    expect(rule.kind).toBe('vendor_deferral')
+    expect(rule.params.vendor).toBe('СтальТрейд')
+    expect(rule.params.days).toBe(10)
+  })
 })
 
 describe('energy shift with vendor ban', () => {

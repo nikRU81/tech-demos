@@ -10,16 +10,16 @@ function parseMlnRub(text: string): number | null {
 const QUOTED_VENDOR_PATTERNS = [
   /«([^»]+)»/,
   /"([^"]+)"/,
+  /\u201c([^\u201d]+)\u201d/,
   /„([^"]+)"/,
-  /"([^"]+)"/,
   /'([^']+)'/,
 ] as const
 
 const QUOTED_SPAN_PATTERNS = [
   /«[^»]*»/g,
   /"[^"]*"/g,
+  /\u201c[^\u201d]*\u201d/g,
   /„[^"]*"/g,
-  /"[^"]*"/g,
   /'[^']*'/g,
 ] as const
 
@@ -36,12 +36,52 @@ export function textOutsideQuoted(text: string): string {
   return out
 }
 
-function extractQuotedVendorFragment(text: string): string | null {
+function findAllQuotedFragments(text: string): { fragment: string; index: number }[] {
+  const seen = new Set<string>()
+  const results: { fragment: string; index: number }[] = []
   for (const pattern of QUOTED_VENDOR_PATTERNS) {
-    const m = text.match(pattern)
-    if (m?.[1]) return m[1].trim()
+    const re = new RegExp(pattern.source, pattern.flags.includes('i') ? 'gi' : 'g')
+    for (const m of text.matchAll(re)) {
+      if (!m[1] || m.index === undefined) continue
+      const fragment = m[1].trim()
+      const key = `${m.index}:${fragment}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      results.push({ fragment, index: m.index })
+    }
   }
-  return null
+  results.sort((a, b) => a.index - b.index)
+  return results
+}
+
+function quotedFragmentNearDeferralCue(text: string, quotes: { fragment: string; index: number }[]): string | null {
+  const lower = text.toLowerCase()
+  let best: { fragment: string; score: number } | null = null
+  for (const q of quotes) {
+    const before = lower.slice(Math.max(0, q.index - 48), q.index)
+    let score = 0
+    if (/поставщик[уа]?\s*$/i.test(before)) score = 10
+    else if (/отсроч\w*\s*$/i.test(before)) score = 8
+    if (score > 0 && (!best || score > best.score)) best = { fragment: q.fragment, score }
+  }
+  return best?.fragment ?? null
+}
+
+function extractQuotedVendorFragment(text: string): string | null {
+  const quotes = findAllQuotedFragments(text)
+  if (quotes.length === 0) return null
+  if (quotes.length === 1) return quotes[0].fragment
+
+  for (const q of quotes) {
+    for (const known of knownVendorNames()) {
+      if (known.toLowerCase() === q.fragment.toLowerCase()) return known
+    }
+  }
+
+  const nearCue = quotedFragmentNearDeferralCue(text, quotes)
+  if (nearCue) return nearCue
+
+  return quotes[quotes.length - 1].fragment
 }
 
 function canonicalVendorName(name: string): string | null {
@@ -151,6 +191,24 @@ export function parseDeferralDurationDays(text: string): number | null {
   return null
 }
 
+/** Duration for vendor deferral labels (allows bare «N дней» without «отсрочка»). */
+export function parseVendorRuleDurationDays(text: string): number | null {
+  const shared = parseDeferralDurationDays(text)
+  if (shared != null) return shared
+
+  const lower = text.toLowerCase()
+  let m = lower.match(/(\d+[,.]?\d*)\s*дн[а-яё]*/)
+  if (m) return parseNumberToken(m[1])
+
+  m = lower.match(new RegExp(`${DURATION_NUMBER}\\s*недел[а-яё]*`))
+  if (m) {
+    const w = parseNumberToken(m[1])
+    if (w != null) return w * 7
+  }
+
+  return null
+}
+
 function isDeferralNegated(text: string): boolean {
   const t = text.toLowerCase()
   if (/не\s+сдвигать/i.test(t)) return true
@@ -207,7 +265,7 @@ function vendorDeferralRule(
       params: { vendor, days: 0, forbidden: true },
     }
   }
-  let days = parseDeferralDurationDays(durationText)
+  let days = parseVendorRuleDurationDays(durationText)
   if (days == null && explicitDays != null) days = Number(explicitDays)
   if (days == null) days = 30
   return {
