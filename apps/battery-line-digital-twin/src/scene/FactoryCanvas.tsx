@@ -14,7 +14,7 @@ export function FactoryCanvas({ snapshot, selected, preset, onSelect }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<FactoryScene | null>(null)
   const [badges, setBadges] = useState<Array<{ x: number; y: number; visible: boolean }>>([])
-  const fallback = !webglAvailable()
+  const [fallback] = useState(() => !webglAvailable())
 
   useEffect(() => {
     const canvas = canvasRef.current

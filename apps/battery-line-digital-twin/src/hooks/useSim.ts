@@ -69,7 +69,7 @@ export function useSim() {
     },
     reset: () => {
       const sim = getSim()
-      resetSim(sim, { seed: sim.seed, speed: sim.speed })
+      applyScenario(sim, 'nominal')
       advance(sim, WARMUP_SEC)
       refresh()
     },

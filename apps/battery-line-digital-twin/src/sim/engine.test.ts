@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   advance,
+  applyScenario,
   createSim,
   runFor,
   setForcedFault,
@@ -113,5 +114,23 @@ describe('доработка и FPY', () => {
     expect(dirty.fpy).toBeLessThan(clean.fpy)
     expect(dirty.fpy).toBeLessThan(0.7)
     expect(dirty.firstPassTotal).toBeGreaterThan(10)
+  })
+})
+
+describe('сценарии', () => {
+  test('штатный режим сбрасывает поправку цикла и аварию прошлого сценария', () => {
+    const sim = createSim({ seed: 42, speed: 20 })
+    applyScenario(sim, 'st2-drift')
+    expect(snapshot(sim).stations[1].cycleScale).toBeCloseTo(1.15, 6)
+    applyScenario(sim, 'nominal')
+    expect(snapshot(sim).stations[1].cycleScale).toBeCloseTo(1, 6)
+    applyScenario(sim, 'st3-fault')
+    expect(snapshot(sim).stations[2].forcedFault).toBe(true)
+    applyScenario(sim, 'nominal')
+    const snap = snapshot(sim)
+    expect(snap.stations[2].forcedFault).toBe(false)
+    expect(snap.stations[2].mode).not.toBe('FAULT')
+    advance(sim, 3600)
+    expect(snapshot(sim).completed).toBeGreaterThan(10)
   })
 })

@@ -415,30 +415,38 @@ export function setForcedFault(sim: Sim, index: number, fault: boolean): void {
   }
 }
 
+const BASELINE_SCENARIO = {
+  paused: false,
+  bufferCapacity: 2,
+  targetTaktSec: 60,
+  cycleScale: [1, 1, 1, 1, 1, 1],
+  cycleOverrideSec: [null, null, null, null, null, null] as Array<number | null>,
+  forcedFault: [false, false, false, false, false, false],
+}
+
 export function applyScenario(sim: Sim, scenario: ScenarioId): void {
   const seed = sim.seed
   const speed = sim.speed
   switch (scenario) {
     case 'nominal':
-      resetSim(sim, { seed, speed, paused: false, bufferCapacity: 2, targetTaktSec: 60 })
+      resetSim(sim, { ...BASELINE_SCENARIO, seed, speed })
       break
     case 'st2-drift':
       resetSim(sim, {
+        ...BASELINE_SCENARIO,
         seed,
         speed,
-        paused: false,
-        bufferCapacity: 2,
         cycleScale: [1, 1.15, 1, 1, 1, 1],
       })
       break
     case 'st3-fault':
-      resetSim(sim, { seed, speed, paused: false, bufferCapacity: 2 })
+      resetSim(sim, { ...BASELINE_SCENARIO, seed, speed })
       advance(sim, 22 * 60)
       setForcedFault(sim, 2, true)
       advance(sim, 90)
       break
     case 'buffers-3':
-      resetSim(sim, { seed, speed, paused: false, bufferCapacity: 3 })
+      resetSim(sim, { ...BASELINE_SCENARIO, seed, speed, bufferCapacity: 3 })
       break
     default: {
       const exhaustive: never = scenario
