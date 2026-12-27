@@ -83,11 +83,34 @@ describe('блокировка дифференциала', () => {
     runFor(lockedWorld, 1.4)
     const openSnap = snapshot(openWorld)
     const lockedSnap = snapshot(lockedWorld)
-    const openDelta = Math.abs(openSnap.wheels[0].slipPct - openSnap.wheels[1].slipPct)
-    const lockedDelta = Math.abs(lockedSnap.wheels[0].slipPct - lockedSnap.wheels[1].slipPct)
+    const openDelta = Math.abs(openSnap.wheels[2].slipPct - openSnap.wheels[3].slipPct)
+    const lockedDelta = Math.abs(lockedSnap.wheels[2].slipPct - lockedSnap.wheels[3].slipPct)
     expect(openDelta).toBeGreaterThan(8)
     expect(lockedDelta).toBeLessThan(openDelta)
     expect(lockedSnap.speedKmh).toBeGreaterThan(openSnap.speedKmh)
+  })
+
+  test('межосевая блокировка не запирает передний дифференциал', () => {
+    const world = createWorld(
+      { driveMode: 'manual', transfer: '4H', centerLock: 'locked', rearLock: 'open' },
+      createSplitTerrain(),
+    )
+    setDriveMode(world, 'manual')
+    setTransfer(world, '4H')
+    setCenterLock(world, 'locked')
+    setInput(world, { throttle: 0.8, brake: 0, steer: 0 })
+    runFor(world, 0.4)
+    expect(world.wheels.FL.driveTorque).toBeCloseTo(world.wheels.FR.driveTorque, 5)
+  })
+})
+
+describe('руление', () => {
+  test('отрицательный угол руля уводит машину влево', () => {
+    const world = createWorld({ driveMode: 'manual', transfer: '4H' }, createFlatTerrain('rock', 0))
+    setDriveMode(world, 'manual')
+    setInput(world, { throttle: 0.7, brake: 0, steer: -1 })
+    runFor(world, 1.6)
+    expect(world.position.x).toBeLessThan(-0.4)
   })
 })
 

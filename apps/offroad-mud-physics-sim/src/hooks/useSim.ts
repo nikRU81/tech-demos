@@ -76,7 +76,7 @@ export function useSim() {
       const dt = raw > 0 ? Math.min(0.2, raw) : 0
       const simWorld = world()
       if (simWorld.config.driveMode === 'manual') {
-        const steer = (keys.current.left ? 1 : 0) + (keys.current.right ? -1 : 0)
+        const steer = (keys.current.right ? 1 : 0) + (keys.current.left ? -1 : 0)
         setInput(simWorld, {
           throttle: keys.current.up ? 1 : 0,
           brake: keys.current.down ? 1 : 0,

@@ -260,7 +260,7 @@ function applyDriveTorques(world: SimWorld): void {
   )
   const front = splitAxleTorque(
     center.front,
-    world.config.centerLock,
+    'open',
     { left: world.wheels.FL.omega, right: world.wheels.FR.omega },
     { left: world.wheels.FL.mu, right: world.wheels.FR.mu },
   )
