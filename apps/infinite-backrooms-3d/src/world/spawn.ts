@@ -35,9 +35,9 @@ export function spawnPose(
   const center = cellCenter(plan.coord, cell.lx, cell.lz)
   const dirs: Array<{ dx: number; dz: number; yaw: number }> = [
     { dx: 0, dz: -1, yaw: 0 },
-    { dx: 1, dz: 0, yaw: Math.PI / 2 },
+    { dx: 1, dz: 0, yaw: -Math.PI / 2 },
     { dx: 0, dz: 1, yaw: Math.PI },
-    { dx: -1, dz: 0, yaw: -Math.PI / 2 },
+    { dx: -1, dz: 0, yaw: Math.PI / 2 },
   ]
   let best = dirs[0]
   let bestLen = -1

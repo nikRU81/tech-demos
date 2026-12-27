@@ -18,7 +18,7 @@ function longestOpenYaw(
     { dx: -1, dz: 0, yaw: Math.PI / 2 },
   ]
   let bestYaw = 0
-  let bestLen = -1
+  let bestScore = -1
   for (const dir of dirs) {
     const first = cells[cellIndex(lx + dir.dx, lz + dir.dz)]
     if (!first || !isWalkable(first)) {
@@ -36,8 +36,9 @@ function longestOpenYaw(
       x += dir.dx
       z += dir.dz
     }
-    if (n > bestLen) {
-      bestLen = n
+    const score = n + (first === 'floor' || first === 'alcove' ? 4 : 0)
+    if (score > bestScore) {
+      bestScore = score
       bestYaw = dir.yaw
     }
   }

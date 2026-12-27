@@ -8,6 +8,7 @@ import {
 } from '../world/constants'
 import { resolveCollision, tryMove } from '../world/collision'
 import { generateChunk } from '../world/generate'
+import { wishMove } from '../world/heading'
 import { isPresetId } from '../world/presets'
 import { spawnPose } from '../world/spawn'
 import { streamDelta } from '../world/stream'
@@ -195,10 +196,9 @@ export class GameSession {
     this.pose.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pose.pitch))
 
     const axes = this.menuOpen ? { forward: 0, strafe: 0 } : this.input.axes()
-    const sin = Math.sin(this.pose.yaw)
-    const cos = Math.cos(this.pose.yaw)
-    const dx = (sin * axes.forward + cos * axes.strafe) * WALK_SPEED * dt
-    const dz = (-cos * axes.forward + sin * axes.strafe) * WALK_SPEED * dt
+    const wish = wishMove(this.pose.yaw, axes.forward, axes.strafe)
+    const dx = wish.dx * WALK_SPEED * dt
+    const dz = wish.dz * WALK_SPEED * dt
     const walls = this.nearbyWalls()
     const next = tryMove(this.pose.x, this.pose.z, dx, dz, walls, PLAYER_RADIUS)
     const walked = Math.hypot(next.x - this.pose.x, next.z - this.pose.z)

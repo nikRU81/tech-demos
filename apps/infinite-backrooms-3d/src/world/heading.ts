@@ -7,10 +7,9 @@ export function wishMove(
   forward: number,
   strafe: number,
 ): { dx: number; dz: number } {
-  const sin = Math.sin(yaw)
-  const cos = Math.cos(yaw)
+  const look = cameraForward(yaw)
   return {
-    dx: sin * forward + cos * strafe,
-    dz: -cos * forward + sin * strafe,
+    dx: look.x * forward - look.z * strafe,
+    dz: look.z * forward + look.x * strafe,
   }
 }

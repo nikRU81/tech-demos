@@ -19,6 +19,7 @@ import type { SceneMaterials } from './materials'
 
 export type ChunkView = {
   key: string
+  plan: ChunkPlan
   group: Group
   panels: Mesh[]
 }
@@ -200,6 +201,7 @@ export function buildChunkView(plan: ChunkPlan, materials: SceneMaterials): Chun
 
   return {
     key: `${plan.coord.cx}:${plan.coord.cz}`,
+    plan,
     group,
     panels,
   }

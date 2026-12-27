@@ -125,7 +125,8 @@ export class SceneRenderer {
 
   syncChunks(plans: Map<string, ChunkPlan>): void {
     for (const [key, view] of this.views) {
-      if (!plans.has(key)) {
+      const plan = plans.get(key)
+      if (!plan || view.plan !== plan) {
         disposeChunkView(view)
         this.views.delete(key)
       }
