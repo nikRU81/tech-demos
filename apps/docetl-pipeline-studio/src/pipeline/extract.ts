@@ -5,10 +5,11 @@ const SUPPLIER_RE =
 
 const CONTRACT_RE = /(?:договор[ауе]?|соглашени[еяю]|№)\s*№?\s*([A-ZА-ЯЁ]{1,4}-\d{1,4}\/\d{2})/iu
 const DATE_RE = /(\d{2}\.\d{2}\.\d{4})/
-const AMOUNT_RE = /(\d[\d\s]{2,})\s*(?:руб|₽)/giu
+const AMOUNT_RE =
+  /(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:руб\.?|₽)/giu
 
 function parseAmount(raw: string): number {
-  return Number(raw.replace(/\s+/g, ''))
+  return Number(raw.replace(/[\s\u00a0]/g, '').replace(',', '.'))
 }
 
 function clauseFrom(line: string): { clause: string | null; risk: ClauseKind } {
@@ -19,11 +20,40 @@ function clauseFrom(line: string): { clause: string | null; risk: ClauseKind } {
   return { clause: null, risk: 'none' }
 }
 
+function amountsIn(line: string): string[] {
+  return [...line.matchAll(AMOUNT_RE)].map((match) => match[1] ?? '')
+}
+
+function isTotalLine(line: string): boolean {
+  return /^(?:итого|сумма(?:\s+договора)?)(?:\s|$|:)/i.test(line.trim())
+}
+
+function isContinuationClause(line: string, risk: ClauseKind): boolean {
+  if (risk === 'none') return false
+  const lead = line
+    .trim()
+    .replace(/^[\s\-—•\d.)]+/, '')
+    .toLocaleLowerCase('ru-RU')
+  return /^(?:штраф|неустойк|скидк|гарант|при срыве)/.test(lead)
+}
+
+function attachClause(
+  items: LineItem[],
+  clause: { clause: string | null; risk: ClauseKind },
+): boolean {
+  const last = items[items.length - 1]
+  if (!last || last.risk !== 'none') return false
+  last.clause = clause.clause
+  last.risk = clause.risk
+  return true
+}
+
 function skuFrom(line: string): string {
   const cleaned = line
     .replace(/^[\s\-—•\d.)]+/, '')
-    .replace(/\d[\d\s.,]*\s*(?:руб|₽).*$/iu, '')
-    .replace(/[—\-–]\s*\d.*$/, '')
+    .replace(/\d[\d\s.,]*\s*(?:руб\.?|₽).*$/iu, '')
+    .replace(/\s+[—–-]\s*\d.*$/, '')
+    .replace(/[,\s]+$/g, '')
     .trim()
   return cleaned || line.trim()
 }
@@ -37,28 +67,26 @@ export function extractFromText(text: string): Extraction {
   let pendingClause: { clause: string | null; risk: ClauseKind } = { clause: null, risk: 'none' }
 
   for (const line of lines) {
+    if (!line.trim() || isTotalLine(line)) continue
     const clause = clauseFrom(line)
-    if (clause.risk !== 'none' && !AMOUNT_RE.test(line)) {
-      pendingClause = clause
-      AMOUNT_RE.lastIndex = 0
+    const amounts = amountsIn(line)
+    if (isContinuationClause(line, clause.risk)) {
+      if (!attachClause(items, clause)) pendingClause = clause
       continue
     }
-    AMOUNT_RE.lastIndex = 0
-    const amounts = [...line.matchAll(AMOUNT_RE)]
     if (amounts.length === 0) continue
-    const amount = parseAmount(amounts[amounts.length - 1]?.[1] ?? '0')
+    const amount = parseAmount(amounts[amounts.length - 1] ?? '0')
     if (!Number.isFinite(amount) || amount <= 0) continue
     const sku = skuFrom(line)
-    if (/итого|сумма договора|сумма\s+\d/i.test(sku)) continue
-    const own = clauseFrom(line)
-    const risk = own.risk !== 'none' ? own : pendingClause
+    if (/^(?:итого|сумма)(?:\s|$|:)/i.test(sku)) continue
+    const own = clause.risk !== 'none' ? clause : pendingClause
     items.push({
       sku,
       qty: 1,
       unit: 'ед',
       amount,
-      clause: risk.clause,
-      risk: risk.risk,
+      clause: own.clause,
+      risk: own.risk,
       fromAddendum: /приложени|допсогл/i.test(text.slice(0, text.indexOf(line) + line.length)) &&
         /приложени|вложенн/i.test(line + text.slice(Math.max(0, text.indexOf(line) - 80), text.indexOf(line))),
     })

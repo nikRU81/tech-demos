@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { CORPUS } from './corpus.ts'
-import { documentFromPaste } from './extract.ts'
+import { documentFromPaste, extractFromText } from './extract.ts'
 import { comparePlans, defaultConfig, reduceRows, resolveRows, runCorpus, unnestRows } from './run.ts'
 import { buildPipelineYaml } from './yaml.ts'
 
@@ -140,6 +140,41 @@ describe('custom document', () => {
     const run = runCorpus(defaultConfig('optimized'), [doc])
     expect(run.docs).toHaveLength(11)
     expect(run.reduce.some((row) => row.supplier.includes('ПромЛогистика'))).toBe(true)
+  })
+
+  test('keeps fractional ruble amounts instead of the kopeck tail', () => {
+    const comma = extractFromText(
+      'ООО «ПромЛогистика»\nДоговор № ПЛ-03/26\n12.03.2026\nПеревозка — 1 рейс — 12 000,50 руб.',
+    )
+    const dot = extractFromText(
+      'ООО «ПромЛогистика»\nДоговор № ПЛ-03/26\n12.03.2026\nПеревозка — 1 рейс — 12 000.50 руб.',
+    )
+    expect(comma.items).toHaveLength(1)
+    expect(comma.items[0]?.amount).toBe(12000.5)
+    expect(dot.items[0]?.amount).toBe(12000.5)
+  })
+
+  test('does not count a monetary penalty clause as purchased spend', () => {
+    const source = CORPUS.find((doc) => doc.id === 'd6')
+    expect(source).toBeDefined()
+    const extraction = extractFromText(source!.text)
+    expect(extraction.items.map((item) => item.amount)).toEqual([54000, 9600, 7200])
+    expect(extraction.items[0]?.risk).toBe('penalty')
+    expect(extraction.items[0]?.clause).toContain('Штраф за опоздание рейса')
+    expect(extraction.items.reduce((sum, item) => sum + item.amount, 0)).toBe(70800)
+  })
+
+  test('attaches continuation clauses to the preceding line item', () => {
+    const cable = extractFromText(CORPUS.find((doc) => doc.id === 'd3')!.text)
+    expect(cable.items[0]?.sku).toContain('Кабель')
+    expect(cable.items[0]?.risk).toBe('discount')
+    expect(cable.items[1]?.risk).toBe('none')
+
+    const bearings = extractFromText(CORPUS.find((doc) => doc.id === 'd9')!.text)
+    const last = bearings.items[bearings.items.length - 1]
+    expect(last?.sku).toContain('подшипник')
+    expect(last?.risk).toBe('warranty')
+    expect(last?.clause).toContain('Гарантия на подшипники')
   })
 })
 
