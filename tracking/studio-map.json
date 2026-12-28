@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28",
+  "studios": {
+    "cfo-studio": {
+      "repo": "nikRU81/cfo-studio",
+      "linearProject": "P-NIK-14",
+      "knownShowcases": [
+        "showcases/s1-cash-13w",
+        "showcases/s2-contract-eac",
+        "showcases/s5-debt-audit"
+      ]
+    },
+    "engineering-studio": {
+      "repo": "nikRU81/engineering-studio",
+      "linearProject": "P-NIK-16",
+      "knownShowcases": [
+        "showcases/industrial-pipe-rack",
+        "showcases/mechanical-bracket-assembly",
+        "showcases/mep-house",
+        "showcases/shift-readiness",
+        "showcases/urengoy"
+      ]
+    },
+    "3d-studio": {
+      "repo": "nikRU81/3d-studio",
+      "linearProject": "P-NIK-13",
+      "knownShowcases": [
+        "showcases/atrium",
+        "showcases/ocean",
+        "showcases/rublevka",
+        "showcases/stage",
+        "showcases/starship"
+      ]
+    },
+    "project-management-studio": {
+      "repo": "nikRU81/project-management-studio",
+      "linearProject": "P-NIK-18",
+      "knownShowcases": [
+        "showcases/assembly-revision",
+        "showcases/pump-delay",
+        "showcases/svod"
+      ]
+    },
+    "commercial-studio": {
+      "repo": "nikRU81/commercial-studio",
+      "linearProject": "P-NIK-47",
+      "knownShowcases": [
+        "examples/handoff"
+      ]
+    }
+  },
+  "demos": [
+    {
+      "slug": "anatomy-risk-map",
+      "title": "Карта риска насосной станции",
+      "studio": "engineering-studio",
+      "secondaryStudios": [
+        "project-management-studio"
+      ],
+      "targetShowcases": [
+        "engineering-studio/showcases/industrial-pipe-rack",
+        "project-management-studio/showcases/pump-delay"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/features/risk",
+        "src/data/risk-register.ts",
+        "src/features/station"
+      ],
+      "promotionNotes": "Модуль src/features/risk считает балл probability×impact, вес срочности и топ-5 действий и может лечь поверх объектов эстакады P-101.",
+      "commercialIdea": "Разовая тепловая карта рисков насосной или эстакады с приоритетным списком действий на ближайшую смену."
+    },
+    {
+      "slug": "battery-line-digital-twin",
+      "title": "Цифровой двойник линии сборки тяговых батарей",
+      "studio": "engineering-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/sim"
+      ],
+      "promotionNotes": "Движок src/sim/engine.ts считает такт, OEE, блокировки и голодание шести станций и может стать новым showcase линии рядом с shift-readiness.",
+      "commercialIdea": "Сценарный разбор узкого места сборочной линии с сравнением такта, буфера и аварии на одной модели."
+    },
+    {
+      "slug": "cashflow-13w-duckdb",
+      "title": "Касса на 13 недель",
+      "studio": "cfo-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "cfo-studio/showcases/s1-cash-13w"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/db",
+        "src/domain"
+      ],
+      "promotionNotes": "SQL-слой src/db и домен src/domain считают недельный остаток, сдвиг оплат клиентов и уход суммы за горизонт для сценария S1.",
+      "commercialIdea": "Проверка, хватит ли денег на 13 недель и какой сценарий уводит остаток ниже минимума."
+    },
+    {
+      "slug": "claude-mods-playground",
+      "title": "Claude Mods Playground",
+      "studio": "standalone",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [],
+      "promotionNotes": "На main есть только PLAN.md без src/, поэтому переносить в Studio пока нечего.",
+      "commercialIdea": "Учебный стенд, где заказчик пишет короткий мод deny/rewrite/audit и сразу видит цепочку вызова инструмента."
+    },
+    {
+      "slug": "contractor-act-check",
+      "title": "Сверка акта КС-2 с договором",
+      "studio": "project-management-studio",
+      "secondaryStudios": [
+        "cfo-studio"
+      ],
+      "targetShowcases": [
+        "project-management-studio/showcases/svod",
+        "cfo-studio/showcases/s2-contract-eac"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/features/reconcile"
+      ],
+      "promotionNotes": "Сверка src/features/reconcile сопоставляет строки акта с ведомостью по нормализованному имени и единице и считает отклонение в рублях для контура Свод ИД.",
+      "commercialIdea": "Реестр расхождений КС-2 с договором по объёму и цене до подписания акта."
+    },
+    {
+      "slug": "datasette-edit-close",
+      "title": "Закрытие периода",
+      "studio": "cfo-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/db"
+      ],
+      "promotionNotes": "Слой src/db находит дубли, разрыв Дебет≠Кредит, пустую аналитику и ошибки периода в локальной SQLite и может стать новым showcase закрытия.",
+      "commercialIdea": "Локальная очистка выгрузки проводок перед закрытием месяца с выгрузкой исправленного SQLite и CSV."
+    },
+    {
+      "slug": "fusion-mcp-change-impact",
+      "title": "Правка геометрии Fusion и себестоимость партии",
+      "studio": "engineering-studio",
+      "secondaryStudios": [
+        "cfo-studio",
+        "project-management-studio"
+      ],
+      "targetShowcases": [
+        "engineering-studio/showcases/mechanical-bracket-assembly",
+        "cfo-studio/showcases/s2-contract-eac",
+        "project-management-studio/showcases/assembly-revision"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/domain"
+      ],
+      "promotionNotes": "Домен src/domain считает метрики тела, ревизии A/B и себестоимость партии и стыкуется с параметрической сборкой кронштейна и пересчётом EAC.",
+      "commercialIdea": "Оценка влияния правки геометрии на объём, трудоёмкость и себестоимость партии до запуска в цех."
+    },
+    {
+      "slug": "metro-moscow",
+      "title": "Метро Москва • Зимний рейс",
+      "studio": "standalone",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [],
+      "promotionNotes": "Игра лежит в корневых JS-файлах без каталога src/, поэтому готовых модулей для переноса в Studio нет.",
+      "commercialIdea": "Автономный зимний рейс по южному участку метро для показа на браузере и Android TV."
+    },
+    {
+      "slug": "orbita",
+      "title": "Орбита",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "3d-studio/showcases/starship",
+        "3d-studio/showcases/ocean"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [
+        "src/game",
+        "src/scene/starship",
+        "src/kit",
+        "src/scene/ocean.ts"
+      ],
+      "promotionNotes": "Модули src/game, src/scene/starship и src/scene/ocean.ts дают полёт, размеры V3 и океан для сцен starship и ocean.",
+      "commercialIdea": "Короткий 3D-ролик старта Starship или приводнения с проверяемыми габаритами и шкалой времени."
+    },
+    {
+      "slug": "pp719-compliance-studio",
+      "title": "Студия соответствия ПП 719",
+      "studio": "commercial-studio",
+      "secondaryStudios": [
+        "engineering-studio"
+      ],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine"
+      ],
+      "promotionNotes": "Движок src/engine ищет ОКПД2, считает баллы локализации, проверяет карточку ГИСП и собирает вердикт готовности к закупкам.",
+      "commercialIdea": "Аудит маршрута подтверждения российского происхождения и баллов локализации по приложению к ПП 719."
+    },
+    {
+      "slug": "research-visuals-studio",
+      "title": "Студия визуализации исследований · Subtractive Visuals",
+      "studio": "standalone",
+      "secondaryStudios": [
+        "engineering-studio",
+        "3d-studio"
+      ],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [
+        "src/engine",
+        "src/renderer",
+        "src/domain"
+      ],
+      "promotionNotes": "Маршрутизатор src/engine/router.ts и рендереры src/renderer собирают standalone HTML/SVG разреза, потока и таблицы без внешних сервисов.",
+      "commercialIdea": "Пакет публикационных схем и таблиц по брифу с аудитом вычитания и экспортом HTML, SVG и PNG."
+    },
+    {
+      "slug": "safe-ai-month-end-close",
+      "title": "Закрытие декабря 2026 · СЕВЕРНЫЙ ПРОМКОНТУР",
+      "studio": "cfo-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine"
+      ],
+      "promotionNotes": "Движок src/engine держит суммы в целых копейках, проверяет схему выгрузки, существенность, проводки, тень и реплей закрытия.",
+      "commercialIdea": "Консоль контролёра для закрытия месяца с очередью существенности и выгрузкой утверждённого журнала без записи в ERP."
+    },
+    {
+      "slug": "saysans-pronunciation-studio",
+      "title": "Студия произношения Say Sans",
+      "studio": "standalone",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [
+        "src/studio"
+      ],
+      "promotionNotes": "Модуль src/studio управляет осью HELP шрифта Say Sans и пресетами произношения и не стыкуется с текущими showcase пяти студий.",
+      "commercialIdea": "Браузерная памятка американского произношения английского текста без сети и языковой модели."
+    },
+    {
+      "slug": "sculta-wasm-studio",
+      "title": "Студия параметрического CAD · Sculta WASM",
+      "studio": "engineering-studio",
+      "secondaryStudios": [
+        "3d-studio"
+      ],
+      "targetShowcases": [
+        "engineering-studio/showcases/mechanical-bracket-assembly"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [
+        "src/engine",
+        "src/domain"
+      ],
+      "promotionNotes": "Движок src/engine считает Sculta-Pipe в WASM, проверяет контракты assert и отдаёт GLB/STL для параметрической сборки кронштейна.",
+      "commercialIdea": "Пересчёт параметрической детали с панелью геометрических контрактов и выгрузкой GLB или STL."
+    },
+    {
+      "slug": "supermemory-playground",
+      "title": "Supermemory Playground",
+      "studio": "standalone",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [
+        "src/lib/supermemory.ts",
+        "src/lib/types.ts"
+      ],
+      "promotionNotes": "Клиент src/lib/supermemory.ts пишет и ищет заметки в контейнере playground-demo и не закрывает текущие showcase студий.",
+      "commercialIdea": "Однопользовательский контур заметок с поиском и вспоминанием контекста между сессиями."
+    },
+    {
+      "slug": "supplier-quote-compare",
+      "title": "Сравнение КП поставщиков со спецификацией",
+      "studio": "engineering-studio",
+      "secondaryStudios": [
+        "commercial-studio"
+      ],
+      "targetShowcases": [
+        "engineering-studio/showcases/urengoy",
+        "commercial-studio/examples/handoff"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/features/compare"
+      ],
+      "promotionNotes": "Сравнение src/features/compare сверяет КП с единой спецификацией по цене и объёму и даёт вердикт брать / уточнить / отклонить для контура Уренгой.",
+      "commercialIdea": "Сверка двух-трёх КП с ведомостью объёмов и реестр расхождений по цене и количеству."
+    },
+    {
+      "slug": "tech-card-to-data",
+      "title": "Скан техкарты → данные для подготовки программ ЧПУ и производства",
+      "studio": "engineering-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/features/techcard",
+        "src/features/export",
+        "src/features/process",
+        "src/features/cam",
+        "src/features/business"
+      ],
+      "promotionNotes": "Модули src/features/techcard и src/features/export нормализуют операции, проверяют нормы времени и отдают JSON, B2MML и CSV.",
+      "commercialIdea": "Разбор скана операционной карты в структурированный техпроцесс с экспортом и расчётом трудоёмкости заявки."
+    },
+    {
+      "slug": "tech-fund-technologist-agent",
+      "title": "Технологический фонд КТД · Агент технолога (ОГТ)",
+      "studio": "engineering-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/features/fund",
+        "src/features/route",
+        "src/features/agent",
+        "src/features/export"
+      ],
+      "promotionNotes": "Поиск аналогов src/features/fund и адаптация маршрута src/features/route собирают черновик техпроцесса с пометками скорректировано и нужно задать.",
+      "commercialIdea": "Подбор аналогов из фонда КТД и черновик маршрута новой детали для утверждения технологом."
+    },
+    {
+      "slug": "threejs-astra-graphics",
+      "title": "Three.js + Astra 6.3: исследование высококачественной браузерной 3D-графики",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "3d-studio/showcases/stage",
+        "3d-studio/showcases/atrium",
+        "3d-studio/showcases/ocean",
+        "3d-studio/showcases/starship"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [],
+      "promotionNotes": "На main лежит только RESEARCH.md без src/, поэтому в движок 3D Studio пока можно перенести лишь критерии качества рендера, а не код.",
+      "commercialIdea": "Чеклист визуальной приёмки браузерной 3D-сцены с кадрами, движением и замером частоты кадров."
+    },
+    {
+      "slug": "treasury-nod-approval-team",
+      "title": "Казначейская станция управления платежами",
+      "studio": "cfo-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "cfo-studio/showcases/s1-cash-13w"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/engine",
+        "src/domain"
+      ],
+      "promotionNotes": "Оркестратор src/engine/orchestrator.ts гоняет агентов первички, лимитов и казначея и пересчитывает 13-недельный остаток после решения по платежу.",
+      "commercialIdea": "Очередь платежей с правилами согласования и прогнозом кассового разрыва на 13 недель."
+    },
+    {
+      "slug": "web-3d-vfx-studio",
+      "title": "Студия 3D-шейдеров и VFX",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "3d-studio/showcases/ocean",
+        "3d-studio/showcases/stage",
+        "3d-studio/showcases/starship"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [
+        "apps/web-3d-vfx-studio/src/engine/clouds.ts",
+        "apps/web-3d-vfx-studio/src/engine/water.ts",
+        "apps/web-3d-vfx-studio/src/engine/vfx.ts",
+        "apps/web-3d-vfx-studio/src/engine/relight.ts",
+        "apps/web-3d-vfx-studio/src/engine/presets.ts",
+        "apps/web-3d-vfx-studio/src/engine/export.ts"
+      ],
+      "promotionNotes": "Pure Three.js + GLSL shader/math modules in src/engine/ with zero React/DOM coupling, ready to promote directly into 3d-studio/packages/engine and wire into showcases/ocean (water+clouds), showcases/stage (VFX+relighting), and showcases/starship (volumetric sky+plume).",
+      "commercialIdea": "Браузерный 3D VFX и Environment-движок (объёмные облака, физичная вода, GPU-частицы и релайтинг) для интерактивных презентаций, архитектурных шоукейсов и промо-сцен без Blender и десктопных плагинов."
+    }
+  ]
+}
