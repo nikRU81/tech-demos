@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1b140e;
+  --color-sand: #f3e6d4;
+  --color-muted: #cbb79a;
+  --color-copper: #d08a3a;
+  --color-panel: #241c16;
+  --color-panel-2: #2e241c;
+  --color-line: #4a3b2e;
+  --color-good: #7ea36a;
+  --color-bad: #d4654a;
+  --color-chart: #e2b15a;
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-ink font-sans text-sand antialiased;
+  }
+}
+
+.tabular-money {
+  font-variant-numeric: tabular-nums;
+}

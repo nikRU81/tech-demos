@@ -6,6 +6,13 @@
       "url": "https://x.com/bcherny/status/2099551291601248485",
       "date": "2026-09-15",
       "slug": "claude-mods-playground"
+    },
+    {
+      "id": "https://github.com/wrong-nebula/sculta",
+      "title": "Sculta (sculta-3d)",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "date": "2026-12-28",
+      "slug": "sculta-wasm-studio"
     }
   ],
   "built": [
@@ -31,6 +38,69 @@
       "url": "https://x.com/adskFusion/status/2133641420732801194",
       "date": "2026-12-17",
       "slug": "fusion-mcp-change-impact"
+    },
+    {
+      "id": "2135707078178242598",
+      "title": "Nod",
+      "url": "https://x.com/n8n_io/status/2135707078178242598",
+      "date": "2026-12-24",
+      "slug": "treasury-nod-approval-team"
+    },
+    {
+      "id": "2136237433247453364",
+      "title": "Datasette Edit",
+      "url": "https://x.com/simonw/status/2136237433247453364",
+      "date": "2026-12-25",
+      "slug": "datasette-edit-close"
+    },
+    {
+      "id": "2133010715749622261",
+      "title": "DuckDB-Wasm",
+      "url": "https://x.com/duckdb/status/2133010715749622261",
+      "date": "2026-12-25",
+      "slug": "cashflow-13w-duckdb"
+    },
+    {
+      "id": "https://github.com/adammiribyan/saysans",
+      "title": "Say Sans",
+      "url": "https://news.ycombinator.com/item?id=51028540",
+      "date": "2026-12-25",
+      "slug": "saysans-pronunciation-studio"
+    },
+    {
+      "id": "2137098911944970468",
+      "title": "Safe AI Month-End Close Architecture",
+      "url": "https://x.com/mardehaym/status/2137098911944970468",
+      "date": "2026-12-27",
+      "slug": "safe-ai-month-end-close"
+    },
+    {
+      "id": "https://github.com/wrong-nebula/sculta",
+      "title": "Sculta (sculta-3d)",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "date": "2026-12-28",
+      "slug": "sculta-wasm-studio"
+    },
+    {
+      "id": "2137095008188592328",
+      "title": "Infinite Backrooms 3D Procedural Simulator",
+      "url": "https://x.com/Dimillian/status/2137095008188592328",
+      "date": "2026-12-27",
+      "slug": "infinite-backrooms-3d"
+    },
+    {
+      "id": "2136803992571122078",
+      "title": "DocETL",
+      "url": "https://x.com/mdancho84/status/2136803992571122078",
+      "date": "2026-12-27",
+      "slug": "docetl-pipeline-studio"
+    },
+    {
+      "id": "2136668897634115652",
+      "title": "Parametric Turbine CAD as Code Viewer",
+      "url": "https://x.com/SnchzPedro_/status/2136668897634115652",
+      "date": "2026-12-27",
+      "slug": "parametric-turbine-cad"
     },
     {
       "id": "2134789843771420990",
