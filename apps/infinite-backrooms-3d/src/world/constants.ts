@@ -1,0 +1,11 @@
+export const CHUNK_CELLS = 8
+export const CELL_SIZE = 3.2
+export const STREAM_RADIUS = 2
+export const PLAYER_RADIUS = 0.34
+export const EYE_HEIGHT = 1.62
+export const CEILING_HEIGHT = 2.86
+export const CHUNK_WORLD = CHUNK_CELLS * CELL_SIZE
+export const WALK_SPEED = 3.35
+export const LOOK_SENS = 0.0024
+export const INTERACT_RANGE = 1.85
+export const MAX_PITCH = 1.2
