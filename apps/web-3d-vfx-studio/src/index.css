@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  color: #e8eef6;
+  background: #07090d;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #07090d;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #d7b36a;
+}
+
+input[type="color"] {
+  width: 100%;
+  height: 28px;
+  border: 1px solid #314154;
+  background: #10161e;
+  padding: 0;
+}
