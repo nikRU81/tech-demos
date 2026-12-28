@@ -365,6 +365,28 @@
       ],
       "promotionNotes": "Оркестратор src/engine/orchestrator.ts гоняет агентов первички, лимитов и казначея и пересчитывает 13-недельный остаток после решения по платежу.",
       "commercialIdea": "Очередь платежей с правилами согласования и прогнозом кассового разрыва на 13 недель."
+    },
+    {
+      "slug": "web-3d-vfx-studio",
+      "title": "Студия 3D-шейдеров и VFX",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "3d-studio/showcases/ocean",
+        "3d-studio/showcases/stage",
+        "3d-studio/showcases/starship"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [
+        "apps/web-3d-vfx-studio/src/engine/clouds.ts",
+        "apps/web-3d-vfx-studio/src/engine/water.ts",
+        "apps/web-3d-vfx-studio/src/engine/vfx.ts",
+        "apps/web-3d-vfx-studio/src/engine/relight.ts",
+        "apps/web-3d-vfx-studio/src/engine/presets.ts",
+        "apps/web-3d-vfx-studio/src/engine/export.ts"
+      ],
+      "promotionNotes": "Pure Three.js + GLSL shader/math modules in src/engine/ with zero React/DOM coupling, ready to promote directly into 3d-studio/packages/engine and wire into showcases/ocean (water+clouds), showcases/stage (VFX+relighting), and showcases/starship (volumetric sky+plume).",
+      "commercialIdea": "Браузерный 3D VFX и Environment-движок (объёмные облака, физичная вода, GPU-частицы и релайтинг) для интерактивных презентаций, архитектурных шоукейсов и промо-сцен без Blender и десктопных плагинов."
     }
   ]
 }
