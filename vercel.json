@@ -1,4 +1,13 @@
 {
   "framework": null,
-  "outputDirectory": "public"
+  "installCommand": "npm install",
+  "buildCommand": "npm run build:portal",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/:slug/:path*",
+      "destination": "/:slug/index.html"
+    }
+  ]
 }

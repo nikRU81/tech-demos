@@ -1,0 +1,7 @@
+node_modules/
+dist/
+package-lock.json
+.portal-skip-api/
+**/.portal-skip-api/
+**/.next/
+**/out/
