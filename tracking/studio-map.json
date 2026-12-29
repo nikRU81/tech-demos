@@ -421,6 +421,23 @@
       ],
       "promotionNotes": "demand-signal scoring and battlecard engine can become Commercial Studio's lead-discovery module that ranks real one-off orders before handoff to profile studios.",
       "commercialIdea": "сервис «радар спроса» для B2B-поставщиков: еженедельный список тёплых лидов с объяснением, почему сейчас, и готовым первым касанием; подписка за сегмент/регион."
+    },
+    {
+      "slug": "ai-account-360-planner",
+      "title": "Клиент 360° и подготовка встреч",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/account360.ts",
+        "src/engine/crossSell.ts",
+        "src/engine/churn.ts",
+        "src/engine/meetingExtract.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "cross-sell/churn analytics and meeting-to-CRM extraction can become reusable account-review modules for Commercial Studio's repeat-client work.",
+      "commercialIdea": "ежемесячный разбор ключевых клиентов поставщика (где растём, где теряем, что предложить) плюс автоматический протокол встреч в CRM; подписка на отдел продаж."
     }
   ]
 }
