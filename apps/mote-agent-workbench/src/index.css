@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  color: #d7dde6;
+  background: #0c1016;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: #0c1016;
+}
+
+button,
+textarea,
+input,
+select {
+  font: inherit;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
