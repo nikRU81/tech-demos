@@ -493,6 +493,26 @@
       ],
       "promotionNotes": "Procedural SDF clay geometry, stop-motion frame-stepped animation controller, and GLB export pipeline designed with zero React/DOM coupling so they can be promoted directly into 3d-studio/packages/engine and mounted as a tactile stop-motion stage mode in 3d-studio/showcases/stage.",
       "commercialIdea": "Браузерная студия для быстрого производства пластилиновых 3D-титров, стоп-моушн заставок и интерактивных сцен для бренд-студий, маркетинга и продакшна без 3D-художников и рендер-ферм."
+    },
+    {
+      "slug": "mote-agent-workbench",
+      "title": "Рабочий стол агента Mote",
+      "studio": "standalone",
+      "secondaryStudios": [
+        "commercial-studio",
+        "cfo-studio"
+      ],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [
+        "src/engine/recall.ts",
+        "src/engine/promptAssembler.ts",
+        "src/engine/secretMask.ts",
+        "src/engine/gitHome.ts",
+        "src/engine/economics.ts"
+      ],
+      "promotionNotes": "Токен-экономный runtime-паттерн (SOUL/BODY split, on-demand recall, prefix cache, git-память) переносим в агентские движки всех студий.",
+      "commercialIdea": "Аудитор и конструктор токен-экономики корпоративных ИИ-агентов: снижает расходы на промпты и кэш-промахи в 3–10× и делает самообучение агента аудируемым через git."
     }
   ]
 }
