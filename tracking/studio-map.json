@@ -438,6 +438,23 @@
       ],
       "promotionNotes": "cross-sell/churn analytics and meeting-to-CRM extraction can become reusable account-review modules for Commercial Studio's repeat-client work.",
       "commercialIdea": "ежемесячный разбор ключевых клиентов поставщика (где растём, где теряем, что предложить) плюс автоматический протокол встреч в CRM; подписка на отдел продаж."
+    },
+    {
+      "slug": "ai-sales-performance-coach",
+      "title": "Пульт эффективности продаж и ИИ-тренер",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/funnel.ts",
+        "src/engine/anomaly.ts",
+        "src/engine/digest.ts",
+        "src/engine/coachRubric.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "funnel anomaly detection can measure Commercial Studio's own pipeline of one-off orders; the rubric engine can train response quality for proposals.",
+      "commercialIdea": "еженедельный «пульт руководителя продаж» с аномалиями воронки и тренажёр переговоров для менеджеров; подписка за продавца."
     }
   ]
 }
