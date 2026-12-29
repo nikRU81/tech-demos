@@ -26,7 +26,7 @@ export function NotesPanel({ configured }: NotesPanelProps) {
   const refresh = useCallback(async () => {
     if (!configured) return;
     try {
-      const res = await fetch("/api/notes");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/notes`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to load memories");
       setMemories(data.memories);
@@ -48,7 +48,7 @@ export function NotesPanel({ configured }: NotesPanelProps) {
     setAddStatus(null);
     setError(null);
     try {
-      const res = await fetch("/api/notes", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/notes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: note.trim() }),
@@ -74,7 +74,7 @@ export function NotesPanel({ configured }: NotesPanelProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/search?q=${encodeURIComponent(q)}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Search failed");
       setSearchResults(data.results);

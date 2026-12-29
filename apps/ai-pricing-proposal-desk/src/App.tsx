@@ -167,7 +167,7 @@ export default function App() {
       if (bytes) {
         text = await parseIncoming(useFormat, bytes)
       } else {
-        const response = await fetch(`/documents/${target.fileName}`)
+        const response = await fetch(`${import.meta.env.BASE_URL}documents/${target.fileName}`)
         if (!response.ok) throw new Error('не удалось открыть пакет')
         text = await parseIncoming(target.format, await response.arrayBuffer())
       }

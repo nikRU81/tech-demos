@@ -62,7 +62,9 @@ export default function App() {
     ;(async () => {
       try {
         const SQL = await initSqlEngine((file) =>
-          file.endsWith('.wasm') ? '/sql-wasm.wasm' : `/${file}`,
+          file.endsWith('.wasm')
+            ? `${import.meta.env.BASE_URL}sql-wasm.wasm`
+            : `${import.meta.env.BASE_URL}${file}`,
         )
         if (cancelled) return
         sqlRef.current = SQL

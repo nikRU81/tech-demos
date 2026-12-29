@@ -3,8 +3,6 @@ import { ChatPanel } from "@/components/chat-panel";
 import { NotesPanel } from "@/components/notes-panel";
 import { isConfigured } from "@/lib/supermemory";
 
-export const dynamic = "force-dynamic";
-
 export default function Home() {
   const configured = isConfigured();
 

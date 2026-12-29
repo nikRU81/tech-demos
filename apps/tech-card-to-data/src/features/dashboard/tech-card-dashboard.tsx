@@ -115,7 +115,7 @@ export function TechCardDashboard({ minimaxConfigured }: Props) {
     const generation = ++fetchGeneration.current;
     Promise.all(
       BUNDLED_CARDS.map(async (c) => {
-        const response = await fetch("/api/extract", {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/extract`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ cardId: c.id }),

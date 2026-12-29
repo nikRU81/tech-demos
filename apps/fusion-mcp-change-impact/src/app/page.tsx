@@ -3,10 +3,10 @@ import { connection } from "next/server";
 import { ChangeImpactDashboard } from "@/features/dashboard/change-impact-dashboard";
 import { isFusionMcpConfigured } from "@/lib/fusion-mcp";
 
-export const instant = false;
-
 async function FusionStatus() {
-  await connection();
+  if (!process.env.PORTAL_BASE) {
+    await connection();
+  }
   const fusionMcpConfigured = isFusionMcpConfigured();
   return <ChangeImpactDashboard fusionMcpConfigured={fusionMcpConfigured} />;
 }

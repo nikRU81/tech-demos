@@ -29,7 +29,7 @@ export function ChatPanel({ configured }: ChatPanelProps) {
     setAsking(true);
     setQuestion("");
     try {
-      const res = await fetch("/api/recall", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/recall`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: q }),

@@ -51,7 +51,7 @@ export function ActCheckDashboard({ kimiConfigured }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/extract", {
+    fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/extract`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ actId: selectedActId }),
