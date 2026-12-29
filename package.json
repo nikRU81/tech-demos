@@ -1,7 +1,7 @@
 {
   "name": "tech-demos",
   "private": true,
-  "workspaces": [
-    "apps/*"
-  ]
+  "scripts": {
+    "build:portal": "node scripts/build-portal.mjs"
+  }
 }

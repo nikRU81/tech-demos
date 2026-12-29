@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
+const portalBase = process.env.PORTAL_BASE?.replace(/\/$/, "") ?? "";
+const exporting = portalBase.length > 0;
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !exporting,
+  partialPrefetching: !exporting,
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +14,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  ...(exporting
+    ? {
+        output: "export",
+        basePath: portalBase,
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {}),
 };
 
 export default nextConfig;

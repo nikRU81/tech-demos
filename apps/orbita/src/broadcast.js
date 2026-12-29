@@ -14,7 +14,7 @@ let playing,
 const launchKeys = ['liftoff', ...Array.from({ length: 10 }, (_, i) => 'count' + (10 - i))]
 const launchBuffers = new Map()
 async function decode(ctx, key) {
-  const response = await fetch('/voice/' + key + '.mp3')
+  const response = await fetch(import.meta.env.BASE_URL + 'voice/' + key + '.mp3')
   if (!response.ok) throw Error('HTTP ' + response.status)
   return ctx.decodeAudioData(await response.arrayBuffer())
 }

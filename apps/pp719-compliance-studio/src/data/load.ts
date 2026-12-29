@@ -60,10 +60,10 @@ async function readJson<T>(path: string): Promise<T> {
 
 export async function loadCatalog(): Promise<RuntimeCatalog> {
   const [index, groups, notes, rules] = await Promise.all([
-    readJson<CompiledIndex>("/data/index.json"),
-    readJson<CompiledGroups>("/data/groups.json"),
-    readJson<CompiledNotes>("/data/notes.json"),
-    readJson<RulesBundle>("/data/rules.json"),
+    readJson<CompiledIndex>(`${import.meta.env.BASE_URL}data/index.json`),
+    readJson<CompiledGroups>(`${import.meta.env.BASE_URL}data/groups.json`),
+    readJson<CompiledNotes>(`${import.meta.env.BASE_URL}data/notes.json`),
+    readJson<RulesBundle>(`${import.meta.env.BASE_URL}data/rules.json`),
   ])
   return { index, groups, notes, rules }
 }

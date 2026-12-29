@@ -1,8 +1,6 @@
 import { ActCheckDashboard } from "@/features/dashboard/act-check-dashboard";
 import { isKimiConfigured } from "@/lib/kimi";
 
-export const dynamic = "force-dynamic";
-
 export default function Home() {
   const kimiConfigured = isKimiConfigured();
 

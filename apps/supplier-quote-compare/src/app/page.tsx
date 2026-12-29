@@ -1,8 +1,6 @@
 import { QuoteCompareDashboard } from "@/features/dashboard/quote-compare-dashboard";
 import { isTinkerConfigured } from "@/lib/tinker";
 
-export const dynamic = "force-dynamic";
-
 export default function Home() {
   const tinkerConfigured = isTinkerConfigured();
 

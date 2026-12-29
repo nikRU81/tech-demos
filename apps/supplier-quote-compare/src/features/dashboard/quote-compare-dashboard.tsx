@@ -66,7 +66,7 @@ export function QuoteCompareDashboard({ tinkerConfigured }: Props) {
 
     Promise.all(
       QUOTE_IDS.map(async (quoteId) => {
-        const response = await fetch("/api/extract", {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/extract`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ quoteId }),

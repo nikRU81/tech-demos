@@ -12,5 +12,7 @@ export function environment(s: Flight | null) {
 
 export function gameAsset(path: string) {
   const assets = (globalThis as { orbitaFiles?: Record<string, string> }).orbitaFiles
-  return assets?.[path] ?? path
+  if (assets?.[path]) return assets[path]
+  if (path.startsWith('/')) return `${import.meta.env.BASE_URL}${path.slice(1)}`
+  return path
 }

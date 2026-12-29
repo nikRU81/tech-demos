@@ -61,7 +61,7 @@ export function TechnologistAgentDashboard() {
     setMessages((m) => [...m, { role: "user", text }]);
 
     try {
-      const res = await fetch("/api/agent", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_PORTAL_BASE ?? ""}/api/agent`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),

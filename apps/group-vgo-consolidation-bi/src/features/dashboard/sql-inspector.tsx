@@ -55,8 +55,8 @@ export const SqlInspector = forwardRef<SqlInspectorHandle, Props>(function SqlIn
     setStatus("loading");
     hostRef.current.replaceChildren();
     const el = document.createElement("datasette-lite");
-    el.setAttribute("assets", "/datasette-lite/");
-    el.setAttribute("service-worker", "/datasette-lite/sw.js");
+    el.setAttribute("assets", `${import.meta.env.BASE_URL}datasette-lite/`);
+    el.setAttribute("service-worker", `${import.meta.env.BASE_URL}datasette-lite/sw.js`);
     el.setAttribute("drop", "");
     el.setAttribute("hide", "header footer");
     el.style.minHeight = "22rem";
@@ -64,8 +64,8 @@ export const SqlInspector = forwardRef<SqlInspectorHandle, Props>(function SqlIn
       type: "application/x-sqlite3",
     });
     el.options = {
-      assets: "/datasette-lite/",
-      serviceWorker: "/datasette-lite/sw.js",
+      assets: `${import.meta.env.BASE_URL}datasette-lite/`,
+      serviceWorker: `${import.meta.env.BASE_URL}datasette-lite/sw.js`,
       databases: [{ file, name: "consolidation" }],
       path: "/consolidation/journal_entries",
     };

@@ -9,7 +9,7 @@ let sqlPromise: ReturnType<typeof initSqlJs> | null = null;
 async function getSql() {
   if (!sqlPromise) {
     sqlPromise = initSqlJs({
-      locateFile: () => "/sql-wasm.wasm",
+      locateFile: () => `${import.meta.env.BASE_URL}sql-wasm.wasm`,
     });
   }
   return sqlPromise;
