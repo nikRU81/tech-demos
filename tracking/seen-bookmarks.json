@@ -13,6 +13,13 @@
       "url": "https://github.com/wrong-nebula/sculta",
       "date": "2026-12-28",
       "slug": "sculta-wasm-studio"
+    },
+    {
+      "id": "https://github.com/fournarin/claymation",
+      "title": "Claymation (claymation for Three.js)",
+      "url": "https://github.com/fournarin/claymation",
+      "date": "2026-12-29",
+      "slug": "claymation-stopmotion-studio"
     }
   ],
   "built": [

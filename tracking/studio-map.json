@@ -475,6 +475,24 @@
       ],
       "promotionNotes": "contract discrepancy checker and price-band engine can directly support Commercial Studio's offer preparation and pilot pricing decisions. Reference: commercial-studio/examples/handoff; links to cfo-studio/showcases/s2-contract-eac for contract economics.",
       "commercialIdea": "разовая услуга «проверка договора и ответа на тендер за 24 часа» с реестром рисков по условиям, плюс подписка на ценовые коридоры для отдела продаж."
+    },
+    {
+      "slug": "claymation-stopmotion-studio",
+      "title": "Студия пластилиновой анимации",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "3d-studio/showcases/stage",
+        "3d-studio/showcases/blank"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [
+        "apps/claymation-stopmotion-studio/src/engine/clayScene.ts",
+        "apps/claymation-stopmotion-studio/src/engine/stopMotionTimeline.ts",
+        "apps/claymation-stopmotion-studio/src/engine/glbExport.ts"
+      ],
+      "promotionNotes": "Procedural SDF clay geometry, stop-motion frame-stepped animation controller, and GLB export pipeline designed with zero React/DOM coupling so they can be promoted directly into 3d-studio/packages/engine and mounted as a tactile stop-motion stage mode in 3d-studio/showcases/stage.",
+      "commercialIdea": "Браузерная студия для быстрого производства пластилиновых 3D-титров, стоп-моушн заставок и интерактивных сцен для бренд-студий, маркетинга и продакшна без 3D-художников и рендер-ферм."
     }
   ]
 }
