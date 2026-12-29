@@ -455,6 +455,26 @@
       ],
       "promotionNotes": "funnel anomaly detection can measure Commercial Studio's own pipeline of one-off orders; the rubric engine can train response quality for proposals.",
       "commercialIdea": "еженедельный «пульт руководителя продаж» с аномалиями воронки и тренажёр переговоров для менеджеров; подписка за продавца."
+    },
+    {
+      "slug": "ai-pricing-proposal-desk",
+      "title": "Ценовой штаб и ответы на запросы предложений",
+      "studio": "commercial-studio",
+      "secondaryStudios": [
+        "cfo-studio"
+      ],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/priceWaterfall.ts",
+        "src/engine/winProbability.ts",
+        "src/engine/dealScore.ts",
+        "src/engine/contractDiff.ts",
+        "src/engine/rfpAnswer.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "contract discrepancy checker and price-band engine can directly support Commercial Studio's offer preparation and pilot pricing decisions. Reference: commercial-studio/examples/handoff; links to cfo-studio/showcases/s2-contract-eac for contract economics.",
+      "commercialIdea": "разовая услуга «проверка договора и ответа на тендер за 24 часа» с реестром рисков по условиям, плюс подписка на ценовые коридоры для отдела продаж."
     }
   ]
 }
