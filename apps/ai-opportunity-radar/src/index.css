@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1b2430;
+  --color-paper: #f4efe6;
+  --color-panel: #fffdf8;
+  --color-line: #d9d0c1;
+  --color-copper: #b85c38;
+  --color-copper-dark: #8c4328;
+  --color-pine: #1f4d45;
+  --color-pine-soft: #d7e6e1;
+  --color-warn: #9a6b12;
+  --color-muted: #6b6258;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 500px at 10% -10%, #efe4d2 0%, transparent 55%),
+      var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
