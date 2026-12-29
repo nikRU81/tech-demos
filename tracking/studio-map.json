@@ -387,6 +387,23 @@
       ],
       "promotionNotes": "Pure Three.js + GLSL shader/math modules in src/engine/ with zero React/DOM coupling, ready to promote directly into 3d-studio/packages/engine and wire into showcases/ocean (water+clouds), showcases/stage (VFX+relighting), and showcases/starship (volumetric sky+plume).",
       "commercialIdea": "Браузерный 3D VFX и Environment-движок (объёмные облака, физичная вода, GPU-частицы и релайтинг) для интерактивных презентаций, архитектурных шоукейсов и промо-сцен без Blender и десктопных плагинов."
+    },
+    {
+      "slug": "ai-sales-performance-coach",
+      "title": "Пульт эффективности продаж и ИИ-тренер",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/funnel.ts",
+        "src/engine/anomaly.ts",
+        "src/engine/digest.ts",
+        "src/engine/coachRubric.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "funnel anomaly detection can measure Commercial Studio's own pipeline of one-off orders; the rubric engine can train response quality for proposals.",
+      "commercialIdea": "еженедельный «пульт руководителя продаж» с аномалиями воронки и тренажёр переговоров для менеджеров; подписка за продавца."
     }
   ]
 }
