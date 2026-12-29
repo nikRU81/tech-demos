@@ -389,6 +389,94 @@
       "commercialIdea": "Браузерный 3D VFX и Environment-движок (объёмные облака, физичная вода, GPU-частицы и релайтинг) для интерактивных презентаций, архитектурных шоукейсов и промо-сцен без Blender и десктопных плагинов."
     },
     {
+      "slug": "ai-seller-copilot-gtm",
+      "title": "Копилот продавца и цифровой менеджер",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/coverage.ts",
+        "src/engine/intent.ts",
+        "src/engine/nurture.ts",
+        "src/engine/copilot.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "coverage/cost-to-serve model and intent classifier can serve Commercial Studio to decide which incoming requests get personal attention vs automated handling.",
+      "commercialIdea": "«цифровой менеджер» для длинного хвоста мелких B2B-клиентов поставщика: ведёт переписку и передаёт тёплые лиды людям; оплата за квалифицированную встречу."
+    },
+    {
+      "slug": "ai-opportunity-radar",
+      "title": "Радар возможностей",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/signals.ts",
+        "src/engine/scoring.ts",
+        "src/engine/whitespace.ts",
+        "src/engine/routing.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "demand-signal scoring and battlecard engine can become Commercial Studio's lead-discovery module that ranks real one-off orders before handoff to profile studios.",
+      "commercialIdea": "сервис «радар спроса» для B2B-поставщиков: еженедельный список тёплых лидов с объяснением, почему сейчас, и готовым первым касанием; подписка за сегмент/регион."
+    },
+    {
+      "slug": "ai-account-360-planner",
+      "title": "Клиент 360° и подготовка встреч",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/account360.ts",
+        "src/engine/crossSell.ts",
+        "src/engine/churn.ts",
+        "src/engine/meetingExtract.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "cross-sell/churn analytics and meeting-to-CRM extraction can become reusable account-review modules for Commercial Studio's repeat-client work.",
+      "commercialIdea": "ежемесячный разбор ключевых клиентов поставщика (где растём, где теряем, что предложить) плюс автоматический протокол встреч в CRM; подписка на отдел продаж."
+    },
+    {
+      "slug": "ai-sales-performance-coach",
+      "title": "Пульт эффективности продаж и ИИ-тренер",
+      "studio": "commercial-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/funnel.ts",
+        "src/engine/anomaly.ts",
+        "src/engine/digest.ts",
+        "src/engine/coachRubric.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "funnel anomaly detection can measure Commercial Studio's own pipeline of one-off orders; the rubric engine can train response quality for proposals.",
+      "commercialIdea": "еженедельный «пульт руководителя продаж» с аномалиями воронки и тренажёр переговоров для менеджеров; подписка за продавца."
+    },
+    {
+      "slug": "ai-pricing-proposal-desk",
+      "title": "Ценовой штаб и ответы на запросы предложений",
+      "studio": "commercial-studio",
+      "secondaryStudios": [
+        "cfo-studio"
+      ],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/priceWaterfall.ts",
+        "src/engine/winProbability.ts",
+        "src/engine/dealScore.ts",
+        "src/engine/contractDiff.ts",
+        "src/engine/rfpAnswer.ts",
+        "src/engine/agent.ts"
+      ],
+      "promotionNotes": "contract discrepancy checker and price-band engine can directly support Commercial Studio's offer preparation and pilot pricing decisions. Reference: commercial-studio/examples/handoff; links to cfo-studio/showcases/s2-contract-eac for contract economics.",
+      "commercialIdea": "разовая услуга «проверка договора и ответа на тендер за 24 часа» с реестром рисков по условиям, плюс подписка на ценовые коридоры для отдела продаж."
+    },
+    {
       "slug": "claymation-stopmotion-studio",
       "title": "Студия пластилиновой анимации",
       "studio": "3d-studio",
