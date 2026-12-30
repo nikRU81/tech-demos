@@ -1,0 +1,68 @@
+{
+  "name": "kanti-tts",
+  "version": "1.0.0",
+  "description": "Text to speech in 254 KB. Kanti Tiny speaks English offline, in the browser and in Node.",
+  "keywords": [
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "wasm",
+    "webassembly",
+    "browser",
+    "embedded",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./node.js",
+  "browser": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./index.js",
+      "deno": "./runtime.js",
+      "bun": "./runtime.js",
+      "node": "./node.js",
+      "default": "./index.js"
+    },
+    "./browser": {
+      "types": "./browser.d.ts",
+      "default": "./index.js"
+    },
+    "./element": {
+      "types": "./element.d.ts",
+      "default": "./element.js"
+    }
+  },
+  "bin": {
+    "kanti-tts": "./cli.js"
+  },
+  "files": [
+    "index.js",
+    "node.js",
+    "voice.js",
+    "core.js",
+    "cli.js",
+    "*.d.ts",
+    "NOTICE",
+    "CMUDICT-LICENSE",
+    "LICENSE",
+    "element.js",
+    "runtime.js",
+    "play.js"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}
