@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-31",
   "studios": {
     "cfo-studio": {
       "repo": "nikRU81/cfo-studio",
@@ -493,6 +493,23 @@
       ],
       "promotionNotes": "Procedural SDF clay geometry, stop-motion frame-stepped animation controller, and GLB export pipeline designed with zero React/DOM coupling so they can be promoted directly into 3d-studio/packages/engine and mounted as a tactile stop-motion stage mode in 3d-studio/showcases/stage.",
       "commercialIdea": "Браузерная студия для быстрого производства пластилиновых 3D-титров, стоп-моушн заставок и интерактивных сцен для бренд-студий, маркетинга и продакшна без 3D-художников и рендер-ферм."
+    },
+    {
+      "slug": "sprite-forge-living-map",
+      "title": "Живая карта космодрома",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [],
+      "relation": "new-showcase",
+      "portableModules": [
+        "src/engine/atlas.ts",
+        "src/engine/actor.ts",
+        "src/engine/lighting.ts",
+        "src/engine/particles.ts",
+        "src/engine/loop.ts"
+      ],
+      "promotionNotes": "engine can become a 2D living-map/sprite showcase in 3d-studio next to starship, reusing its rocket theme.",
+      "commercialIdea": "a service that turns one brand/key-art image into an animated interactive web scene (product launches, landing pages, event maps) as a single HTML file."
     }
   ]
 }
