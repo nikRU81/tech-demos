@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "studios": {
     "cfo-studio": {
       "repo": "nikRU81/cfo-studio",
@@ -493,6 +493,25 @@
       ],
       "promotionNotes": "Procedural SDF clay geometry, stop-motion frame-stepped animation controller, and GLB export pipeline designed with zero React/DOM coupling so they can be promoted directly into 3d-studio/packages/engine and mounted as a tactile stop-motion stage mode in 3d-studio/showcases/stage.",
       "commercialIdea": "Браузерная студия для быстрого производства пластилиновых 3D-титров, стоп-моушн заставок и интерактивных сцен для бренд-студий, маркетинга и продакшна без 3D-художников и рендер-ферм."
+    },
+    {
+      "slug": "kanti-tiny-voice-lab",
+      "title": "Лаборатория голоса Kanti Tiny",
+      "studio": "standalone",
+      "secondaryStudios": [
+        "commercial-studio",
+        "3d-studio"
+      ],
+      "targetShowcases": [],
+      "relation": "standalone",
+      "portableModules": [
+        "src/engine/normalizer.ts",
+        "src/engine/kantiRunner.ts",
+        "src/engine/dsp.ts",
+        "src/engine/mcuBudget.ts"
+      ],
+      "promotionNotes": "Офлайн-синтез речи (254 КБ WASM) переносим в голосовые интерфейсы студий и встроенные edge-терминалы без облачных TTS-ключей.",
+      "commercialIdea": "Офлайн-модуль голосовой озвучки для промышленных терминалов, IoT-устройств и браузерных ИИ-помощников без облачных API и платы за символы."
     }
   ]
 }
