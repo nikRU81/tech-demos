@@ -3,3 +3,6 @@ dist
 dist-ssr
 *.local
 pipeline/work
+
+__pycache__/
+*.pyc
