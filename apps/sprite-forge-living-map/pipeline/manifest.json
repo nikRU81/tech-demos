@@ -1,0 +1,314 @@
+{
+  "asfCommit": "b04eff2879d7197150dc0cc62ced638d3f0ddeb8",
+  "artSource": "code",
+  "route": "no-route",
+  "map": {
+    "pads": [
+      {
+        "id": "pad-a",
+        "x": 340,
+        "y": 430,
+        "r": 78
+      },
+      {
+        "id": "pad-b",
+        "x": 700,
+        "y": 470,
+        "r": 86
+      },
+      {
+        "id": "pad-c",
+        "x": 1020,
+        "y": 410,
+        "r": 74
+      }
+    ],
+    "size": [
+      1280,
+      720
+    ],
+    "apron": [
+      36,
+      268,
+      1244,
+      542
+    ]
+  },
+  "actor": {
+    "frameWidth": 34,
+    "frameHeight": 58,
+    "anchor": [
+      17,
+      50
+    ],
+    "directions": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "idle": {
+      "frames": 4,
+      "ticks": [
+        34,
+        5,
+        30,
+        5
+      ],
+      "columns": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "walk": {
+      "frames": 8,
+      "ticks": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "columns": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "scale": 3,
+    "ground": 0.55,
+    "source": "eight_ways.plans_of, breathing, in_mirror"
+  },
+  "stages": [
+    {
+      "id": "base",
+      "title": "\u0411\u0430\u0437\u043e\u0432\u044b\u0439 \u043a\u0430\u0434\u0440",
+      "tool": "pipeline/draw_base.py",
+      "thumb": "pipeline/base.png",
+      "params": {
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 7
+      }
+    },
+    {
+      "id": "slice",
+      "title": "\u041d\u0430\u0440\u0435\u0437\u043a\u0430",
+      "tool": "generate2dsprite.py process, assemble_frames.py",
+      "thumb": "pipeline/sliced.png",
+      "params": {
+        "mode": "idle",
+        "key": "magenta",
+        "launchFrames": 16
+      }
+    },
+    {
+      "id": "directions",
+      "title": "\u0412\u043e\u0441\u0435\u043c\u044c \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0439",
+      "tool": "eight_ways.py show, plans_of, in_mirror",
+      "thumb": "pipeline/directions.png",
+      "params": {
+        "ground": 0.55,
+        "sides": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n",
+          "nw",
+          "w",
+          "sw"
+        ],
+        "paint": [
+          "s",
+          "se",
+          "e",
+          "ne",
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "idle",
+      "title": "\u041f\u043e\u043a\u043e\u0439",
+      "tool": "eight_ways.breathing, pixel_motion.py breath",
+      "thumb": "pipeline/breath.png",
+      "params": {
+        "ticks": [
+          34,
+          5,
+          30,
+          5
+        ],
+        "breath": "ok"
+      }
+    },
+    {
+      "id": "layers",
+      "title": "\u0421\u043b\u043e\u0438, \u0433\u043b\u0443\u0431\u0438\u043d\u0430, \u043d\u043e\u0440\u043c\u0430\u043b\u0438",
+      "tool": "hd2d_pictures.height_map, normals_of_height",
+      "thumb": "pipeline/normals.png",
+      "params": {
+        "strength": 4,
+        "layers": [
+          "sky",
+          "terrain",
+          "water",
+          "pads",
+          "foreground"
+        ]
+      }
+    },
+    {
+      "id": "pieces",
+      "title": "\u041e\u0431\u043b\u043e\u043c\u043a\u0438",
+      "tool": "solid_forms.bare, chunks_of, solid_forms.py break",
+      "thumb": "pipeline/pieces.png",
+      "params": {
+        "pieces": 10,
+        "turns": 4
+      }
+    }
+  ],
+  "commands": {
+    "directions": {
+      "status": "ok",
+      "outputDir": "/agent/repos/tech-demos/apps/sprite-forge-living-map/pipeline/work/ways",
+      "name": "technician",
+      "joints": [
+        "body",
+        "head",
+        "left arm",
+        "right arm",
+        "left hand",
+        "right hand",
+        "left leg thigh",
+        "left leg shin",
+        "left leg foot",
+        "right leg thigh",
+        "right leg shin",
+        "right leg foot"
+      ],
+      "parts": [
+        "helmet",
+        "visor-rim",
+        "visor",
+        "suit",
+        "chest",
+        "belt",
+        "pack",
+        "sleeve",
+        "glove",
+        "knee",
+        "boot"
+      ],
+      "moves": [
+        "stand",
+        "walk"
+      ],
+      "height": [
+        52,
+        55
+      ],
+      "zoom": {
+        "stand": 6,
+        "walk": 5
+      },
+      "walk": {
+        "step": 3,
+        "drawings": 8,
+        "beat": 5,
+        "reach": 6.0,
+        "length": 11.0,
+        "lift": 1.0,
+        "bounce": 1.0,
+        "lean": 4.0
+      },
+      "paint": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "note": "height = rows of the standing drawing with its outline, from the lowest side to the highest: depth seen from above adds to it",
+      "warnings": []
+    },
+    "slice": {
+      "status": "ok"
+    },
+    "breath": {
+      "status": "ok",
+      "output": "/agent/repos/tech-demos/apps/sprite-forge-living-map/pipeline/work/breath",
+      "metadata": "/agent/repos/tech-demos/apps/sprite-forge-living-map/pipeline/work/breath/motion.json",
+      "name": "technician-breath",
+      "frames": 2,
+      "durationsMs": [
+        620,
+        520
+      ],
+      "loopPolicy": "cycle",
+      "frameSize": [
+        32,
+        56
+      ],
+      "anchor": [
+        16.0,
+        55
+      ],
+      "rowTakenOut": 42,
+      "cellsThatChange": 372,
+      "review": "/agent/repos/tech-demos/apps/sprite-forge-living-map/pipeline/work/breath/review.png",
+      "package": null
+    },
+    "launch": {
+      "status": "ok",
+      "output": "/agent/repos/tech-demos/apps/sprite-forge-living-map/pipeline/work/launch",
+      "metadata": "/agent/repos/tech-demos/apps/sprite-forge-living-map/pipeline/work/launch/animation.json",
+      "frames": 16,
+      "sequence": 16,
+      "total_duration_ms": 1280,
+      "qa": "needs-visual-review"
+    },
+    "tank": {
+      "pieces": 10,
+      "turn": "ok"
+    }
+  },
+  "pads": [
+    {
+      "id": "pad-a",
+      "x": 340,
+      "y": 430,
+      "r": 78
+    },
+    {
+      "id": "pad-b",
+      "x": 700,
+      "y": 470,
+      "r": 86
+    },
+    {
+      "id": "pad-c",
+      "x": 1020,
+      "y": 410,
+      "r": 74
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "tank",
+  "size": [36, 36, 48],
+  "look": "a squat propellant tank with a rust band and a short neck",
+  "parts": [
+    { "name": "body", "color": "#c8c4b8", "rod": [[18, 18, 2], [18, 18, 34]], "radius": 12 },
+    { "name": "band", "color": "#a34830", "rod": [[18, 18, 16], [18, 18, 20]], "radius": 12.4 },
+    { "name": "neck", "color": "#8a8680", "rod": [[18, 18, 34], [18, 18, 42]], "radius": 5 },
+    { "name": "cap", "color": "#d8d0c0", "ball": [18, 18, 44], "radius": [6, 6, 3] },
+    { "name": "foot", "color": "#4a4640", "box": [8, 8, 0, 28, 28, 3] }
+  ],
+  "views": ["front", "right", "top"],
+  "glow": [],
+  "shell": 0,
+  "pieces": 8
+}

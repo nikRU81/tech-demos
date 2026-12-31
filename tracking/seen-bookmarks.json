@@ -20,6 +20,27 @@
       "url": "https://github.com/fournarin/claymation",
       "date": "2026-12-29",
       "slug": "claymation-stopmotion-studio"
+    },
+    {
+      "id": "https://github.com/slavingia/mote",
+      "title": "mote",
+      "url": "https://github.com/slavingia/mote",
+      "date": "2026-12-29",
+      "slug": "mote-agent-workbench"
+    },
+    {
+      "id": "https://github.com/kantiai/kanti-tts",
+      "title": "Kanti TTS",
+      "url": "https://github.com/kantiai/kanti-tts",
+      "date": "2026-12-30",
+      "slug": "kanti-tiny-voice-lab"
+    },
+    {
+      "id": "https://github.com/0x0funky/agent-sprite-forge",
+      "title": "Agent Sprite Forge",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "date": "2026-12-31",
+      "slug": "sprite-forge-living-map"
     }
   ],
   "built": [

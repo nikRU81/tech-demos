@@ -1,0 +1,143 @@
+{
+  "schema": "generate2dsprite.solid_pieces.v1",
+  "tool": {
+    "name": "solid_forms",
+    "version": "1.2.1"
+  },
+  "name": "tank",
+  "turns": 4,
+  "ground": 0.55,
+  "pieces": [
+    {
+      "file": "piece_00.png",
+      "normal": "piece_00_normal.png",
+      "frameSize": [
+        38,
+        38
+      ],
+      "place": [
+        -3.5,
+        0.0,
+        27.0
+      ]
+    },
+    {
+      "file": "piece_01.png",
+      "normal": "piece_01_normal.png",
+      "frameSize": [
+        36,
+        36
+      ],
+      "place": [
+        0.0,
+        5.5,
+        9.0
+      ]
+    },
+    {
+      "file": "piece_02.png",
+      "normal": "piece_02_normal.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "place": [
+        3.5,
+        -3.0,
+        28.0
+      ]
+    },
+    {
+      "file": "piece_03.png",
+      "normal": "piece_03_normal.png",
+      "frameSize": [
+        36,
+        36
+      ],
+      "place": [
+        -3.5,
+        -5.0,
+        11.0
+      ]
+    },
+    {
+      "file": "piece_04.png",
+      "normal": "piece_04_normal.png",
+      "frameSize": [
+        28,
+        28
+      ],
+      "place": [
+        4.5,
+        6.0,
+        27.0
+      ]
+    },
+    {
+      "file": "piece_05.png",
+      "normal": "piece_05_normal.png",
+      "frameSize": [
+        36,
+        36
+      ],
+      "place": [
+        5.0,
+        -3.5,
+        11.5
+      ]
+    },
+    {
+      "file": "piece_06.png",
+      "normal": "piece_06_normal.png",
+      "frameSize": [
+        40,
+        40
+      ],
+      "place": [
+        0.0,
+        0.5,
+        16.0
+      ]
+    },
+    {
+      "file": "piece_07.png",
+      "normal": "piece_07_normal.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "place": [
+        0.0,
+        1.0,
+        1.5
+      ]
+    },
+    {
+      "file": "piece_08.png",
+      "normal": "piece_08_normal.png",
+      "frameSize": [
+        22,
+        22
+      ],
+      "place": [
+        0.0,
+        0.0,
+        38.0
+      ]
+    },
+    {
+      "file": "piece_09.png",
+      "normal": "piece_09_normal.png",
+      "frameSize": [
+        22,
+        22
+      ],
+      "place": [
+        0.0,
+        0.0,
+        44.0
+      ]
+    }
+  ],
+  "place": "x right, y away, z up in dots from the thing's middle on the ground to the middle of the piece, when the thing is not turned; every file shows the piece from `turns` sides, its middle in the middle of the frame"
+}

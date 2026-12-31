@@ -1,0 +1,59 @@
+{
+  "frameWidth": 34,
+  "frameHeight": 58,
+  "anchor": [
+    17,
+    50
+  ],
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "idle": {
+    "frames": 4,
+    "ticks": [
+      34,
+      5,
+      30,
+      5
+    ],
+    "columns": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "walk": {
+    "frames": 8,
+    "ticks": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "columns": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "scale": 3,
+  "ground": 0.55,
+  "source": "eight_ways.plans_of, breathing, in_mirror"
+}
