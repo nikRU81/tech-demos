@@ -1,0 +1,22 @@
+{
+  "name": "technician",
+  "size": [60, 44, 52],
+  "look": "a spaceport technician in a white suit, orange helmet and dark boots",
+  "joints": {
+    "body": { "at": [30, 22, 14] },
+    "head": { "at": [30, 22, 27] },
+    "arm": { "at": [38, 22, 24], "pair": true, "swings": 28 },
+    "hand": { "at": [40, 22, 19], "on": "arm", "pair": true, "swings": 12 },
+    "leg": { "hip": [34, 22, 13], "knee": [34, 22, 8], "ankle": [34, 22, 3], "pair": true }
+  },
+  "parts": [
+    { "name": "helmet", "color": "#e07030", "ball": [30, 22, 37], "radius": [10, 10, 9], "of": "head" },
+    { "name": "visor", "color": "#2a4a68", "ball": [30, 15, 34], "radius": [6, 4, 4], "of": "head" },
+    { "name": "suit", "color": "#e6e2d6", "box": [22, 16, 12, 38, 28, 26], "of": "body" },
+    { "name": "belt", "color": "#3a4a58", "box": [23, 16, 12, 37, 28, 15], "of": "body" },
+    { "name": "sleeve", "color": "#d8d4c8", "rod": [[38, 22, 24], [40, 22, 18]], "radius": 3, "of": "arm" },
+    { "name": "boot", "color": "#3a2c24", "box": [31, 16, 0, 37, 25, 4], "of": "leg foot" }
+  ],
+  "mirror": true,
+  "moves": { "walk": { "step": 3, "beat": 5 } }
+}
