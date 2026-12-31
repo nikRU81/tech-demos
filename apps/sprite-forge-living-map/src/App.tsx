@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { assetUrl, parseManifest, type Manifest, type PieceRecord } from './engine/atlas'
 import { startLoop, type LoopStats } from './engine/loop'
 import { loadScene, Renderer } from './engine/renderer'
-import { createWorld, lightsOf, MAP_SIZE, stepWorld, type World, type WorldInput } from './engine/world'
+import { createWorld, fitMapPane, lightsOf, mapView, stepWorld, type World, type WorldInput } from './engine/world'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -52,12 +52,10 @@ export function App() {
 
     const toMap = (event: MouseEvent) => {
       const rect = canvas.getBoundingClientRect()
-      const scale = Math.min(rect.width / MAP_SIZE.w, rect.height / MAP_SIZE.h)
-      const ox = (rect.width - MAP_SIZE.w * scale) / 2
-      const oy = (rect.height - MAP_SIZE.h * scale) / 2
+      const view = mapView(rect.width, rect.height)
       return {
-        x: (event.clientX - rect.left - ox) / scale,
-        y: (event.clientY - rect.top - oy) / scale,
+        x: (event.clientX - rect.left - view.ox) / view.scale,
+        y: (event.clientY - rect.top - view.oy) / view.scale,
       }
     }
     const onClick = (event: MouseEvent) => {
@@ -81,9 +79,15 @@ export function App() {
         const renderer = new Renderer(canvas, scene)
         let world: World = createWorld(parsed)
         const fit = () => {
-          const rect = canvas.getBoundingClientRect()
+          const pane = canvas.parentElement
+          if (!pane) return
+          const placed = fitMapPane(pane.clientWidth, pane.clientHeight)
+          canvas.style.width = `${placed.w}px`
+          canvas.style.height = `${placed.h}px`
+          canvas.style.left = `${placed.left}px`
+          canvas.style.top = `${placed.top}px`
           const dpr = Math.min(window.devicePixelRatio || 1, 2)
-          renderer.resize(Math.max(1, Math.floor(rect.width * dpr)), Math.max(1, Math.floor(rect.height * dpr)))
+          renderer.resize(Math.max(1, Math.floor(placed.w * dpr)), Math.max(1, Math.floor(placed.h * dpr)))
         }
         fit()
         window.addEventListener('resize', fit)
@@ -120,8 +124,8 @@ export function App() {
 
   return (
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
-      <main className="relative min-h-[60vh] flex-1">
-        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
+      <main className="relative min-h-[60vh] flex-1 bg-[linear-gradient(#6f9ec4,#8eafc8_42%,#24302c)]">
+        <canvas ref={canvasRef} className="absolute block" />
         <div className="pointer-events-none absolute left-4 top-4 rounded bg-black/55 px-3 py-2 text-sm">
           <div className="text-base font-medium">Космодром «Север»</div>
           <div>WASD или стрелки. Щелчок ведёт техника. Щелчок по площадке запускает ракету.</div>

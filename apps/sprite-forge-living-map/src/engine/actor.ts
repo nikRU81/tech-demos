@@ -78,8 +78,13 @@ export function stepActor(actor: Actor, input: MoveInput, atlas: ActorAtlas, dt:
     frame = (frame + 1) % clip.frames
   }
 
-  const x = Math.min(bounds.w - 24, Math.max(24, actor.x + dx * SPEED * dt))
-  const y = Math.min(bounds.h - 36, Math.max(280, actor.y + dy * SPEED * dt))
+  const x = Math.min(bounds.w - 28, Math.max(28, actor.x + dx * SPEED * dt))
+  const y = Math.min(528, Math.max(310, actor.y + dy * SPEED * dt))
+  if (target) {
+    const blockedX = (dx > 0 && x >= bounds.w - 28) || (dx < 0 && x <= 28)
+    const blockedY = (dy > 0 && y >= 528) || (dy < 0 && y <= 310)
+    if ((blockedX || blockedY) && Math.hypot(target.x - x, target.y - y) > 4) target = null
+  }
   return { x, y, direction, mode, tick, frame, target }
 }
 

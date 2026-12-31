@@ -31,11 +31,11 @@ function spawn(kind: ParticleKind, seed: number, pads: { x: number; y: number }[
   const b = r
   switch (kind) {
     case 'dust':
-      return [{ kind, x: a * 1280, y: 300 + b * 320, vx: 18 + a * 22, vy: -4 + b * 8, life: 2.4, maxLife: 2.4, size: 1.5 + a * 2, phase: a * 6 }, s]
+      return [{ kind, x: a * 1280, y: 300 + b * 220, vx: 18 + a * 22, vy: -4 + b * 8, life: 2.4, maxLife: 2.4, size: 1.5 + a * 2, phase: a * 6 }, s]
     case 'flag':
-      return [{ kind, x: a < 0.5 ? 100 : 1200, y: 340, vx: 0, vy: 0, life: 8, maxLife: 8, size: 10, phase: a * 6 }, s]
+      return [{ kind, x: a < 0.5 ? 86 : 1204, y: 448, vx: 0, vy: 0, life: 8, maxLife: 8, size: 10, phase: a * 6 }, s]
     case 'water':
-      return [{ kind, x: 60 + a * 1160, y: 575 + b * 90, vx: 8, vy: 0, life: 1.6, maxLife: 1.6, size: 2 + a * 3, phase: b * 6 }, s]
+      return [{ kind, x: 60 + a * 1160, y: 580 + b * 110, vx: 8, vy: 0, life: 1.6, maxLife: 1.6, size: 2 + a * 3, phase: b * 6 }, s]
     case 'steam': {
       const pad = pads[Math.floor(a * pads.length)] ?? { x: 700, y: 470 }
       return [{ kind, x: pad.x + (b - 0.5) * 20, y: pad.y - 8, vx: (b - 0.5) * 8, vy: -16 - a * 10, life: 1.8, maxLife: 1.8, size: 3 + a * 4, phase: a }, s]

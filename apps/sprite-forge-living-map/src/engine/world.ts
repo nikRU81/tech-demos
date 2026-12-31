@@ -20,7 +20,7 @@ export type Shard = {
   spin: number
   angle: number
   piece: number
-  life: number
+  settled: boolean
 }
 
 export type World = {
@@ -42,13 +42,70 @@ export type WorldInput = MoveInput & {
 }
 
 const MAP = { w: 1280, h: 720 }
-const TANK = { x: 820, y: 530 }
+const TANK = { x: 800, y: 500 }
+export const APRON = { left: 48, right: 1232, top: 300, bottom: 522 }
+export const WALK = { minX: 28, maxX: 1252, minY: 310, maxY: 528 }
+
+export function mapView(viewW: number, viewH: number): { scale: number; ox: number; oy: number } {
+  const scale = viewW / MAP.w
+  return { scale, ox: 0, oy: (viewH - MAP.h * scale) / 2 }
+}
+
+export function fitMapPane(paneW: number, paneH: number): { w: number; h: number; left: number; top: number } {
+  const scale = Math.min(paneW / MAP.w, paneH / MAP.h)
+  const w = Math.max(1, Math.floor(MAP.w * scale))
+  const h = Math.max(1, Math.floor(MAP.h * scale))
+  return {
+    w,
+    h,
+    left: Math.floor((paneW - w) / 2),
+    top: Math.floor((paneH - h) / 2),
+  }
+}
+
+export function clampWalk(x: number, y: number): { x: number; y: number } {
+  return {
+    x: Math.min(WALK.maxX, Math.max(WALK.minX, x)),
+    y: Math.min(WALK.maxY, Math.max(WALK.minY, y)),
+  }
+}
+
+export function stepShard(shard: Shard, dt: number): Shard {
+  if (shard.settled) return shard
+  let x = shard.x + shard.vx * dt
+  let y = shard.y + shard.vy * dt
+  let vx = shard.vx
+  let vy = shard.vy + 380 * dt
+  let spin = shard.spin
+  if (x < APRON.left) {
+    x = APRON.left
+    vx = Math.abs(vx) * 0.42
+  } else if (x > APRON.right) {
+    x = APRON.right
+    vx = -Math.abs(vx) * 0.42
+  }
+  if (y < APRON.top) {
+    y = APRON.top
+    vy = Math.abs(vy) * 0.28
+  }
+  if (y > APRON.bottom) {
+    y = APRON.bottom
+    vy = -Math.abs(vy) * 0.34
+    vx *= 0.62
+    spin *= 0.7
+  }
+  const onGround = y >= APRON.bottom - 0.4
+  if (onGround && Math.abs(vy) < 36 && Math.abs(vx) < 22) {
+    return { ...shard, x, y: APRON.bottom, vx: 0, vy: 0, spin: 0, angle: shard.angle, settled: true }
+  }
+  return { ...shard, x, y, vx, vy, spin, angle: shard.angle + spin * dt, settled: false }
+}
 
 export function createWorld(manifest: Manifest): World {
   return {
     time: 0,
     day: 0.42,
-    actor: createActor(520, 560),
+    actor: createActor(520, 470),
     launches: manifest.pads.map((pad) => ({ padId: pad.id, phase: 'ready', time: 0, frame: 0 })),
     shards: [],
     tankBroken: false,
@@ -116,18 +173,18 @@ export function stepWorld(world: World, input: WorldInput, manifest: Manifest, d
           shards = Array.from({ length: 10 }, (_, piece) => ({
             x: TANK.x,
             y: TANK.y,
-            vx: (piece - 4.5) * 28,
-            vy: -80 - piece * 8,
-            spin: (piece % 2 === 0 ? 1 : -1) * 4,
+            vx: (piece - 4.5) * 36,
+            vy: -140 - piece * 10,
+            spin: (piece % 2 === 0 ? 1 : -1) * 5,
             angle: 0,
             piece,
-            life: 2.4,
+            settled: false,
           }))
         }
         return { ...launch, phase: 'ignition', time: 0, frame: 0 }
       })
     } else {
-      actor = { ...actor, target: { x: input.click.x, y: input.click.y } }
+      actor = { ...actor, target: clampWalk(input.click.x, input.click.y) }
     }
   }
 
@@ -136,16 +193,7 @@ export function stepWorld(world: World, input: WorldInput, manifest: Manifest, d
   for (const launch of launches) {
     if (launch.phase === 'liftoff') shake = Math.max(shake, 0.45)
   }
-  shards = shards
-    .map((shard) => ({
-      ...shard,
-      x: shard.x + shard.vx * dt,
-      y: shard.y + shard.vy * dt,
-      vy: shard.vy + 220 * dt,
-      angle: shard.angle + shard.spin * dt,
-      life: shard.life - dt,
-    }))
-    .filter((shard) => shard.life > 0)
+  shards = shards.map((shard) => stepShard(shard, dt))
 
   const wind = 0.4 + 0.3 * Math.sin(world.time * 0.7)
   return {
@@ -172,7 +220,7 @@ export function lightsOf(world: World, manifest: Manifest): LightState {
       x: pad.x,
       y: pad.y - 20,
       radius: 160,
-      color: [0.55 * sun.night + 0.08, 0.42 * sun.night + 0.06, 0.18] as [number, number, number],
+      color: [0.95 * sun.night + 0.1, 0.68 * sun.night + 0.07, 0.22] as [number, number, number],
     })),
     flash: world.flash,
     flashAt: world.flashAt,

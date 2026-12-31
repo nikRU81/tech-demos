@@ -1,9 +1,9 @@
 {
-  "frameWidth": 32,
-  "frameHeight": 59,
+  "frameWidth": 34,
+  "frameHeight": 58,
   "anchor": [
-    16,
-    51
+    17,
+    50
   ],
   "directions": [
     "s",
@@ -53,7 +53,7 @@
       11
     ]
   },
-  "scale": 2,
+  "scale": 3,
   "ground": 0.55,
   "source": "eight_ways.plans_of, breathing, in_mirror"
 }

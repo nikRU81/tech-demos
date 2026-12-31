@@ -3,9 +3,9 @@ import { createActor, directionFromVector, stepActor } from './actor'
 import type { ActorAtlas } from './atlas'
 
 const atlas: ActorAtlas = {
-  frameWidth: 32,
-  frameHeight: 59,
-  anchor: [16, 51],
+  frameWidth: 34,
+  frameHeight: 58,
+  anchor: [17, 50],
   directions: ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'],
   idle: { frames: 4, ticks: [34, 5, 30, 5], columns: [0, 1, 2, 3] },
   walk: { frames: 8, ticks: [5, 5, 5, 5, 5, 5, 5, 5], columns: [4, 5, 6, 7, 8, 9, 10, 11] },

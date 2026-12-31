@@ -30,17 +30,17 @@ export function sunFromDay(day: number): { sun: Vec3; sunColor: Vec3; ambient: V
   const angle = (t - 0.25) * Math.PI * 2
   const elevation = Math.sin(angle)
   const sun = normalize([Math.cos(angle), 0.35, Math.max(-0.2, elevation)])
-  const night = clamp01(0.18 - elevation)
-  const warm = clamp01(1 - Math.abs(elevation) * 1.4)
+  const night = clamp01(0.22 - elevation)
+  const warm = clamp01(1 - Math.abs(elevation) * 1.15)
   const sunColor: Vec3 = [
-    0.55 + 0.45 * clamp01(elevation) + 0.25 * warm,
-    0.42 + 0.4 * clamp01(elevation) + 0.08 * warm,
-    0.28 + 0.45 * clamp01(elevation),
+    0.42 + 0.5 * clamp01(elevation) + 0.38 * warm,
+    0.32 + 0.42 * clamp01(elevation) + 0.12 * warm,
+    0.22 + 0.48 * clamp01(elevation) - 0.08 * warm,
   ]
   const ambient: Vec3 = [
-    0.16 + 0.28 * clamp01(elevation + 0.15),
-    0.18 + 0.3 * clamp01(elevation + 0.15),
-    0.24 + 0.28 * clamp01(elevation + 0.1),
+    0.08 + 0.34 * clamp01(elevation + 0.18),
+    0.1 + 0.34 * clamp01(elevation + 0.16),
+    0.16 + 0.32 * clamp01(elevation + 0.08),
   ]
   return { sun, sunColor, ambient, night }
 }

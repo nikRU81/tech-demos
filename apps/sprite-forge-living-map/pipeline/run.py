@@ -130,7 +130,7 @@ def export_actor(body_path: Path, out: Path) -> dict:
         "directions": list(ew.SIDES),
         "idle": {"frames": 4, "ticks": list(ew.BREATH), "columns": [0, 1, 2, 3]},
         "walk": {"frames": len(walk_poses), "ticks": [ew.walk_facts(body)["beat"]] * len(walk_poses), "columns": list(range(4, cols))},
-        "scale": 2,
+        "scale": 3,
         "ground": GROUND,
         "source": "eight_ways.plans_of, breathing, in_mirror",
     }
@@ -198,6 +198,7 @@ def main() -> None:
         depth, normal = layer_maps(image)
         depth.save(layers / f"{name}-d.png")
         normal.save(layers / f"{name}-n.png")
+    Image.open(WORK / "base" / "glow.png").save(layers / "glow.png")
 
     ways = run([
         sys.executable, str(SPRITE / "eight_ways.py"), "show",
@@ -256,8 +257,8 @@ def main() -> None:
     (rocket / "launch.json").write_text(json.dumps({
         "frames": 16,
         "durationMs": 80,
-        "frameWidth": 96,
-        "frameHeight": 220,
+        "frameWidth": 128,
+        "frameHeight": 256,
         "source": launch_meta_src,
     }, indent=2) + "\n")
 

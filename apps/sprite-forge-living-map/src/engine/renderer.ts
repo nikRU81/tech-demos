@@ -1,8 +1,8 @@
 import { actorColumn, type Actor } from './actor'
 import { frameRect, type ActorAtlas, type PieceRecord } from './atlas'
-import type { LightState } from './lighting'
+import { sunFromDay, type LightState } from './lighting'
 import type { Particle } from './particles'
-import { MAP_SIZE, TANK_AT, type Launch, type Shard, type World } from './world'
+import { MAP_SIZE, TANK_AT, mapView, type Launch, type Shard, type World } from './world'
 
 const VERT = `#version 300 es
 in vec2 aPos;
@@ -46,7 +46,7 @@ void main() {
     vec3 n = normalize(texture(uNormal, uv).xyz * 2.0 - 1.0);
     float depth = texture(uDepth, uv).r;
     float ndl = max(dot(n, normalize(uSun)), 0.0);
-    lit = albedo.rgb * (uAmbient + uSunColor * ndl * (0.55 + 0.45 * depth));
+    lit = albedo.rgb * (uAmbient + uSunColor * ndl * (0.42 + 0.7 * depth));
     for (int i = 0; i < 3; i++) {
       float dist = distance(vMap, uFloodPos[i].xy);
       float fall = max(0.0, 1.0 - dist / uFloodPos[i].z);
@@ -77,6 +77,18 @@ uniform vec4 uColor;
 out vec4 outColor;
 void main() { outColor = uColor; }`
 
+const GLOW_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uAlbedo;
+uniform float uAlpha;
+out vec4 outColor;
+void main() {
+  vec4 albedo = texture(uAlbedo, vUv);
+  if (albedo.a < 0.04) discard;
+  outColor = vec4(albedo.rgb, albedo.a * uAlpha);
+}`
+
 type GpuTex = WebGLTexture
 
 type LayerGpu = {
@@ -88,6 +100,7 @@ type LayerGpu = {
 
 export type SceneAssets = {
   layers: LayerGpu[]
+  glow: GpuTex
   actor: GpuTex
   actorNormal: GpuTex
   actorDepth: GpuTex
@@ -174,11 +187,12 @@ export async function loadScene(gl: WebGL2RenderingContext, base: string, atlas:
       parallax: parallax[i] ?? 1,
     })
   }
-  const [actor, actorNormal, rocket, tank] = await Promise.all([
+  const [actor, actorNormal, rocket, tank, glow] = await Promise.all([
     loadImage(url('actor/atlas.png')),
     loadImage(url('actor/atlas-n.png')),
     loadImage(url('rocket/launch.png')),
     loadImage(url('tank.png')),
+    loadImage(url('layers/glow.png')),
   ])
   const pieceTex = []
   for (const piece of pieces) {
@@ -190,6 +204,7 @@ export async function loadScene(gl: WebGL2RenderingContext, base: string, atlas:
   }
   return {
     layers,
+    glow: textureFrom(gl, glow),
     actor: textureFrom(gl, actor),
     actorNormal: textureFrom(gl, actorNormal),
     actorDepth: flatTexture(gl, [180, 180, 180, 255]),
@@ -198,7 +213,7 @@ export async function loadScene(gl: WebGL2RenderingContext, base: string, atlas:
     pieces: pieceTex,
     atlas,
     pieceRecords: pieces,
-    launchSize: [96, 220],
+    launchSize: [128, 256],
   }
 }
 
@@ -206,6 +221,7 @@ export class Renderer {
   private gl: WebGL2RenderingContext
   private lit: WebGLProgram
   private flat: WebGLProgram
+  private glow: WebGLProgram
   private quad: WebGLBuffer
   private scene: SceneAssets
 
@@ -216,6 +232,7 @@ export class Renderer {
     this.scene = scene
     this.lit = program(gl, VERT, FRAG)
     this.flat = program(gl, PART_VERT, PART_FRAG)
+    this.glow = program(gl, VERT, GLOW_FRAG)
     const quad = gl.createBuffer()
     if (!quad) throw new Error('buffer alloc failed')
     this.quad = quad
@@ -236,11 +253,14 @@ export class Renderer {
 
   draw(world: World, light: LightState, view: { w: number; h: number }): void {
     const gl = this.gl
-    gl.clearColor(0.05, 0.06, 0.08, 1)
+    gl.clearColor(0.36, 0.52, 0.68, 1)
     gl.clear(gl.COLOR_BUFFER_BIT)
-    const scale = Math.min(view.w / MAP_SIZE.w, view.h / MAP_SIZE.h)
-    const ox = (view.w - MAP_SIZE.w * scale) / 2 + Math.sin(world.time * 40) * world.shake * 6
-    const oy = (view.h - MAP_SIZE.h * scale) / 2 + Math.cos(world.time * 36) * world.shake * 4
+    gl.enable(gl.SCISSOR_TEST)
+    gl.scissor(0, 0, view.w, view.h)
+    const fitted = mapView(view.w, view.h)
+    const scale = fitted.scale
+    const ox = fitted.ox + Math.sin(world.time * 40) * world.shake * 6
+    const oy = fitted.oy + Math.cos(world.time * 36) * world.shake * 4
     const shiftX = (world.actor.x - MAP_SIZE.w / 2) * scale
     const shiftY = (world.actor.y - MAP_SIZE.h / 2) * scale
 
@@ -302,14 +322,39 @@ export class Renderer {
       drawLit(layer.albedo, layer.normal, layer.depth, mapRect(0, 0, MAP_SIZE.w, MAP_SIZE.h, layer.parallax), [0, 0, 1, 1], layer.parallax, true)
     }
 
+    this.drawGlow(world, view, ox, oy, scale)
+
     if (!world.tankBroken) {
-      drawLit(this.scene.tank, this.scene.actorDepth, this.scene.actorDepth, mapRect(TANK_AT.x - 28, TANK_AT.y - 70, 56, 81, 0.7), [0, 0, 1, 1], 0.7, false)
+      drawLit(this.scene.tank, this.scene.actorDepth, this.scene.actorDepth, mapRect(TANK_AT.x - 28, TANK_AT.y - 70, 56, 81, 0.7), [0, 0, 1, 1], 0, false)
     }
 
     this.drawActor(world.actor, drawLit, mapRect)
     this.drawLaunches(world.launches, drawLit, mapRect)
     this.drawShards(world.shards, drawLit, mapRect)
     this.drawParticles(world.particles.items, view, ox, oy, scale)
+    gl.disable(gl.SCISSOR_TEST)
+  }
+
+  private drawGlow(world: World, view: { w: number; h: number }, ox: number, oy: number, scale: number): void {
+    const night = sunFromDay(world.day).night
+    if (night < 0.04) return
+    const gl = this.gl
+    const blink = 0.55 + 0.45 * Math.max(0, Math.sin(world.time * 3.2))
+    gl.useProgram(this.glow)
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quad)
+    const loc = gl.getAttribLocation(this.glow, 'aPos')
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    gl.uniform2f(gl.getUniformLocation(this.glow, 'uView'), view.w, view.h)
+    gl.uniform4f(gl.getUniformLocation(this.glow, 'uRect'), ox, oy, MAP_SIZE.w * scale, MAP_SIZE.h * scale)
+    gl.uniform4f(gl.getUniformLocation(this.glow, 'uUv'), 0, 0, 1, 1)
+    gl.uniform1f(gl.getUniformLocation(this.glow, 'uAlpha'), night * blink)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, this.scene.glow)
+    gl.uniform1i(gl.getUniformLocation(this.glow, 'uAlbedo'), 0)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
   }
 
   private drawActor(
@@ -327,7 +372,7 @@ export class Renderer {
     const h = atlas.frameHeight * atlas.scale
     const x = actor.x - atlas.anchor[0] * atlas.scale
     const y = actor.y - atlas.anchor[1] * atlas.scale
-    drawLit(this.scene.actor, this.scene.actorNormal, this.scene.actorDepth, mapRect(x, y, w, h, 0.7), uv, 0.7, true)
+    drawLit(this.scene.actor, this.scene.actorNormal, this.scene.actorDepth, mapRect(x, y, w, h, 0.7), uv, 0, true)
   }
 
   private drawLaunches(
@@ -349,13 +394,14 @@ export class Renderer {
       const row = Math.floor(frame / 4)
       const uv: [number, number, number, number] = [col / 4, row / 4, 0.25, 0.25]
       const lift = launch.phase === 'liftoff' ? launch.time * 40 : 0
+      const [fw, fh] = this.scene.launchSize
       drawLit(
         this.scene.rocket,
         this.scene.actorDepth,
         this.scene.actorDepth,
-        mapRect(pad[0] - 48, pad[1] - 168 - lift, 96, 220, 0.7),
+        mapRect(pad[0] - fw / 2, pad[1] - 229 - lift, fw, fh, 0.7),
         uv,
-        0.7,
+        0,
         false,
       )
     }
@@ -369,7 +415,9 @@ export class Renderer {
     for (const shard of shards) {
       const piece = this.scene.pieces[shard.piece]
       if (!piece) continue
-      drawLit(piece.albedo, piece.normal, this.scene.actorDepth, mapRect(shard.x, shard.y, piece.w * 2, piece.h * 2, 0.7), [0, 0, 0.25, 1], 0.7, true)
+      const w = piece.w * 2
+      const h = piece.h * 2
+      drawLit(piece.albedo, piece.normal, this.scene.actorDepth, mapRect(shard.x - w / 2, shard.y - h, w, h, 0.7), [0, 0, 0.25, 1], 0, true)
     }
   }
 

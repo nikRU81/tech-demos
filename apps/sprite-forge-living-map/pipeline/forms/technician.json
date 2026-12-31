@@ -1,21 +1,26 @@
 {
   "name": "technician",
-  "size": [60, 44, 52],
-  "look": "a spaceport technician in a white suit, orange helmet and dark boots",
+  "size": [64, 48, 56],
+  "look": "a spaceport technician in a white suit, orange helmet, dark visor, backpack and boots",
   "joints": {
-    "body": { "at": [30, 22, 14] },
-    "head": { "at": [30, 22, 27] },
-    "arm": { "at": [38, 22, 24], "pair": true, "swings": 28 },
-    "hand": { "at": [40, 22, 19], "on": "arm", "pair": true, "swings": 12 },
-    "leg": { "hip": [34, 22, 13], "knee": [34, 22, 8], "ankle": [34, 22, 3], "pair": true }
+    "body": { "at": [32, 24, 15] },
+    "head": { "at": [32, 24, 29] },
+    "arm": { "at": [41, 24, 26], "pair": true, "swings": 26 },
+    "hand": { "at": [43, 24, 20], "on": "arm", "pair": true, "swings": 10 },
+    "leg": { "hip": [36, 24, 14], "knee": [36, 24, 8], "ankle": [36, 24, 3], "pair": true }
   },
   "parts": [
-    { "name": "helmet", "color": "#e07030", "ball": [30, 22, 37], "radius": [10, 10, 9], "of": "head" },
-    { "name": "visor", "color": "#2a4a68", "ball": [30, 15, 34], "radius": [6, 4, 4], "of": "head" },
-    { "name": "suit", "color": "#e6e2d6", "box": [22, 16, 12, 38, 28, 26], "of": "body" },
-    { "name": "belt", "color": "#3a4a58", "box": [23, 16, 12, 37, 28, 15], "of": "body" },
-    { "name": "sleeve", "color": "#d8d4c8", "rod": [[38, 22, 24], [40, 22, 18]], "radius": 3, "of": "arm" },
-    { "name": "boot", "color": "#3a2c24", "box": [31, 16, 0, 37, 25, 4], "of": "leg foot" }
+    { "name": "helmet", "color": "#e07030", "ball": [32, 24, 38], "radius": [8, 8, 8], "of": "head" },
+    { "name": "visor-rim", "color": "#c8c2b4", "ball": [32, 17, 36], "radius": [6, 2, 4], "of": "head" },
+    { "name": "visor", "color": "#1c3348", "ball": [32, 16, 35], "radius": [6, 3, 4], "of": "head" },
+    { "name": "suit", "color": "#ece7da", "box": [24, 17, 12, 40, 31, 29], "of": "body" },
+    { "name": "chest", "color": "#d4682c", "box": [28, 15, 20, 36, 18, 26], "of": "body" },
+    { "name": "belt", "color": "#2e3c4a", "box": [24, 16, 13, 40, 32, 16], "of": "body" },
+    { "name": "pack", "color": "#8a9096", "box": [26, 30, 16, 38, 36, 27], "of": "body" },
+    { "name": "sleeve", "color": "#ddd8cc", "rod": [[41, 24, 26], [43, 24, 19]], "radius": 3, "of": "arm" },
+    { "name": "glove", "color": "#3a342c", "ball": [43, 24, 18], "radius": [3, 3, 3], "of": "hand" },
+    { "name": "knee", "color": "#cfc8ba", "box": [33, 18, 6, 39, 28, 10], "of": "leg shin" },
+    { "name": "boot", "color": "#2c241c", "box": [32, 17, 0, 40, 28, 4], "of": "leg foot" }
   ],
   "mirror": true,
   "moves": { "walk": { "step": 3, "beat": 5 } }
