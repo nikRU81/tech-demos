@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "studios": {
     "cfo-studio": {
       "repo": "nikRU81/cfo-studio",
@@ -510,6 +510,30 @@
       ],
       "promotionNotes": "engine can become a 2D living-map/sprite showcase in 3d-studio next to starship, reusing its rocket theme.",
       "commercialIdea": "a service that turns one brand/key-art image into an animated interactive web scene (product launches, landing pages, event maps) as a single HTML file."
+    },
+    {
+      "slug": "pdfctx-covenant-audit",
+      "title": "Аудит ковенант по PDF",
+      "studio": "cfo-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "cfo-studio/showcases/s5-debt-audit"
+      ],
+      "relation": "extends",
+      "portableModules": [
+        "src/engine/types.ts",
+        "src/engine/tokens.ts",
+        "src/engine/numbers.ts",
+        "src/engine/search.ts",
+        "src/engine/tables.ts",
+        "src/engine/covenants.ts",
+        "src/engine/contextPack.ts",
+        "src/engine/audit.ts",
+        "src/engine/corpus.ts",
+        "src/engine/clientIndex.ts"
+      ],
+      "promotionNotes": "extends cfo-studio/showcases/s5-debt-audit with deterministic, zero-LLM PDF structural indexing, borderless financial table extraction, coordinate-level bounding-box provenance, and token-budgeted context_pack assembly.",
+      "commercialIdea": "корпоративный модуль проверки кредитных договоров и финансовой отчётности — быстрый аудит ковенант и графика CAPEX с трассировкой каждой цифры до строки и страницы PDF без отправки конфиденциальных документов в облачные языковые модели."
     }
   ]
 }

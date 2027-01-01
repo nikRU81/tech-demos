@@ -41,6 +41,13 @@
       "url": "https://github.com/0x0funky/agent-sprite-forge",
       "date": "2026-12-31",
       "slug": "sprite-forge-living-map"
+    },
+    {
+      "id": "https://github.com/StanislavV01/pdfctx",
+      "title": "pdfctx",
+      "url": "https://github.com/StanislavV01/pdfctx",
+      "date": "2027-01-01",
+      "slug": "pdfctx-covenant-audit"
     }
   ],
   "built": [
