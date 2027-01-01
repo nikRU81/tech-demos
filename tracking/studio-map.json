@@ -534,6 +534,32 @@
       ],
       "promotionNotes": "extends cfo-studio/showcases/s5-debt-audit with deterministic, zero-LLM PDF structural indexing, borderless financial table extraction, coordinate-level bounding-box provenance, and token-budgeted context_pack assembly.",
       "commercialIdea": "корпоративный модуль проверки кредитных договоров и финансовой отчётности — быстрый аудит ковенант и графика CAPEX с трассировкой каждой цифры до строки и страницы PDF без отправки конфиденциальных документов в облачные языковые модели."
+    },
+    {
+      "slug": "aaa-shader-engine-lab",
+      "title": "Лаборатория шейдерного движка",
+      "studio": "3d-studio",
+      "secondaryStudios": [],
+      "targetShowcases": [
+        "3d-studio/showcases/stage",
+        "3d-studio/showcases/starship"
+      ],
+      "relation": "feeds-engine",
+      "portableModules": [
+        "apps/aaa-shader-engine-lab/src/engine/math.ts",
+        "apps/aaa-shader-engine-lab/src/engine/mesh.ts",
+        "apps/aaa-shader-engine-lab/src/engine/gl.ts",
+        "apps/aaa-shader-engine-lab/src/engine/clock.ts",
+        "apps/aaa-shader-engine-lab/src/engine/camera.ts",
+        "apps/aaa-shader-engine-lab/src/engine/view-modes.ts",
+        "apps/aaa-shader-engine-lab/src/engine/query.ts",
+        "apps/aaa-shader-engine-lab/src/engine/shaders.ts",
+        "apps/aaa-shader-engine-lab/src/engine/renderer.ts",
+        "apps/aaa-shader-engine-lab/src/engine/host.ts",
+        "apps/aaa-shader-engine-lab/src/engine/types.ts"
+      ],
+      "promotionNotes": "brings `poteto/grok-5-aaa-experiments`'s `mount(canvas, options)` host contract, deterministic frame-stepping clock, free-camera rig, and live debug view modes (`wireframe`, `lighting`, `normals`, `depth`) into `3d-studio` (`showcases/stage` and `showcases/starship`) with zero 3D library overhead.",
+      "commercialIdea": "лёгкий браузерный 3D-вьюер без тяжёлых движков для интерактивных продуктовых сцен (часы, техника, аэрокосмос) с инспектором освещения, сечений и материалов и мгновенной загрузкой по ссылке."
     }
   ]
 }
