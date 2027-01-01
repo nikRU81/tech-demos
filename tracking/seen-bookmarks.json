@@ -48,6 +48,13 @@
       "url": "https://github.com/StanislavV01/pdfctx",
       "date": "2027-01-01",
       "slug": "pdfctx-covenant-audit"
+    },
+    {
+      "id": "https://github.com/poteto/grok-5-aaa-experiments",
+      "title": "Grok AAA Experiments (poteto)",
+      "url": "https://github.com/poteto/grok-5-aaa-experiments",
+      "date": "2027-01-01",
+      "slug": "aaa-shader-engine-lab"
     }
   ],
   "built": [
