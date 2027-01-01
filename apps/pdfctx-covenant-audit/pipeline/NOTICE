@@ -1,0 +1,11 @@
+pdfctx 0.4.1
+https://github.com/StanislavV01/pdfctx
+MIT License
+Copyright (c) 2026 Stanislav Verbytskyi
+
+The pipeline installs pdfctx from PyPI and runs its indexer on the synthetic PDFs.
+The browser app does not ship the pdfctx Python package. It reads the exported index.
+
+DejaVu fonts
+https://dejavu-fonts.github.io/
+Bitstream Vera Fonts Copyright and Arev Fonts Copyright. See pipeline/fonts/LICENSE-DejaVu.
