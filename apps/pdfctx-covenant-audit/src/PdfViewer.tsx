@@ -14,9 +14,12 @@ type Props = {
   onPages: (pages: number) => void
 }
 
+type LoadedPdf = Awaited<ReturnType<typeof loadPdf>>
+
 export function PdfViewer({ source, page, overlays, onPages }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pdfRef = useRef<{ source: string | ArrayBuffer; pdf: LoadedPdf } | null>(null)
   const [size, setSize] = useState({ width: 1, height: 1, pdfWidth: 595, pdfHeight: 842 })
   const [error, setError] = useState<string | null>(null)
   const [paneWidth, setPaneWidth] = useState(720)
@@ -33,12 +36,27 @@ export function PdfViewer({ source, page, overlays, onPages }: Props) {
   }, [])
 
   useEffect(() => {
+    return () => {
+      void pdfRef.current?.pdf.destroy()
+      pdfRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
     async function draw() {
       if (!source || !canvasRef.current) return
       try {
-        const pdf = await loadPdf(source)
-        if (cancelled) return
+        let pdf = pdfRef.current?.source === source ? pdfRef.current.pdf : null
+        if (!pdf) {
+          pdf = await loadPdf(source)
+          if (cancelled) {
+            void pdf.destroy()
+            return
+          }
+          void pdfRef.current?.pdf.destroy()
+          pdfRef.current = { source, pdf }
+        }
         onPages(pdf.numPages)
         const pageProxy = await pdf.getPage(page)
         const pdfWidth = pageProxy.getViewport({ scale: 1 }).width

@@ -1,11 +1,12 @@
 import { getDocument, GlobalWorkerOptions, Util } from 'pdfjs-dist'
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import type { PageExtract, PageWord } from './engine/clientIndex'
+import { copyPdfBytes } from './pdfBytes'
 
 GlobalWorkerOptions.workerSrc = workerSrc
 
 export async function loadPdf(source: string | ArrayBuffer) {
-  const loading = typeof source === 'string' ? getDocument({ url: source }) : getDocument({ data: source })
+  const loading = typeof source === 'string' ? getDocument({ url: source }) : getDocument({ data: copyPdfBytes(source) })
   return loading.promise
 }
 

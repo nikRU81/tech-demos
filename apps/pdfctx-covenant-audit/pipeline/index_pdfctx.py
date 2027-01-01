@@ -116,6 +116,34 @@ def line_groups(words: list[dict]) -> list[list[dict]]:
     return lines
 
 
+def split_label_words(line: list[dict], label: str) -> tuple[list[dict], list[dict]]:
+    taken: list[dict] = []
+    joined = ""
+    for index, word in enumerate(line):
+        taken.append(word)
+        joined = " ".join(item["text"] for item in taken)
+        if joined == label:
+            return taken, line[index + 1 :]
+        if not label.startswith(joined):
+            break
+    return [], line
+
+
+def take_value_words(words: list[dict], value: str) -> list[dict]:
+    target = value.replace(" ", "")
+    for start in range(len(words)):
+        group: list[dict] = []
+        compact = ""
+        for word in words[start:]:
+            group.append(word)
+            compact += word["text"].replace(" ", "")
+            if compact == target:
+                return group
+            if not target.startswith(compact):
+                break
+    return []
+
+
 def enrich_rows(path: Path, block: dict) -> list[dict]:
     if block["kind"] != "table" or not block.get("rows"):
         return []
@@ -167,17 +195,7 @@ def enrich_rows(path: Path, block: dict) -> list[dict]:
         line = lines[match]
         bbox = union([(w["x0"], w["top"], w["x1"], w["bottom"]) for w in line])
         cells = []
-        label_words = []
-        value_words: list[dict] = []
-        numeric_started = False
-        for word in line:
-            token = word["text"].replace(" ", "")
-            is_num = any(ch.isdigit() for ch in token) or token in {"-", "—", "–"}
-            if not numeric_started and not is_num:
-                label_words.append(word)
-            else:
-                numeric_started = True
-                value_words.append(word)
+        label_words, value_words = split_label_words(line, label)
         if label_words:
             cells.append(
                 {
@@ -186,9 +204,10 @@ def enrich_rows(path: Path, block: dict) -> list[dict]:
                     "role": "label",
                 }
             )
-        ordered = sorted(value_words, key=lambda w: w["x0"])
+        unused = list(value_words)
         for n, value in enumerate(values):
-            group = [ordered[n]] if n < len(ordered) else []
+            group = take_value_words(unused, value)
+            unused = [word for word in unused if word not in group]
             cells.append(
                 {
                     "text": value,
@@ -365,6 +384,10 @@ def assert_index(corpus: dict) -> None:
     for needed in ("Чистый долг", "EBITDA", "DSCR", "Денежные средства", "Итого CAPEX"):
         if needed not in labels:
             raise SystemExit(f"missing table row {needed}")
+    capex_limit = next(row for row in corpus["rows"] if row["label"] == "Лимит CAPEX 2026")
+    threshold = next(cell for cell in capex_limit["cells"] if cell["role"] == "Порог")
+    if threshold["text"] != "8,400" or threshold["bbox"][0] < 300:
+        raise SystemExit(f"CAPEX threshold box landed on the label year: {threshold}")
     if not any(u["kind"] == "row" and u["bbox"][3] - u["bbox"][1] < 20 for u in corpus["units"]):
         raise SystemExit("row units kept the whole-table box")
     for doc in corpus["documents"]:

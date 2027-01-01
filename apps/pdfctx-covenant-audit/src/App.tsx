@@ -131,8 +131,8 @@ export default function App() {
   }
 
   const runCovenants = () => {
-    if (!baseCorpus) return
-    const { value, latencyMs } = timed(() => auditCovenants(baseCorpus))
+    if (!corpus) return
+    const { value, latencyMs } = timed(() => auditCovenants(corpus))
     setCovenants(value)
     const citations = value.flatMap((item) => item.inputs.map((input) => input.citation).filter(Boolean))
     logRef.current.record('covenant.audit', { checks: value.length }, latencyMs, new Set(citations.map((item) => item?.page)).size, citations.length, 0)
@@ -157,6 +157,7 @@ export default function App() {
     setHighlights([])
     setHits([])
     setPack(null)
+    setCovenants(auditCovenants(local))
     logRef.current.record('client.index', { file: file.name, pages: pages.length }, 0, pages.length, local.units.length, local.corpusTokens)
     bumpLog()
   }
@@ -214,6 +215,10 @@ export default function App() {
                 setLocalSource(null)
                 setDocId(baseCorpus.documents[0]?.id ?? '')
                 setPage(1)
+                setCovenants(auditCovenants(baseCorpus))
+                setHighlights([])
+                setHits([])
+                setPack(null)
               }}
             >
               К пакету холдинга

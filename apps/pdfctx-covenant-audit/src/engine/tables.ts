@@ -1,9 +1,9 @@
-import { documentBySlug } from './corpus'
 import { parseNumber } from './numbers'
 import type { Citation, CorpusIndex, TableRow } from './types'
 
 export function rowsForDoc(corpus: CorpusIndex, slug: string): TableRow[] {
-  const doc = documentBySlug(corpus, slug)
+  const doc = corpus.documents.find((item) => item.slug === slug)
+  if (!doc) return []
   const blockIds = new Set(corpus.blocks.filter((block) => block.docId === doc.id).map((block) => block.id))
   return corpus.rows.filter((row) => blockIds.has(row.blockId))
 }

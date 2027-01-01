@@ -33,12 +33,6 @@ export function parseCorpus(data: unknown): CorpusIndex {
   return raw
 }
 
-export function documentBySlug(corpus: CorpusIndex, slug: string) {
-  const doc = corpus.documents.find((item) => item.slug === slug)
-  if (!doc) throw new Error(`Нет документа ${slug}`)
-  return doc
-}
-
 export function blockById(corpus: CorpusIndex, id: string) {
   return corpus.blocks.find((item) => item.id === id) ?? null
 }
